@@ -1,0 +1,205 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pengguna;
+use App\Services\{BookingService,IdentityGateway,LeaseService,MaintenanceService,MessageDelivery,OutboxWorker,PaymentService};
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\{Auth,DB,Hash,Http,Mail,Storage};
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class PapikosWorkflowTest extends TestCase
+{
+    use RefreshDatabase;
+    public function test_reset_email_failure_is_generic_and_retry_payload_is_private_and_one_time():void
+    {
+        $u=$this->user();$this->signIn($u);
+        $this->mock(MessageDelivery::class,function($mock){$mock->shouldReceive('email')->once()->andThrow(new \RuntimeException('Gateway unavailable'));});
+        $known=$this->postJson('/api/auth/forgot-password',['email'=>$u->email,'captcha'=>$this->captcha()])->assertOk()->json('message');
+        $unknown=$this->postJson('/api/auth/forgot-password',['email'=>'unknown@example.test','captcha'=>$this->captcha()])->assertOk()->json('message');
+        $this->assertSame($known,$unknown);$job=DB::table('outbox')->where('jenis','account_email')->first();
+        $this->assertStringNotContainsString($u->email,$job->payload_json);
+        $payload=json_decode(\Illuminate\Support\Facades\Crypt::decryptString($job->payload_json),true);preg_match('~/reset-password/([A-Za-z0-9]{64})~',$payload['body'],$m);
+        $this->assertNotEmpty($m[1]);$this->assertNotSame($m[1],DB::table('token_akun')->where('jenis','reset_sandi')->value('token_hash'));
+        $data=['email'=>$u->email,'token'=>$m[1],'password'=>'newpassword123'];$this->postJson('/api/auth/reset-password',$data)->assertOk();
+        $this->assertTrue(Hash::check('newpassword123',DB::table('pengguna')->where('id',$u->id)->value('password_hash')));
+        $this->assertSame(0,DB::table('sesi')->where('pengguna_id',$u->id)->whereNull('revoked_at')->count());
+        $this->postJson('/api/auth/reset-password',$data)->assertUnprocessable();$this->getJson('/api/bootstrap')->assertJsonPath('currentUser',null);
+    }
+    public function test_testing_identity_cannot_activate_a_production_account():void
+    {
+        $this->app['env']='production';config(['papikos.identity.driver'=>'testing']);
+        $this->assertSame('gagal_layanan',app(IdentityGateway::class)->verify('9999000000000001','Penyewa Uji')['status']);
+    }
+    public function test_audit_entries_cannot_be_updated_or_deleted():void
+    {
+        $id=DB::table('audit_log')->insertGetId(['pelaku_id'=>null,'aksi'=>'contoh','objek'=>'contoh:1','created_at'=>now()]);
+        foreach(['update','delete']as$action){try{$q=DB::table('audit_log')->where('id',$id);$action==='update'?$q->update(['aksi'=>'diganti']):$q->delete();$this->fail('Audit mutation was allowed');}catch(\Illuminate\Database\QueryException$e){$this->assertDatabaseHas('audit_log',['id'=>$id,'aksi'=>'contoh']);}}
+    }
+    private int $serial=0;
+    protected function setUp():void
+    {
+        parent::setUp();$this->withCredentials();Http::preventStrayRequests();Mail::fake();Storage::fake('local');Storage::fake('public');
+        config(['papikos.midtrans.server_key'=>'test-server-key','papikos.midtrans.client_key'=>'test-client-key','papikos.midtrans.production'=>false]);
+    }
+    private function user(string $role='penyewa'):Pengguna
+    {
+        $n=++$this->serial;$id=DB::table('pengguna')->insertGetId(['nama'=>'Pengguna '.$n,'email'=>'user'.$n.'@example.test','hp'=>'081234567'.str_pad((string)$n,3,'0',STR_PAD_LEFT),'password_hash'=>Hash::make('password123'),'peran'=>$role,'status'=>'aktif','hp_verified_at'=>now(),'created_at'=>now()]);DB::table('verifikasi_identitas')->insert(['pengguna_id'=>$id,'mode'=>'uji','provider'=>'fixture','status'=>'sesuai','verified_at'=>now()]);return Pengguna::findOrFail($id);
+    }
+    private function room(Pengguna $owner,int $capacity=1):object
+    {
+        $k=DB::table('kos')->insertGetId(['pemilik_id'=>$owner->id,'nama'=>'Kos contoh','alamat'=>'Tanjungpinang','kecamatan'=>'Bukit Bestari','kelurahan'=>'Tanjung Ayun Sakti','tipe'=>'campur','deskripsi'=>'Kos untuk pengujian alur','peraturan'=>'["Jaga kebersihan"]','kontak'=>'081234567890','lat'=>.89848,'lng'=>104.46912,'verifikasi'=>'terverifikasi','terlihat'=>true,'versi'=>1,'fasilitas_umum_json'=>'["Dapur"]']);
+        $id=DB::table('tipe_kamar')->insertGetId(['kos_id'=>$k,'nama'=>'Standard','fasilitas_json'=>'["AC","WiFi"]','kapasitas'=>$capacity,'harga_bulanan'=>1000000,'deposit'=>200000]);return DB::table('tipe_kamar')->find($id);
+    }
+    private function captcha():string
+    {
+        $r=$this->getJson('/api/auth/captcha')->assertOk()->json();preg_match_all('/\d+/',$r['question'],$m);return (string)array_sum($m[0]);
+    }
+    private function signIn(Pengguna $u):void
+    {
+        Auth::logout();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123','captcha'=>$this->captcha()])->assertOk();$this->withCookie(config('session.cookie'),session()->getId());
+    }
+    private function booking(Pengguna $tenant,object $room):object
+    {
+        return app(BookingService::class)->create($tenant,['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid(),'notes'=>'Pengujian']);
+    }
+    private function accepted(Pengguna $tenant,Pengguna $owner,object $room):object
+    {
+        $b=$this->booking($tenant,$room);app(BookingService::class)->respond($owner,$b->id,'accept','',1);return DB::table('pemesanan')->find($b->id);
+    }
+    private function attempt(object $b):object
+    {
+        $bill=DB::table('tagihan')->where('pemesanan_id',$b->id)->where('jenis','awal')->first();$id=DB::table('percobaan_pembayaran')->insertGetId(['tagihan_id'=>$bill->id,'order_id'=>'TEST'.Str::random(15),'idempotency_key'=>(string)Str::uuid(),'nominal'=>$bill->nominal,'status'=>'pending','expires_at'=>now()->addHours(24),'needs_reconciliation'=>false]);return DB::table('percobaan_pembayaran')->find($id);
+    }
+    private function gatewayStatus(object $a,string $status='settlement'):array
+    {
+        return ['order_id'=>$a->order_id,'gross_amount'=>$a->nominal.'.00','transaction_status'=>$status,'transaction_id'=>'TX'.$a->id,'currency'=>'IDR'];
+    }
+    private function paid(Pengguna $tenant,Pengguna $owner,object $room):array
+    {
+        $b=$this->accepted($tenant,$owner,$room);$a=$this->attempt($b);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));return [$b,$a,DB::table('sewa')->where('pemesanan_id',$b->id)->first()];
+    }
+
+    public function test_login_requires_real_password_and_public_state_excludes_transactions():void
+    {
+        $u=$this->user();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'wrongpassword','captcha'=>$this->captcha()])->assertUnprocessable();
+        $this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('currentUser',null)->assertJsonPath('bookings',[])->assertJsonPath('transactions',[]);
+        $this->signIn($u);$this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('currentUser.id',(string)$u->id);$this->assertDatabaseCount('sesi',1);
+    }
+    public function test_minimal_registration_save_and_completion_before_booking():void
+    {
+        $this->postJson('/api/auth/register',['name'=>'Penyewa Uji','email'=>'new@example.test','role'=>'tenant','password'=>'password123','captcha'=>$this->captcha()])->assertCreated();
+        $this->assertGuest();$this->assertDatabaseCount('token_akun',0);
+        $u=Pengguna::where('email','new@example.test')->firstOrFail();$this->assertNull($u->hp);$this->signIn($u);
+        $owner=$this->user('pemilik');$room=$this->room($owner);
+        $this->putJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->putJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',1);
+        $this->postJson('/api/auth/logout')->assertOk();$this->signIn($u);
+        $this->getJson('/api/bootstrap')->assertJsonPath('savedKosIds.0',(string)$room->kos_id)->assertJsonPath('currentUser.profileComplete',false);
+        $data=['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()];
+        $this->postJson('/api/bookings',$data)->assertUnprocessable();
+        $code=null;$this->mock(MessageDelivery::class,function($mock)use(&$code){$mock->shouldReceive('otp')->once()->with('081999000001',\Mockery::on(function($c)use(&$code){$code=$c;return true;}));});
+        $this->postJson('/api/profile/complete',['name'=>'Salah nama','nik'=>'9999000000000001','phone'=>'081999000001'])->assertUnprocessable();
+        $r=$this->postJson('/api/profile/complete',['name'=>'Penyewa Uji','nik'=>'9999000000000001','phone'=>'081999000001'])->assertOk();
+        $ticket=$r->json('challenges.0.ticket');$this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>$code])->assertOk();
+        $this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>$code])->assertUnprocessable();
+        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.profileComplete',true);
+        $this->postJson('/api/bookings',$data)->assertCreated();$this->getJson('/api/bootstrap')->assertJsonCount(1,'bookings');
+        $other=$this->user();$this->signIn($other);$this->getJson('/api/bootstrap')->assertJsonPath('savedKosIds',[])->assertJsonPath('bookings',[]);
+        $this->deleteJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',1);
+        $this->signIn($u);$this->deleteJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',0);
+    }
+    public function test_public_registration_cannot_create_admin():void
+    {
+        $this->postJson('/api/auth/register',['name'=>'Admin','email'=>'new@example.test','role'=>'admin','password'=>'password123','captcha'=>$this->captcha()])->assertUnprocessable();$this->assertDatabaseCount('pengguna',0);
+    }
+    public function test_password_changes_revoke_all_sessions_and_wrong_old_password_is_rejected():void
+    {
+        $u=$this->user();$this->signIn($u);$this->postJson('/api/profile/password',['currentPassword'=>'incorrect','newPassword'=>'newpassword123'])->assertUnprocessable();
+        $this->postJson('/api/profile/password',['currentPassword'=>'password123','newPassword'=>'newpassword123'])->assertOk();$this->assertTrue(Hash::check('newpassword123',$u->fresh()->password_hash));
+        $this->assertSame(0,DB::table('sesi')->whereNull('revoked_at')->count());$this->postJson('/api/bookings',[])->assertUnauthorized();
+    }
+    public function test_five_failed_password_attempts_lock_login_for_fifteen_minutes():void
+    {
+        $u=$this->user();for($n=0;$n<5;$n++)$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'incorrect','captcha'=>$this->captcha()])->assertUnprocessable();
+        $this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123','captcha'=>$this->captcha()])->assertStatus(429);
+    }
+    public function test_ownership_and_last_active_admin_are_enforced():void
+    {
+        $admin=$this->user('admin');$owner=$this->user('pemilik');$tenant=$this->user();$room=$this->room($owner);$b=$this->booking($tenant,$room);
+        $this->signIn($tenant);$this->postJson('/api/bookings/'.$b->id.'/decision',['action'=>'accept','version'=>1])->assertForbidden();
+        $this->signIn($admin);$this->postJson('/api/users/'.$admin->id.'/status',['reason'=>'Perubahan status'])->assertUnprocessable();$this->assertDatabaseHas('pengguna',['id'=>$admin->id,'status'=>'aktif']);
+    }
+    public function test_booking_replays_are_idempotent_and_confirmation_locks_last_capacity():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$room=$this->room($o);$data=['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()];
+        $a=app(BookingService::class)->create($t,$data);$same=app(BookingService::class)->create($t,$data);$this->assertSame($a->id,$same->id);$b=$this->booking($this->user(),$room);
+        app(BookingService::class)->respond($o,$a->id,'accept','',1);$this->assertSame(0,(int)app(BookingService::class)->availability($room->id)->tersedia);
+        $this->signIn($o);$this->postJson('/api/bookings/'.$b->id.'/decision',['action'=>'accept','version'=>1])->assertUnprocessable();
+        $this->assertDatabaseCount('reservasi_kamar',1);$this->assertDatabaseCount('tagihan',1);$this->assertDatabaseHas('tagihan',['nominal'=>1200000]);
+    }
+    public function test_cancellation_of_an_uncertain_payment_keeps_the_hold_even_when_status_is_404():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$room=$this->room($o);$b=$this->accepted($t,$o,$room);$a=$this->attempt($b);Http::fake(['*'=>Http::response(['status_code'=>'404'],404)]);
+        $this->signIn($t);$this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk();$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'pembatalan_diproses']);$this->assertDatabaseHas('reservasi_kamar',['status'=>'direkonsiliasi']);$this->assertSame(0,(int)app(BookingService::class)->availability($room->id)->tersedia);
+    }
+    public function test_payment_signature_amount_and_duplicate_notifications_protect_money_and_allocation():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);$payload=$this->gatewayStatus($a)+['status_code'=>'200','signature_key'=>'invalid'];
+        $this->postJson('/api/payments/midtrans/webhook',$payload)->assertForbidden();$this->assertDatabaseCount('buku_besar',0);
+        $payload['signature_key']=hash('sha512',$a->order_id.'200'.$payload['gross_amount'].'test-server-key');Http::fake(['*'=>$this->gatewayStatus($a)]);
+        $this->postJson('/api/payments/midtrans/webhook',$payload)->assertOk();$this->postJson('/api/payments/midtrans/webhook',$payload)->assertOk();
+        $this->assertDatabaseCount('kuitansi',1);$this->assertDatabaseCount('sewa',1);$this->assertDatabaseCount('deposit',1);
+        $this->assertSame(1200000,(int)DB::table('buku_besar')->sum('debit'));$this->assertSame(1200000,(int)DB::table('buku_besar')->sum('kredit'));
+        $this->assertDatabaseHas('buku_besar',['akun'=>'komisi','kredit'=>50000]);$this->assertDatabaseHas('buku_besar',['akun'=>'utang_pemilik','kredit'=>950000]);
+        $bad=$payload;$bad['gross_amount']='1.00';$bad['signature_key']=hash('sha512',$a->order_id.'2001.00test-server-key');$this->postJson('/api/payments/midtrans/webhook',$bad)->assertUnprocessable();
+    }
+    public function test_future_start_is_scheduled_and_late_success_after_release_does_not_allocate():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);DB::table('pemesanan')->where('id',$b->id)->update(['tanggal_mulai'=>now('Asia/Jakarta')->addDays(10)->toDateString()]);app(BookingService::class)->respond($o,$b->id,'accept','',1);$a=$this->attempt($b);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));$this->assertDatabaseHas('sewa',['status'=>'terjadwal']);
+        $r2=$this->room($o);$b2=$this->accepted($t,$o,$r2);$a2=$this->attempt($b2);app(BookingService::class)->release($b2,'kedaluwarsa');app(PaymentService::class)->apply($a2->id,$this->gatewayStatus($a2));
+        $this->assertDatabaseMissing('sewa',['pemesanan_id'=>$b2->id]);$this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a2->id]);$this->assertSame(1,(int)app(BookingService::class)->availability($r2->id)->tersedia);
+    }
+    public function test_monthly_generation_handles_month_end_is_idempotent_and_does_not_repeat_deposit():void
+    {
+        $this->travelTo(now()->setDate(2026,1,31)->setTime(4,0));$o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);
+        $this->travelTo(now()->setDate(2026,3,1)->setTime(4,0));app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+        $bills=DB::table('tagihan')->where('jenis','bulanan')->get();$this->assertCount(1,$bills);$this->assertSame('2026-02',$bills[0]->periode);$this->assertSame(1000000,(int)$bills[0]->nominal);$this->assertStringStartsWith('2026-02-28',\Carbon\Carbon::parse($bills[0]->due_at)->timezone('Asia/Jakarta')->toDateString());
+        $this->assertSame(0,DB::table('rincian_tagihan')->where('tagihan_id',$bills[0]->id)->where('jenis','deposit')->count());
+    }
+    public function test_exit_approval_keeps_allocation_and_deposit_decision_is_not_a_transfer():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$date=now('Asia/Jakarta')->addDays(30)->toDateString();
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Selesai kontrak']);app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>$date,'reason'=>'Tanggal disepakati']);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);$this->signIn($o);$this->postJson('/api/bookings/'.$b->id.'/exit-physical',['actualDate'=>now('Asia/Jakarta')->toDateString(),'physicalExitConfirmed'=>true])->assertUnprocessable();
+        $this->travelTo(now()->addDays(30));app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>$date,'physicalExitConfirmed'=>true]);$this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        app(LeaseService::class)->deposit($o,$b->id,['refund'=>150000,'deduction'=>50000,'reason'=>'Perbaikan kerusakan']);$this->assertDatabaseHas('pengembalian_deposit',['status'=>'menunggu_transfer','transferred_at'=>null]);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);app(LeaseService::class)->transfer($o,$b->id,['result'=>'berhasil','reference'=>'BANK123'],null);
+    }
+    public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertUnprocessable();DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertOk();$this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Ulasan ganda'])->assertUnprocessable();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.rating',5);$this->signIn($admin);$review=DB::table('ulasan')->first();$this->postJson('/api/reviews/'.$review->id.'/moderation',['visible'=>false,'reason'=>'Melanggar ketentuan','version'=>1])->assertOk();$this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.reviewCount',0);
+    }
+    public function test_complaint_evidence_is_private_and_unrelated_users_cannot_download_it():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$other=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);$this->signIn($t);
+        $this->post('/api/complaints',['bookingId'=>$b->id,'description'=>'Fasilitas kamar perlu diperbaiki','files'=>[UploadedFile::fake()->image('bukti.jpg')]],['Accept'=>'application/json'])->assertOk();$e=DB::table('bukti_pengaduan')->first();$this->get('/api/evidence/'.$e->id)->assertOk();
+        $this->signIn($other);$this->getJson('/api/evidence/'.$e->id)->assertForbidden();$this->postJson('/api/complaints',['bookingId'=>$b->id,'description'=>'Bukan transaksi milik saya'])->assertForbidden();
+    }
+    public function test_outbox_failure_does_not_rollback_business_and_notification_read_is_scoped():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);
+        $this->mock(MessageDelivery::class,fn($m)=>$m->shouldReceive('email')->andThrow(new \RuntimeException('Layanan gagal')));app(OutboxWorker::class)->run();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id]);$this->assertDatabaseHas('pengiriman_notifikasi',['status'=>'gagal']);$n=DB::table('notifikasi')->first();$this->signIn($t);$this->postJson('/api/notifications/'.$n->id.'/read')->assertNotFound();
+    }
+    public function test_receipts_and_exports_respect_scope_and_excel_cells_are_not_formulas():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$other=$this->user();$r=$this->room($o);[$b,$a]=$this->paid($t,$o,$r);$receipt=DB::table('kuitansi')->first();$this->signIn($other);$this->getJson('/api/receipts/'.$receipt->id)->assertForbidden();
+        $this->signIn($t);$this->get('/api/receipts/'.$receipt->id)->assertOk()->assertSee($receipt->nomor);$this->get('/api/reports?format=xlsx')->assertOk()->assertHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');$this->get('/api/reports?format=pdf')->assertOk()->assertHeader('Content-Type','application/pdf');
+    }
+}

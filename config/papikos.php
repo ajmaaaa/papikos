@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'commission_bps' => (int) env('PAPIKOS_COMMISSION_BPS', 500),
+    'confirmation_hours' => (int) env('PAPIKOS_CONFIRMATION_HOURS', 24),
+    'payment_hours' => (int) env('PAPIKOS_PAYMENT_HOURS', 24),
+    'arrears_days' => (int) env('PAPIKOS_ARREARS_DAYS', 30),
+    'session_minutes' => 120,
+    'identity' => [
+        'driver' => env('IDENTITY_DRIVER', 'testing'),
+        'url' => env('IDENTITY_API_URL'),
+        'key' => env('IDENTITY_API_KEY'),
+        'fixtures' => ['9999000000000001' => 'Penyewa Uji', '9999000000000002' => 'Pemilik Uji'],
+    ],
+    'otp' => [
+        'driver' => env('OTP_DRIVER', 'log'),
+        'url' => env('OTP_API_URL'),
+        'key' => env('OTP_API_KEY'),
+        'minutes' => 5,
+        'attempts' => 5,
+    ],
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'production' => (bool) env('MIDTRANS_PRODUCTION', false),
+    ],
+    'whatsapp' => ['url' => env('WHATSAPP_API_URL'), 'key' => env('WHATSAPP_API_KEY')],
+];
