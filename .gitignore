@@ -23,6 +23,12 @@
 # Local report history and generated artifacts
 /docs/*
 !/docs/LAMPP.md
+!/docs/kontribusi/
+/docs/kontribusi/*
+!/docs/kontribusi/README.md
+!/docs/kontribusi/individu/
+/docs/kontribusi/individu/*
+!/docs/kontribusi/individu/*.md
 /screenshots/
 /dist/
 /screenshot*.mjs
