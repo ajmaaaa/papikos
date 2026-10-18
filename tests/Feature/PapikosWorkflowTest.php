@@ -83,6 +83,182 @@ class PapikosWorkflowTest extends TestCase
         $b=$this->accepted($tenant,$owner,$room);$a=$this->attempt($b);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));return [$b,$a,DB::table('sewa')->where('pemesanan_id',$b->id)->first()];
     }
 
+    private function maintenanceAfterExpiryScan(callable $interleave):void
+    {
+        // Deterministic interleaving after the candidate SELECT, before room/booking locks.
+        // SQLite does not reproduce simultaneous MySQL row-lock contention.
+        $connection=DB::connection();$original=$connection->getEventDispatcher();$events=clone $original;$ran=false;
+        $connection->setEventDispatcher($events);
+        $events->listen(\Illuminate\Database\Events\QueryExecuted::class,function($query)use(&$ran,$interleave){
+            if($ran||!str_starts_with($query->sql,'select')||!str_contains($query->sql,'tenggat_konfirmasi')||!str_contains($query->sql,'tenggat_bayar'))return;
+            $ran=true;$interleave();
+        });
+        try{app(MaintenanceService::class)->run();$this->assertTrue($ran,'Expiry candidate scan was not intercepted');}
+        finally{$connection->setEventDispatcher($original);}
+    }
+
+    private function assertCancellationNotifications(object $b,Pengguna $tenant,Pengguna $owner,string $status):void
+    {
+        foreach([[$tenant,'tenant-bookings'],[$owner,'owner-bookings']]as[$user,$link]){
+            $jobs=DB::table('outbox')->where('event_key','booking:'.$b->id.':'.$status.':'.$user->id)->get();$this->assertCount(1,$jobs);
+            $this->assertSame($link,json_decode($jobs[0]->payload_json,true)['link']);
+        }
+    }
+
+    public function test_before_payment_cancellation_while_waiting_confirmation_creates_no_allocation_or_bill():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk()->assertJsonPath('message','Pemesanan dibatalkan.');
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertDatabaseCount('reservasi_kamar',0);$this->assertDatabaseCount('tagihan',0);$this->assertDatabaseCount('sewa',0);$this->assertDatabaseCount('buku_besar',0);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+    }
+    public function test_before_payment_cancellation_after_confirmation_without_attempt_releases_hold_and_closes_bill():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
+        $this->assertNotNull(DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->value('released_at'));
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+        $this->assertDatabaseCount('percobaan_pembayaran',0);$this->assertDatabaseCount('kuitansi',0);$this->assertDatabaseCount('sewa',0);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+    }
+    public static function uncertainCancellationAttempts():array
+    {
+        return ['dibuat'=>['dibuat',null],'dibuat_with_token'=>['dibuat','token-uji'],'tidak_pasti'=>['tidak_pasti',null],'pending'=>['pending','token-uji']];
+    }
+    #[\PHPUnit\Framework\Attributes\DataProvider('uncertainCancellationAttempts')]
+    public function test_before_payment_cancellation_with_uncertain_attempt_preserves_capacity(string $status,?string $token):void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        DB::table('percobaan_pembayaran')->where('id',$a->id)->update(['status'=>$status,'snap_token'=>$token]);
+        Http::fake(['*'=>Http::response(['status_code'=>'404'],404)]);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'pembatalan_diproses']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'direkonsiliasi','released_at'=>null]);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'belum_lunas']);
+        $this->assertDatabaseHas('percobaan_pembayaran',['id'=>$a->id,'status'=>$status,'needs_reconciliation'=>true]);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'pembatalan_diproses');
+        $this->assertDatabaseCount('kuitansi',0);$this->assertDatabaseCount('sewa',0);
+    }
+    public function test_before_payment_cancellation_past_deadline_keeps_uncertain_attempt_held():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        app(BookingService::class)->cancel($t,$b->id);$this->travelTo(now()->addHours(25));
+        Http::fake(['*'=>Http::response(['status_code'=>'404'],404)]);
+        app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'pembatalan_diproses']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'direkonsiliasi','released_at'=>null]);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'belum_lunas']);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertSame(0,DB::table('outbox')->whereIn('event_key',['booking:'.$b->id.':dibatalkan:'.$t->id,'booking:'.$b->id.':kedaluwarsa:'.$t->id])->count());
+        $this->assertCancellationNotifications($b,$t,$o,'pembatalan_diproses');
+    }
+    public function test_before_payment_cancellation_is_finalized_when_scheduler_confirms_gateway_expiry():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        app(BookingService::class)->cancel($t,$b->id);$this->travelTo(now()->addHours(25));
+        Http::fake(['*/cancel'=>Http::response([],200),'*/status'=>Http::response($this->gatewayStatus($a,'expire'),200)]);
+        app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+        $this->assertDatabaseHas('percobaan_pembayaran',['id'=>$a->id,'status'=>'expire','needs_reconciliation'=>false]);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'dibatalkan');$this->assertDatabaseCount('sewa',0);$this->assertDatabaseCount('kuitansi',0);
+    }
+    public function test_before_payment_cancellation_replay_does_not_change_rows_or_repeat_events():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);app(BookingService::class)->cancel($t,$b->id);
+        Http::fake();$this->signIn($t);
+        $before=[];foreach(['pemesanan','reservasi_kamar','tagihan','audit_log','outbox']as$table){$before[$table]=DB::table($table)->orderBy('id')->get()->toJson();}
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk();
+        foreach($before as$table=>$snapshot){$this->assertSame($snapshot,DB::table($table)->orderBy('id')->get()->toJson(),$table);}
+        Http::assertNothingSent();$this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+    }
+    public function test_before_payment_cancellation_response_reflects_immediate_terminal_reconciliation():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        Http::fake(['*/cancel'=>Http::response([],200),'*/status'=>Http::response($this->gatewayStatus($a,'cancel'),200)]);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk()->assertJsonPath('message','Pemesanan dibatalkan.');
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+    }
+    public function test_before_payment_cancellation_wins_after_scheduler_takes_an_expired_candidate_snapshot():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$this->travelTo(now()->addHours(25));
+        $this->maintenanceAfterExpiryScan(fn()=>app(BookingService::class)->cancel($t,$b->id));
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+        $this->assertSame(0,DB::table('outbox')->where('event_key','like','booking:'.$b->id.':kedaluwarsa:%')->count());
+    }
+    public function test_before_payment_cancellation_does_not_claim_success_when_payment_arrives_during_reconciliation():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        Http::fake(['*/cancel'=>Http::response([],200),'*/status'=>Http::response($this->gatewayStatus($a),200)]);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertOk()->assertJsonPath('message','Pembayaran telah diterima. Pemesanan tidak dibatalkan.');
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'terbayar']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'lunas']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dikonversi']);
+        $this->assertDatabaseHas('sewa',['pemesanan_id'=>$b->id,'status'=>'aktif']);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertSame(0,DB::table('outbox')->where('event_key','like','booking:'.$b->id.':dibatalkan:%')->count());
+        $this->assertDatabaseCount('kasus_refund',0);
+    }
+    public function test_before_payment_scheduler_expires_an_unclaimed_attempt_without_gateway_calls():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        DB::table('percobaan_pembayaran')->where('id',$a->id)->update(['status'=>'dibuat']);$this->travelTo(now()->addHours(25));Http::fake();
+        app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();Http::assertNothingSent();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'kedaluwarsa']);
+        $this->assertDatabaseHas('percobaan_pembayaran',['id'=>$a->id,'status'=>'cancel','needs_reconciliation'=>false]);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
+        $this->assertSame(1,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertCancellationNotifications($b,$t,$o,'kedaluwarsa');
+    }
+    public function test_before_payment_cancellation_loses_when_scheduler_has_already_expired_the_booking():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$this->travelTo(now()->addHours(25));
+        app(MaintenanceService::class)->run();$this->signIn($t);$this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'kedaluwarsa']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+        $this->assertCancellationNotifications($b,$t,$o,'kedaluwarsa');
+        $this->assertSame(0,DB::table('outbox')->where('event_key','like','booking:'.$b->id.':dibatalkan:%')->count());
+    }
+    public function test_before_payment_scheduler_rechecks_deadline_after_concurrent_confirmation():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);$created=now()->toImmutable();$this->travelTo($created->addHours(25));
+        $this->maintenanceAfterExpiryScan(function()use($o,$b,$created){
+            // The owner validated before expiry; its confirmation becomes visible after the scan.
+            $this->travelTo($created->addHours(23));app(BookingService::class)->respond($o,$b->id,'accept','',1);$this->travelTo($created->addHours(25));
+        });
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dikonfirmasi']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'ditahan']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'belum_lunas']);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->assertSame(0,DB::table('outbox')->where('event_key','like','booking:'.$b->id.':kedaluwarsa:%')->count());
+    }
+    public function test_before_payment_scheduler_does_not_cancel_a_new_attempt_with_a_fresh_deadline():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);$created=now()->toImmutable();$this->travelTo($created->addHours(25));$a=null;
+        Http::fake(function($request)use(&$a){return str_ends_with($request->url(),'/cancel')?Http::response([],200):Http::response($this->gatewayStatus($a,'cancel'),200);});
+        $this->maintenanceAfterExpiryScan(function()use($o,$b,$created,&$a){
+            $this->travelTo($created->addHours(23));app(BookingService::class)->respond($o,$b->id,'accept','',1);$this->travelTo($created->addHours(25));$a=$this->attempt($b);
+        });
+        Http::assertNothingSent();$this->assertDatabaseHas('percobaan_pembayaran',['id'=>$a->id,'status'=>'pending']);
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dikonfirmasi']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'ditahan']);
+    }
+
     public function test_login_requires_real_password_and_public_state_excludes_transactions():void
     {
         $u=$this->user();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'wrongpassword','captcha'=>$this->captcha()])->assertUnprocessable();

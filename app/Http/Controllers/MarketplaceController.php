@@ -44,8 +44,14 @@ class MarketplaceController extends Controller
     public function cancelBooking(Request $r,int $id,PaymentService $payments)
     {
         $attempt=$this->bookings->cancel($r->user(),$id);
-        if ($attempt) $payments->reconcile($attempt,true);
-        return $this->ok($attempt?'Pembatalan sedang diperiksa terhadap status pembayaran. Kapasitas tetap ditahan selama status belum pasti.':'Pemesanan dibatalkan.');
+        if (!$attempt) return $this->ok('Pemesanan dibatalkan.');
+        $payments->reconcile($attempt,true);
+        $status=DB::table('pemesanan')->where('id',$id)->value('status');
+        return $this->ok(match($status){
+            'dibatalkan'=>'Pemesanan dibatalkan.',
+            'terbayar'=>'Pembayaran telah diterima. Pemesanan tidak dibatalkan.',
+            default=>'Pembatalan sedang diperiksa terhadap status pembayaran. Kapasitas tetap ditahan selama status belum pasti.',
+        });
     }
     public function checkout(Request $r,int $id,PaymentService $payments)
     {

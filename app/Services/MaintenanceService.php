@@ -12,17 +12,22 @@ class MaintenanceService
         $expired=0;$created=0;
         $rows=DB::table('pemesanan')->where(fn($q)=>$q->where('status','menunggu_konfirmasi')->where('tenggat_konfirmasi','<',now()))->orWhere(fn($q)=>$q->whereIn('status',['dikonfirmasi','pembatalan_diproses'])->where('tenggat_bayar','<',now()))->get();
         foreach($rows as $candidate){
-            $a=DB::table('percobaan_pembayaran')->join('tagihan','tagihan.id','=','percobaan_pembayaran.tagihan_id')->where('tagihan.pemesanan_id',$candidate->id)->whereIn('percobaan_pembayaran.status',['dibuat','tidak_pasti','pending'])->select('percobaan_pembayaran.*')->first();
-            if($a&&($a->needs_reconciliation||$a->snap_token||$a->status!=='dibuat')){$this->payments->reconcile($a->id,true);continue;}
-            DB::transaction(function()use($candidate,&$expired){
+            $attemptId=DB::transaction(function()use($candidate,&$expired):?int{
                 DB::table('tipe_kamar')->where('id',$candidate->tipe_kamar_id)->lockForUpdate()->firstOrFail();$b=DB::table('pemesanan')->where('id',$candidate->id)->lockForUpdate()->firstOrFail();
-                if(!in_array($b->status,['menunggu_konfirmasi','dikonfirmasi','pembatalan_diproses']))return;
-                $ids=DB::table('tagihan')->where('pemesanan_id',$b->id)->lockForUpdate()->pluck('id');if(DB::table('kuitansi')->whereIn('tagihan_id',$ids)->exists())return;
+                if(!in_array($b->status,['menunggu_konfirmasi','dikonfirmasi','pembatalan_diproses']))return null;
+                // The candidate snapshot may predate a confirmation committed while waiting for locks.
+                $deadline=$b->status==='menunggu_konfirmasi'?$b->tenggat_konfirmasi:$b->tenggat_bayar;
+                if(!$deadline||!CarbonImmutable::parse($deadline,'UTC')->isPast())return null;
+                $ids=DB::table('tagihan')->where('pemesanan_id',$b->id)->lockForUpdate()->pluck('id');if(DB::table('kuitansi')->whereIn('tagihan_id',$ids)->exists())return null;
                 $active=DB::table('percobaan_pembayaran')->whereIn('tagihan_id',$ids)->whereIn('status',['dibuat','tidak_pasti','pending'])->lockForUpdate()->get();
-                if($active->contains(fn($p)=>$p->needs_reconciliation||$p->snap_token||$p->status!=='dibuat'))return;
+                $uncertain=$active->first(fn($p)=>$p->needs_reconciliation||$p->snap_token||$p->status!=='dibuat');
+                if($uncertain)return (int)$uncertain->id;
                 foreach($active as $p)DB::table('percobaan_pembayaran')->where('id',$p->id)->update(['status'=>'cancel','needs_reconciliation'=>false]);
                 $this->bookings->release($b,$b->status==='pembatalan_diproses'?'dibatalkan':'kedaluwarsa');$expired++;
+                return null;
             },3);
+            // Gateway calls stay outside the transaction, after checking the current locked state.
+            if($attemptId!==null)$this->payments->reconcile($attemptId,true);
         }
         foreach(DB::table('percobaan_pembayaran')->where('needs_reconciliation',true)->pluck('id')as$id)$this->payments->reconcile($id);
         $today=CarbonImmutable::now('Asia/Jakarta')->startOfDay();
