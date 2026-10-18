@@ -394,4 +394,92 @@ class KosManagementTest extends TestCase
 
         $this->assertDatabaseHas('kos', ['id' => $kosId, 'verifikasi' => 'ditolak']);
     }
+
+    // ─── Tes 11: Edit non-material tidak mereset status kos ──────────────────
+
+    public function test_edit_non_material_tidak_mereset_status_kos(): void
+    {
+        $owner = $this->user('pemilik');
+        $admin = $this->user('admin');
+        $this->signIn($owner);
+
+        // Buat kos dan verifikasi oleh admin
+        $r = $this->postJson('/api/kos', $this->kosPayload($owner))->assertOk();
+        $kosId = $r->json('id');
+        $this->signIn($admin);
+        $this->postJson('/api/kos/' . $kosId . '/verification', [
+            'status'  => 'verified',
+            'note'    => null,
+            'version' => 1,
+        ])->assertOk();
+
+        // Kos sekarang terverifikasi dan terlihat
+        $this->assertDatabaseHas('kos', ['id' => $kosId, 'verifikasi' => 'terverifikasi', 'terlihat' => true]);
+
+        // Pemilik edit hanya deskripsi dan kontak (non-material) — versi DB sekarang 2
+        $this->signIn($owner);
+        $this->putJson('/api/kos/' . $kosId, $this->kosPayload($owner, [
+            'version'     => 2,
+            'description' => 'Deskripsi diperbarui tanpa mengubah harga maupun lokasi.',
+            'contactPhone'=> '08999999999',
+            // nama, address, district, type, lat, lng, roomTypes (id+harga sama) tidak berubah
+            'roomTypes'   => [[
+                'id'            => DB::table('tipe_kamar')->where('kos_id', $kosId)->value('id'),
+                'name'          => 'Standard',
+                'totalRooms'    => 3,
+                'pricePerMonth' => 1000000, // sama
+                'depositAmount' => 200000,  // sama
+                'facilities'    => ['AC', 'WiFi'],
+            ]],
+        ]))->assertOk();
+
+        // Status TIDAK boleh berubah ke 'menunggu' (FR12: bukan perubahan material)
+        $this->assertDatabaseHas('kos', [
+            'id'         => $kosId,
+            'verifikasi' => 'terverifikasi',
+            'terlihat'   => true,
+            'versi'      => 3,
+        ]);
+    }
+
+    // ─── Tes 12: Edit material memicu verifikasi ulang ───────────────────────
+
+    public function test_edit_material_memicu_verifikasi_ulang(): void
+    {
+        $owner = $this->user('pemilik');
+        $admin = $this->user('admin');
+        $this->signIn($owner);
+
+        // Buat kos dan verifikasi oleh admin
+        $r = $this->postJson('/api/kos', $this->kosPayload($owner))->assertOk();
+        $kosId = $r->json('id');
+        $this->signIn($admin);
+        $this->postJson('/api/kos/' . $kosId . '/verification', [
+            'status'  => 'verified',
+            'note'    => null,
+            'version' => 1,
+        ])->assertOk();
+
+        // Pemilik ubah harga (field material) — versi DB sekarang 2
+        $this->signIn($owner);
+        $this->putJson('/api/kos/' . $kosId, $this->kosPayload($owner, [
+            'version'  => 2,
+            'roomTypes'=> [[
+                'id'            => DB::table('tipe_kamar')->where('kos_id', $kosId)->value('id'),
+                'name'          => 'Standard',
+                'totalRooms'    => 3,
+                'pricePerMonth' => 1500000, // NAIK — material
+                'depositAmount' => 200000,
+                'facilities'    => ['AC', 'WiFi'],
+            ]],
+        ]))->assertOk();
+
+        // Status HARUS kembali ke 'menunggu' dan kos tersembunyi (FR12)
+        $this->assertDatabaseHas('kos', [
+            'id'         => $kosId,
+            'verifikasi' => 'menunggu',
+            'terlihat'   => false,
+            'versi'      => 3,
+        ]);
+    }
 }
