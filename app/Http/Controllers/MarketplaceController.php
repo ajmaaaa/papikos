@@ -75,10 +75,21 @@ class MarketplaceController extends Controller
         if (count(array_unique(array_column($d['roomTypes'],'name')))!==count($d['roomTypes'])) BookingService::reject('Nama tipe kamar harus unik dalam satu kos.');
         $saved=DB::transaction(function () use ($r,$id,$d) {
             if ($id) {
-                DB::table('tipe_kamar')->where('kos_id',$id)->orderBy('id')->lockForUpdate()->get();
+                $lockedRooms=DB::table('tipe_kamar')->where('kos_id',$id)->orderBy('id')->lockForUpdate()->get();
                 $old=DB::table('kos')->where('id',$id)->lockForUpdate()->firstOrFail();abort_unless((int)$old->pemilik_id===$r->user()->id,403);
                 if ($old->archived_at || (int)$old->versi!==$d['version']) BookingService::reject('Kos diarsipkan atau datanya berubah. Muat ulang data.');
-            } else $old=null;
+            } else { $old=null; $lockedRooms=collect(); }
+            // Deteksi perubahan material (FR12/BR03): hanya field berikut yang memicu reset ke 'menunggu'
+            $materialChanged=!$old;
+            if ($old) {
+                $materialChanged=$d['name']!==$old->nama||$d['address']!==$old->alamat||$d['district']!==$old->kecamatan||strtolower($d['type'])!==$old->tipe||(float)$d['lat']!==(float)$old->lat||(float)$d['lng']!==(float)$old->lng;
+                if (!$materialChanged) {
+                    $roomMap=$lockedRooms->whereNull('archived_at')->keyBy('id');
+                    $subIds=array_values(array_filter(array_column($d['roomTypes'],'id')));
+                    if ($roomMap->keys()->sort()->values()->all()!==collect($subIds)->sort()->values()->all()) $materialChanged=true;
+                    if (!$materialChanged) foreach ($d['roomTypes'] as $rt) { $rid=$rt['id']??null; if (!$rid){$materialChanged=true;break;}$ex=$roomMap->get($rid);if($ex&&((int)$rt['pricePerMonth']!==(int)$ex->harga_bulanan||(int)$rt['depositAmount']!==(int)$ex->deposit)){$materialChanged=true;break;} }
+                }
+            }
             $existing=$old?DB::table('foto_kos')->where('kos_id',$id)->pluck('url')->all():[];
             foreach ($d['images'] as $url) {
                 $prefix='/storage/kos/'.$r->user()->id.'/';
@@ -87,7 +98,7 @@ class MarketplaceController extends Controller
             }
             $fields=['nama'=>$d['name'],'alamat'=>$d['address'],'kecamatan'=>$d['district'],'kelurahan'=>$d['subdistrict']??'','tipe'=>strtolower($d['type']),
                 'deskripsi'=>$d['description'],'peraturan'=>json_encode($d['rules'],JSON_UNESCAPED_UNICODE),'kontak'=>$d['contactPhone'],'lat'=>$d['lat'],'lng'=>$d['lng'],
-                'fasilitas_umum_json'=>json_encode($d['generalFacilities']??[],JSON_UNESCAPED_UNICODE),'verifikasi'=>'menunggu','terlihat'=>false,'alasan_verifikasi'=>null,'versi'=>$old?$old->versi+1:1];
+                'fasilitas_umum_json'=>json_encode($d['generalFacilities']??[],JSON_UNESCAPED_UNICODE),'verifikasi'=>$materialChanged?'menunggu':$old->verifikasi,'terlihat'=>$materialChanged?false:(bool)$old->terlihat,'alasan_verifikasi'=>$materialChanged?null:$old->alasan_verifikasi,'versi'=>$old?$old->versi+1:1];
             if ($id) DB::table('kos')->where('id',$id)->update($fields);else $id=DB::table('kos')->insertGetId($fields+['pemilik_id'=>$r->user()->id]);
             $keep=[];
             foreach ($d['roomTypes'] as $room) {
@@ -109,7 +120,7 @@ class MarketplaceController extends Controller
             DB::table('foto_kos')->where('kos_id',$id)->delete();
             foreach ($d['images'] as $i=>$url) DB::table('foto_kos')->insert(['kos_id'=>$id,'url'=>$url,'urutan'=>$i]);
             $this->events->record($r->user()->id,'simpan_kos','kos:'.$id);
-            $this->events->notify($this->events->admins(),'kos:'.$id.':version:'.$fields['versi'],'Peninjauan kos','Kos '.$d['name'].' menunggu verifikasi.','admin-verification');
+            if ($materialChanged) $this->events->notify($this->events->admins(),'kos:'.$id.':version:'.$fields['versi'],'Peninjauan kos','Kos '.$d['name'].' menunggu verifikasi.','admin-verification');
             return $id;
         },3);
         return response()->json(['message'=>'Data tersimpan dan diajukan untuk verifikasi.','id'=>(string)$saved]);
