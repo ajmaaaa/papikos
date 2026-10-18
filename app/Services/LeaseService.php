@@ -28,7 +28,7 @@ class LeaseService
             if ($s->status!=='aktif') BookingService::reject('Pengajuan keluar hanya untuk sewa aktif.');
             if (DB::table('pengajuan_keluar')->where('sewa_id',$s->id)->whereIn('status',['menunggu','disetujui'])->exists()) BookingService::reject('Masih ada pengajuan keluar yang berjalan.');
             if (CarbonImmutable::parse($d['date'])->lessThan(now('Asia/Jakarta')->startOfDay()->addDays(30)) && !($d['requestException']??false)) BookingService::reject('Pemberitahuan keluar minimal 30 hari. Ajukan pengecualian jika tanggal lebih awal.');
-            $exit=DB::table('pengajuan_keluar')->insertGetId(['sewa_id'=>$s->id,'tanggal_pengajuan'=>now(),'tanggal_usulan'=>$d['date'],'alasan'=>$d['reason'],'status'=>'menunggu','pengecualian_h30'=>false]);
+            $exit=DB::table('pengajuan_keluar')->insertGetId(['sewa_id'=>$s->id,'tanggal_pengajuan'=>now(),'tanggal_usulan'=>$d['date'],'alasan'=>$d['reason'],'status'=>'menunggu','pengecualian_diminta'=>(bool)($d['requestException']??false),'pengecualian_h30'=>false]);
             $this->events->record($user->id,'ajukan_keluar','pengajuan_keluar:'.$exit,$d['reason']);
             $this->events->notify([$k->pemilik_id],'exit:'.$exit.':requested','Pengajuan keluar kos','Penyewa mengusulkan keluar pada '.$d['date'].'. Reservasi kamar tetap aktif sampai keluar fisik.','owner-tenants');
         },3);

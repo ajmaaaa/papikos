@@ -178,6 +178,49 @@ class PapikosWorkflowTest extends TestCase
         app(LeaseService::class)->deposit($o,$b->id,['refund'=>150000,'deduction'=>50000,'reason'=>'Perbaikan kerusakan']);$this->assertDatabaseHas('pengembalian_deposit',['status'=>'menunggu_transfer','transferred_at'=>null]);
         $this->expectException(\Illuminate\Validation\ValidationException::class);app(LeaseService::class)->transfer($o,$b->id,['result'=>'berhasil','reference'=>'BANK123'],null);
     }
+    public function test_h30_exception_request_is_preserved_without_approving_it_for_the_owner():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        $date=now('Asia/Jakarta')->addDays(5)->toDateString();$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/exit',['date'=>$date,'reason'=>'Pindah kerja lebih awal','requestException'=>true])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'menunggu','pengecualian_diminta'=>true,'pengecualian_h30'=>false]);
+        $this->assertNull(DB::table('sewa')->where('id',$s->id)->value('tanggal_akhir_disepakati'));
+        $this->signIn($o);$this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('bookings.0.exitExceptionRequested',true);
+        $decision=['action'=>'accept','effectiveDate'=>$date,'reason'=>'Menyetujui pindah kerja lebih awal'];
+        $this->postJson('/api/bookings/'.$b->id.'/exit-decision',$decision+['exception'=>false])->assertUnprocessable();
+        $this->postJson('/api/bookings/'.$b->id.'/exit-decision',['action'=>'accept','effectiveDate'=>$date,'reason'=>'','exception'=>true])->assertUnprocessable();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'menunggu','pengecualian_h30'=>false]);
+        $this->postJson('/api/bookings/'.$b->id.'/exit-decision',$decision+['exception'=>true])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'disetujui','pengecualian_diminta'=>true,'pengecualian_h30'=>true,'catatan_pemilik'=>$decision['reason']]);
+    }
+    public function test_h30_exit_without_an_exception_request_defaults_to_false():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/exit',['date'=>now('Asia/Jakarta')->addDays(30)->toDateString(),'reason'=>'Selesai kontrak'])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'pengecualian_diminta'=>false,'pengecualian_h30'=>false]);
+        $this->signIn($o);$this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('bookings.0.exitExceptionRequested',false);
+    }
+    public function test_h30_early_exit_still_requires_a_request_and_can_be_rejected_by_the_owner():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);$this->signIn($t);
+        $request=['date'=>now('Asia/Jakarta')->addDays(5)->toDateString(),'reason'=>'Pindah kerja lebih awal'];
+        $this->postJson('/api/bookings/'.$b->id.'/exit',$request+['requestException'=>false])->assertUnprocessable();
+        $this->assertDatabaseCount('pengajuan_keluar',0);
+        $this->postJson('/api/bookings/'.$b->id.'/exit',$request+['requestException'=>true])->assertOk();
+        $this->signIn($o);$this->postJson('/api/bookings/'.$b->id.'/exit-decision',['action'=>'reject','reason'=>'Pemberitahuan terlalu singkat'])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'ditolak','pengecualian_diminta'=>true,'pengecualian_h30'=>false]);
+        $this->assertNull(DB::table('sewa')->where('id',$s->id)->value('tanggal_akhir_disepakati'));
+    }
+    public function test_h30_migration_defaults_old_requests_without_changing_owner_approval():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        $date=now('Asia/Jakarta')->addDays(5)->toDateString();
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Pindah kerja','requestException'=>true]);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>$date,'exception'=>true,'reason'=>'Pengecualian disetujui']);
+        $migration=require database_path('migrations/2026_10_18_000001_add_exit_exception_request.php');
+        $migration->down();$migration->up();$migration->up();
+        $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'disetujui','pengecualian_diminta'=>false,'pengecualian_h30'=>true,'catatan_pemilik'=>'Pengecualian disetujui']);
+    }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);

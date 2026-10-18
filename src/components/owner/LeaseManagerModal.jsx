@@ -6,10 +6,10 @@ import Button from '../common/Button';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 export default function LeaseManagerModal() {
   const { activeModal, closeModal, modalData, bookings, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, mutate } = useApp();
-  const [reason, setReason] = useState(''); const [date, setDate] = useState(modalData?.booking?.moveOutDate || today()); const [exception, setException] = useState(false);
+  const booking = bookings.find(b => b.id === modalData?.booking?.id) || modalData?.booking;
+  const [reason, setReason] = useState(''); const [date, setDate] = useState(booking?.moveOutDate || today()); const [exception, setException] = useState(Boolean(booking?.exitExceptionRequested));
   const [physical, setPhysical] = useState(false); const [deduction, setDeduction] = useState(0); const [reference, setReference] = useState(''); const [file, setFile] = useState(null); const [transferResult, setTransferResult] = useState('berhasil');
   if (!['moveOutRefund', 'terminateLease'].includes(activeModal) || !modalData?.booking) return null;
-  const booking = bookings.find(b => b.id === modalData.booking.id) || modalData.booking;
   const field = (label, node) => <label className="block text-[13px] space-y-2"><span>{label}</span>{node}</label>;
   const inputClass = 'w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7]';
   if (activeModal === 'terminateLease') return <Modal isOpen onClose={closeModal} title="Jadwalkan Akhir Sewa" subtitle={`Pemesanan ${booking.bookingCode}`} maxWidth="max-w-[480px]">
@@ -22,6 +22,7 @@ export default function LeaseManagerModal() {
     <div className="space-y-6">
       {booking.exitStatus === 'menunggu' && <form className="space-y-3" onSubmit={async e => { e.preventDefault(); await decideMoveOut(booking.id, { action: 'accept', effectiveDate: date, reason, exception }); }}>
         <h3 className="font-semibold">Keputusan pengajuan keluar</h3><p className="text-[13px]">Tanggal usulan {booking.moveOutDate}. Alasan penyewa: {booking.moveOutReason}</p>
+        {booking.exitExceptionRequested && <p className="text-[13px] text-[#78350F]">Penyewa meminta pengecualian H-30. Keputusan dan alasan tetap diberikan oleh pemilik.</p>}
         {field('Tanggal efektif yang disetujui', <input type="date" required min={today()} value={date} onChange={e => setDate(e.target.value)} className={inputClass} />)}
         {field('Catatan keputusan', <textarea required minLength={3} className={`${inputClass} h-20 py-2`} value={reason} onChange={e => setReason(e.target.value)} />)}
         <label className="flex gap-2 text-[13px]"><input type="checkbox" checked={exception} onChange={e => setException(e.target.checked)} />Setujui pengecualian pemberitahuan 30 hari dengan alasan di atas</label>

@@ -1177,6 +1177,14 @@
         "required": false,
         "default": null,
         "pk": false
+      },
+      {
+        "id": 9,
+        "name": "pengecualian_diminta",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
       }
     ],
     "fks": [

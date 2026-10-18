@@ -229,6 +229,7 @@ CREATE TABLE `pengajuan_keluar` (
   `tanggal_efektif` date DEFAULT NULL,
   `catatan_pemilik` text DEFAULT NULL,
   `sewa_berjalan_id` bigint(20) unsigned GENERATED ALWAYS AS (case when `status` in ('menunggu','disetujui') then `sewa_id` else NULL end) VIRTUAL,
+  `pengecualian_diminta` bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `pengajuan_keluar_sewa_berjalan_id_unique` (`sewa_berjalan_id`),
   KEY `pengajuan_keluar_sewa_id_foreign` (`sewa_id`),
