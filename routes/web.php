@@ -34,6 +34,7 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
         'invoices/{id}/checkout'=>'checkout','invoices/{id}/status'=>'paymentStatus',
         'kos/{id}/status'=>'kosStatus','kos/{id}/verification'=>'verifyKos','users/{id}/status'=>'userStatus',
         'bookings/{id}/exit'=>'exitRequest','bookings/{id}/exit-decision'=>'exitDecision',
+        'bookings/{id}/exit-withdraw'=>'exitWithdraw',
         'bookings/{id}/exit-physical'=>'exitPhysical','bookings/{id}/deposit'=>'deposit',
         'bookings/{id}/deposit-transfer'=>'transfer','bookings/{id}/warning'=>'warning',
         'bookings/{id}/termination'=>'terminate','reviews/{id}/moderation'=>'moderate',

@@ -31,6 +31,8 @@ export default function TenantDashboardPage() {
     disputes,
     openModal,
     cancelBooking,
+    withdrawMoveOut,
+    busy,
     navigate,
   } = useApp();
 
@@ -314,6 +316,7 @@ export default function TenantDashboardPage() {
                           Pengajuan keluar kos ({b.moveOutDate}) sedang ditinjau pemilik untuk pemeriksaan fisik kamar & pencairan sisa deposit.
                         </span>
                       )}
+                      {b.exitStatus === 'ditarik' && <p>Pengajuan keluar telah ditarik. Sewa tetap berjalan.</p>}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -339,6 +342,11 @@ export default function TenantDashboardPage() {
                       )}
 
                       {/* Ajukan Keluar */}
+                      {b.leaseStatus === 'aktif' && b.exitStatus === 'menunggu' && (
+                        <Button variant="secondary" size="sm" disabled={busy} onClick={() => withdrawMoveOut(b.id, b.exitRequestId)}>
+                          Tarik Pengajuan Keluar
+                        </Button>
+                      )}
                       {b.leaseStatus === 'aktif' && !['menunggu', 'disetujui'].includes(b.exitStatus) && (
                         <Button
                           variant="secondary"

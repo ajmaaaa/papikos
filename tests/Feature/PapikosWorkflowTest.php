@@ -221,6 +221,67 @@ class PapikosWorkflowTest extends TestCase
         $migration->down();$migration->up();$migration->up();
         $this->assertDatabaseHas('pengajuan_keluar',['sewa_id'=>$s->id,'status'=>'disetujui','pengecualian_diminta'=>false,'pengecualian_h30'=>true,'catatan_pemilik'=>'Pengecualian disetujui']);
     }
+    public function test_exit_withdrawal_keeps_the_lease_and_notifies_the_owner_once():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        $request=['date'=>now('Asia/Jakarta')->addDays(30)->toDateString(),'reason'=>'Selesai kontrak'];
+        app(LeaseService::class)->request($t,$b->id,$request);$exit=DB::table('pengajuan_keluar')->first();$this->signIn($t);
+        $this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('bookings.0.exitRequestId',(string)$exit->id);
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertOk();
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'ditarik']);
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'aktif','tanggal_akhir_disepakati'=>null]);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dikonversi']);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'jenis'=>'awal','status'=>'lunas']);
+        $this->assertSame(0,(int)app(BookingService::class)->availability($r->id)->tersedia);
+        $this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('bookings.0.status','active')->assertJsonPath('bookings.0.exitStatus','ditarik');
+        $this->assertSame(1,DB::table('audit_log')->where('aksi','tarik_pengajuan_keluar')->where('objek','pengajuan_keluar:'.$exit->id)->count());
+        $jobs=DB::table('outbox')->where('event_key','exit:'.$exit->id.':withdrawn:'.$o->id)->get();$this->assertCount(1,$jobs);
+        $payload=json_decode($jobs[0]->payload_json,true);$this->assertSame($o->id,$payload['id']);$this->assertSame('owner-tenants',$payload['link']);
+        $this->assertStringContainsString($b->kode,$payload['message']);
+        $this->signIn($o);$this->postJson('/api/bookings/'.$b->id.'/exit-decision',['action'=>'accept','effectiveDate'=>$request['date'],'reason'=>'Persetujuan terlambat'])->assertUnprocessable();
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'tanggal_akhir_disepakati'=>null]);$this->signIn($t);
+        // A delayed retry must not withdraw a newer request on the same lease.
+        $this->postJson('/api/bookings/'.$b->id.'/exit',$request)->assertOk();$new=DB::table('pengajuan_keluar')->orderByDesc('id')->first();
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertOk();
+        $this->assertDatabaseHas('pengajuan_keluar',['id'=>$new->id,'status'=>'menunggu']);
+    }
+    public function test_exit_withdrawal_is_limited_to_the_owning_tenant():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$other=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        app(LeaseService::class)->request($t,$b->id,['date'=>now('Asia/Jakarta')->addDays(30)->toDateString(),'reason'=>'Selesai kontrak']);
+        $exit=DB::table('pengajuan_keluar')->first();
+        foreach([$other,$o]as$user){$this->signIn($user);$this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertForbidden();}
+        $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
+        $this->assertSame(0,DB::table('audit_log')->where('aksi','tarik_pengajuan_keluar')->count());
+    }
+    public function test_exit_withdrawal_rejects_decided_requests_and_preserves_the_effective_date():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);$date=now('Asia/Jakarta')->addDays(30)->toDateString();
+        foreach(['reject','accept']as$action){
+            app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Selesai kontrak']);
+            $exit=DB::table('pengajuan_keluar')->orderByDesc('id')->first();
+            app(LeaseService::class)->respond($o,$b->id,['action'=>$action,'effectiveDate'=>$date,'reason'=>'Keputusan pemilik']);
+            $this->signIn($t);$this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
+            $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>$action==='accept'?'disetujui':'ditolak']);
+        }
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'tanggal_akhir_disepakati'=>$date]);
+        $this->assertSame(0,DB::table('audit_log')->where('aksi','tarik_pengajuan_keluar')->count());
+    }
+    public function test_exit_withdrawal_rejects_missing_or_unrelated_requests():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b]=$this->paid($t,$o,$r);$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',[])->assertUnprocessable();
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>999999])->assertUnprocessable();
+        $r2=$this->room($o);[$b2]=$this->paid($t,$o,$r2);
+        app(LeaseService::class)->request($t,$b2->id,['date'=>now('Asia/Jakarta')->addDays(30)->toDateString(),'reason'=>'Selesai kontrak']);
+        $exit=DB::table('pengajuan_keluar')->first();
+        $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
+        $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
+        DB::table('sewa')->where('pemesanan_id',$b2->id)->update(['status'=>'selesai']);
+        $this->postJson('/api/bookings/'.$b2->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
+        $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
+    }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);

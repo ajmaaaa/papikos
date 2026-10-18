@@ -34,6 +34,26 @@ class LeaseService
         },3);
     }
 
+    public function withdraw(Pengguna $user,int $id,int $exitId): void
+    {
+        $this->bookings->role($user,'penyewa');
+        DB::transaction(function () use ($user,$id,$exitId) {
+            $b=DB::table('pemesanan')->find($id);abort_unless($b,404);
+            DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();
+            $b=DB::table('pemesanan')->where('id',$id)->lockForUpdate()->firstOrFail();
+            abort_unless((int)$b->penyewa_id===$user->id,403);
+            $s=DB::table('sewa')->where('pemesanan_id',$b->id)->lockForUpdate()->firstOrFail();
+            $e=DB::table('pengajuan_keluar')->where('id',$exitId)->where('sewa_id',$s->id)->lockForUpdate()->first();
+            if (!$e) BookingService::reject('Pengajuan keluar tidak ditemukan pada sewa ini.');
+            if ($e->status==='ditarik') return;
+            if ($e->status!=='menunggu' || $s->status!=='aktif') BookingService::reject('Hanya pengajuan keluar yang masih menunggu pada sewa aktif yang dapat ditarik.');
+            DB::table('pengajuan_keluar')->where('id',$e->id)->update(['status'=>'ditarik']);
+            $owner=DB::table('tipe_kamar')->join('kos','kos.id','=','tipe_kamar.kos_id')->where('tipe_kamar.id',$b->tipe_kamar_id)->value('kos.pemilik_id');
+            $this->events->record($user->id,'tarik_pengajuan_keluar','pengajuan_keluar:'.$e->id);
+            $this->events->notify([$owner],'exit:'.$e->id.':withdrawn','Pengajuan keluar ditarik','Penyewa menarik pengajuan keluar tanggal '.$e->tanggal_usulan.' untuk pemesanan '.$b->kode.'. Sewa tetap aktif.','owner-tenants');
+        },3);
+    }
+
     public function respond(Pengguna $user,int $id,array $d): void
     {
         DB::transaction(function () use ($user,$id,$d) {
