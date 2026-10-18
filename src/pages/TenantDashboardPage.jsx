@@ -1,6 +1,7 @@
 import KosCard from '../components/listing/KosCard';
 import ComplaintThread from '../components/common/ComplaintThread';
-import { rupiah, localDate } from '../lib/domain';
+import { rupiah, localDate, jakartaToday } from '../lib/domain';
+import CancellationSummary from '../components/booking/CancellationSummary';
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
@@ -299,6 +300,7 @@ export default function TenantDashboardPage() {
                   </div>
 
                   {/* Aksi & Status Penjelasan */}
+                  {b.cancellationResult && <div className="mx-5 my-3"><CancellationSummary result={b.cancellationResult} /></div>}
                   <div className="p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="text-xs text-[#3F3F46] leading-relaxed max-w-xl">
                       {b.status === 'confirmed_waiting_payment' && (
@@ -321,6 +323,9 @@ export default function TenantDashboardPage() {
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {/* Bayar Sekarang */}
+                      {(b.status === 'pending' || (b.status === 'scheduled' && b.startDate > jakartaToday())) && <Button variant="secondary" size="sm" onClick={() => cancelBooking(b.id)}>
+                        {b.status === 'scheduled' ? 'Batalkan sewa terjadwal' : 'Batalkan pengajuan'}
+                      </Button>}
                       {b.status === 'confirmed_waiting_payment' && (
                         <>
                           <Button

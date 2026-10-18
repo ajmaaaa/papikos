@@ -108,7 +108,18 @@ export function AppProvider({ children }) {
   const verifyKos = (id, status, note = '') => mutate(`/api/kos/${id}/verification`, { status, note, version: state.kostList.find(k => k.id === String(id))?.version });
   const createBooking = async data => { const fingerprint = JSON.stringify([data.roomTypeId, data.startDate, data.notes || '']); if (!bookingKeys.current.has(fingerprint)) bookingKeys.current.set(fingerprint, uuid()); const result = await mutate('/api/bookings', { ...data, requestKey: bookingKeys.current.get(fingerprint) }, 'POST', true); if (result) { bookingKeys.current.delete(fingerprint); navigate('tenant-dashboard'); } return result; };
   const respondBooking = (id, action, reason = '') => mutate(`/api/bookings/${id}/decision`, { action, reason, version: state.bookings.find(b => b.id === String(id))?.version });
-  const cancelBooking = id => confirm('Batalkan pemesanan ini? Pembayaran yang belum pasti akan direkonsiliasi dahulu.') ? mutate(`/api/bookings/${id}/cancel`, {}) : false;
+  const previewCancellation = id => api(`/api/bookings/${id}/cancel-preview`);
+  const cancelBooking = async id => {
+    setBusy(v => v + 1);
+    try {
+      const quote = await previewCancellation(id);
+      const booking = state.bookings.find(b => b.id === String(id));
+      if (!booking) throw new Error('Pemesanan tidak ditemukan. Muat ulang halaman.');
+      openModal('cancelBooking', { booking, quote }); return true;
+    } catch (error) { showToast('Pembatalan belum tersedia', error.message, 'danger'); return false; }
+    finally { setBusy(v => v - 1); }
+  };
+  const confirmCancellation = (id, quoteToken) => mutate(`/api/bookings/${id}/cancel`, { quoteToken }, 'POST', true);
   const processPayment = (invoiceId, requestKey) => mutate(`/api/invoices/${invoiceId}/checkout`, { requestKey });
   const checkPaymentStatus = invoiceId => mutate(`/api/invoices/${invoiceId}/status`, {});
   const requestMoveOut = (id, date, reason, requestException = false) => mutate(`/api/bookings/${id}/exit`, { date, reason, requestException }, 'POST', true);
@@ -131,6 +142,6 @@ export function AppProvider({ children }) {
   const replyToDispute = (id, note) => mutate(`/api/complaints/${id}/reply`, { note });
   const markNotificationAsRead = id => mutate(`/api/notifications/${id}/read`, {});
   const markAllNotificationsAsRead = () => mutate('/api/notifications/read', {});
-  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, register, verifyOtp, resendOtp, logout, updateProfile, completeProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, tenantTab, setTenantTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, register, verifyOtp, resendOtp, logout, updateProfile, completeProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, previewCancellation, confirmCancellation, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, tenantTab, setTenantTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
 }
 export function useApp() { const app = useContext(AppContext); if (!app) throw new Error('useApp requires AppProvider'); return app; }

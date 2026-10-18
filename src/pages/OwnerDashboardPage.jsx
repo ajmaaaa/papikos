@@ -1,5 +1,6 @@
 import FinancePanel from '../components/admin/FinancePanel';
 import ComplaintThread from '../components/common/ComplaintThread';
+import CancellationSummary from '../components/booking/CancellationSummary';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
@@ -57,6 +58,7 @@ export default function OwnerDashboardPage() {
   // Owner's bookings & tenants
   const myBookings = bookings.filter((b) => myKosIds.includes(b.kosId) || b.ownerId === currentUser.id);
   const pendingBookings = myBookings.filter((b) => b.status === 'pending');
+  const cancelledBookings = myBookings.filter(b => b.status === 'cancelled' && b.cancellationResult);
   const activeTenants = myBookings.filter(
     (b) => ['active', 'scheduled', 'move_out_requested', 'completed'].includes(b.status)
   );
@@ -482,6 +484,13 @@ export default function OwnerDashboardPage() {
         </div>
       )}
 
+      {activeTab === 'bookings' && cancelledBookings.length > 0 && <section className="space-y-4" aria-label="Riwayat pembatalan">
+        <h2 className="text-[18px] font-semibold">Riwayat pembatalan</h2>
+        {cancelledBookings.map(b => <div key={b.id} className="space-y-3 rounded-[12px] border border-[#E4E4E7] bg-white p-5">
+          <h3 className="font-semibold">{b.bookingCode} — {b.tenantName}</h3>
+          <CancellationSummary result={b.cancellationResult} />
+        </div>)}
+      </section>}
       {activeTab === 'transactions' && <FinancePanel />}
 
       {activeTab === 'tenants' && disputes.length > 0 && <section className="space-y-4"><h2 className="text-[18px] font-semibold">Pengaduan dan klarifikasi</h2>{disputes.map(d => <div key={d.id} className="rounded-[12px] bg-white border border-[#E4E4E7] p-5 space-y-3"><h3 className="font-semibold">{d.kosName}</h3><p className="text-[13px]">{d.description}</p><p className="text-[12px] text-[#71717A]">{d.adminNotes}</p><ComplaintThread dispute={d} /></div>)}</section>}

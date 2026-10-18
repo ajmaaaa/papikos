@@ -14,6 +14,7 @@ const OtpModal = lazy(() => import('./components/auth/OtpModal'));
 const ProfileModal = lazy(() => import('./components/auth/ProfileModal'));
 const ForgotPasswordModal = lazy(() => import('./components/auth/ForgotPasswordModal'));
 const BookingModal = lazy(() => import('./components/booking/BookingModal'));
+const CancelBookingModal = lazy(() => import('./components/booking/CancelBookingModal'));
 const MidtransModal = lazy(() => import('./components/booking/MidtransModal'));
 const ReceiptModal = lazy(() => import('./components/booking/ReceiptModal'));
 const KosFormModal = lazy(() => import('./components/owner/KosFormModal'));
@@ -69,6 +70,7 @@ function MainAppContent() {
       {["forgotPassword"].includes(activeModal) && <ForgotPasswordModal key={'forgot-' + activeModal} />}
       {["resetPassword", "verifyContact"].includes(activeModal) && <AccountVerificationModals key={'account-' + activeModal} />}
       {["booking"].includes(activeModal) && <BookingModal key={'booking-' + activeModal} />}
+      {activeModal === 'cancelBooking' && <CancelBookingModal key={'cancel-' + app.modalData?.booking?.id} />}
       {["midtrans"].includes(activeModal) && <MidtransModal key={'payment-' + activeModal} />}
       {["receipt"].includes(activeModal) && <ReceiptModal key={'receipt-' + activeModal} />}
       {["kosForm"].includes(activeModal) && <KosFormModal key={'kos-' + activeModal} />}
