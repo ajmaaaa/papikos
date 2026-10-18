@@ -253,7 +253,7 @@ export default function DetailPage() {
                 Tipe Kamar & Ketersediaan
               </h2>
               <p className="text-[13px] text-[#3F3F46]">
-                Angka ketersediaan kamar dihitung otomatis oleh sistem berdasarkan penghuni aktif saat ini.
+                Angka ketersediaan kamar dihitung otomatis oleh sistem berdasarkan sewa aktif, sewa terjadwal, dan kamar yang sedang ditahan.
               </p>
             </div>
 
