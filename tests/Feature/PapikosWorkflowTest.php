@@ -565,6 +565,55 @@ class PapikosWorkflowTest extends TestCase
             $this->assertSame(1,DB::table('outbox')->where('event_key',$key)->count());
         }
     }
+    public function test_move_out_billing_completed_lease_stops_reminders_but_preserves_unpaid_bills():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        $this->travelTo(CarbonImmutable::parse('2026-02-01 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        $bill=DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->first();
+        app(LeaseService::class)->request($t,$b->id,['date'=>'2026-02-01','reason'=>'Selesai kontrak','requestException'=>true]);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>'2026-02-01','reason'=>'Disepakati bersama','exception'=>true]);
+        $this->travelTo(CarbonImmutable::parse('2026-02-02 04:00:00','UTC'));
+        app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>'2026-02-02','physicalExitConfirmed'=>true]);
+        app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+        $this->assertSame(0,DB::table('outbox')->where('event_key','like','invoice:'.$bill->id.':reminder:-1:%')->count());
+        $this->assertDatabaseHas('tagihan',['id'=>$bill->id,'status'=>'belum_lunas','nominal'=>1000000]);
+        $this->assertDatabaseHas('deposit',['sewa_id'=>$s->id,'nominal_diterima'=>200000]);$this->assertDatabaseCount('pengembalian_deposit',0);
+        // A reminder emitted while the lease was active remains a historical event.
+        $this->assertSame(1,DB::table('outbox')->where('event_key','invoice:'.$bill->id.':reminder:0:'.$t->id)->count());
+    }
+    public function test_move_out_billing_confirmation_records_unpaid_snapshot_without_deducting_deposit():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);$date=now('Asia/Jakarta')->toDateString();
+        $bill=DB::table('tagihan')->insertGetId(['pemesanan_id'=>$b->id,'sewa_id'=>$s->id,'jenis'=>'bulanan','periode'=>'2026-01','nominal'=>1000000,'status'=>'belum_lunas','due_at'=>now()->subDay()]);
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Pindah kota','requestException'=>true]);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>$date,'reason'=>'Disepakati bersama','exception'=>true]);
+        $ledgerBefore=DB::table('buku_besar')->orderBy('id')->get()->toJson();$this->signIn($o);
+        $this->getJson('/api/bootstrap')->assertOk()->assertJsonFragment(['id'=>(string)$bill,'bookingId'=>(string)$b->id,'status'=>'belum_lunas','amount'=>1000000]);
+        $this->postJson('/api/bookings/'.$b->id.'/exit-physical',['actualDate'=>$date,'physicalExitConfirmed'=>true])->assertOk();
+        $audit=DB::table('audit_log')->where('aksi','keluar_fisik')->where('objek','sewa:'.$s->id)->first();
+        $snapshot=json_decode($audit->alasan??'{}',true);
+        $this->assertSame(1000000,$snapshot['total_belum_lunas']??null);$this->assertSame([$bill],$snapshot['tagihan_belum_lunas']??null);
+        $this->assertDatabaseHas('tagihan',['id'=>$bill,'status'=>'belum_lunas']);
+        $this->assertDatabaseHas('deposit',['sewa_id'=>$s->id,'nominal_diterima'=>200000]);$this->assertDatabaseCount('pengembalian_deposit',0);
+        $this->assertSame($ledgerBefore,DB::table('buku_besar')->orderBy('id')->get()->toJson());
+        $this->postJson('/api/bookings/'.$b->id.'/exit-physical',['actualDate'=>$date,'physicalExitConfirmed'=>true])->assertOk();
+        $this->assertSame(1,DB::table('audit_log')->where('aksi','keluar_fisik')->where('objek','sewa:'.$s->id)->count());
+    }
+    public function test_move_out_billing_stops_at_agreed_end_even_before_physical_exit_and_keeps_old_debt():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-31 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        app(LeaseService::class)->request($t,$b->id,['date'=>'2026-03-31','reason'=>'Selesai kontrak']);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>'2026-03-31','reason'=>'Tanggal disepakati']);
+        $this->travelTo(CarbonImmutable::parse('2026-03-31 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        $this->travelTo(CarbonImmutable::parse('2026-04-05 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        $bills=DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->get();$this->assertCount(1,$bills);
+        $this->assertSame('2026-02',$bills[0]->periode);$this->assertSame('belum_lunas',$bills[0]->status);
+        app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>'2026-04-05','physicalExitConfirmed'=>true]);
+        app(MaintenanceService::class)->run();$this->assertDatabaseHas('tagihan',['id'=>$bills[0]->id,'status'=>'belum_lunas']);
+        $this->assertSame(1,DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->count());
+    }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);

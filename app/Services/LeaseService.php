@@ -80,8 +80,9 @@ class LeaseService
             if ($s->status==='selesai') return;
             if (!$s->tanggal_akhir_disepakati || $s->tanggal_akhir_disepakati>now('Asia/Jakarta')->toDateString() || !$d['physicalExitConfirmed']) BookingService::reject('Konfirmasi hanya setelah tanggal akhir efektif dan penghuni benar-benar keluar.');
             if ($d['actualDate']<$s->tanggal_akhir_disepakati || $d['actualDate']>now('Asia/Jakarta')->toDateString()) BookingService::reject('Tanggal keluar fisik tidak sah.');
+            $unpaid=DB::table('tagihan')->where('pemesanan_id',$b->id)->where('status','belum_lunas')->lockForUpdate()->get(['id','nominal']);
             DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>$d['actualDate']]);
-            $this->events->record($user->id,'keluar_fisik','sewa:'.$s->id);
+            $this->events->record($user->id,'keluar_fisik','sewa:'.$s->id,json_encode(['tagihan_belum_lunas'=>$unpaid->pluck('id')->map(fn($id)=>(int)$id)->all(),'total_belum_lunas'=>(int)$unpaid->sum('nominal')]));
             $this->events->notify([$b->penyewa_id],'lease:'.$s->id.':ended','Masa sewa selesai','Kamar dilepas setelah keluar fisik. Keputusan deposit dan bukti pengiriman dana dicatat terpisah.','tenant-bookings');
         },3);
     }

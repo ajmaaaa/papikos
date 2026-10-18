@@ -46,8 +46,22 @@ class MaintenanceService
         }
         foreach(DB::table('tagihan')->where('status','belum_lunas')->get()as$bill){
             $days=(int)$today->diffInDays(CarbonImmutable::parse($bill->due_at)->timezone('Asia/Jakarta')->startOfDay(),false);if(!in_array($days,[3,1,0,-1,-7,-30]))continue;
-            $deadline=CarbonImmutable::parse($bill->due_at,'UTC')->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB';
-            $b=DB::table('pemesanan')->find($bill->pemesanan_id);DB::transaction(fn()=>$this->events->notify([$b->penyewa_id],'invoice:'.$bill->id.':reminder:'.$days,$days<0?'Tagihan terlambat':'Pengingat pembayaran','Tagihan '.$bill->periode.' jatuh tempo '.$deadline.'.','tenant-payments'));
+            $candidate=DB::table('pemesanan')->find($bill->pemesanan_id);
+            DB::transaction(function()use($candidate,$bill,$today){
+                DB::table('tipe_kamar')->where('id',$candidate->tipe_kamar_id)->lockForUpdate()->firstOrFail();
+                $b=DB::table('pemesanan')->where('id',$candidate->id)->lockForUpdate()->firstOrFail();
+                if(!in_array($b->status,['dikonfirmasi','pembatalan_diproses','terbayar']))return;
+                if($bill->sewa_id){
+                    $lease=DB::table('sewa')->where('id',$bill->sewa_id)->lockForUpdate()->first();
+                    if(!$lease||!in_array($lease->status,['terjadwal','aktif']))return;
+                }
+                $current=DB::table('tagihan')->where('id',$bill->id)->lockForUpdate()->firstOrFail();
+                if($current->status!=='belum_lunas')return;
+                $due=CarbonImmutable::parse($current->due_at,'UTC')->timezone('Asia/Jakarta');
+                $days=(int)$today->diffInDays($due->startOfDay(),false);if(!in_array($days,[3,1,0,-1,-7,-30]))return;
+                $deadline=$due->format('Y-m-d H:i').' WIB';
+                $this->events->notify([$b->penyewa_id],'invoice:'.$current->id.':reminder:'.$days,$days<0?'Tagihan terlambat':'Pengingat pembayaran','Tagihan '.$current->periode.' jatuh tempo '.$deadline.'.','tenant-payments');
+            },3);
         }
         return compact('expired','created');
     }

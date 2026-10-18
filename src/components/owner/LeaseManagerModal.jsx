@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
+import { localDate, rupiah } from '../../lib/domain';
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 export default function LeaseManagerModal() {
-  const { activeModal, closeModal, modalData, bookings, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, mutate } = useApp();
+  const { activeModal, closeModal, modalData, bookings, invoices = [], decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, mutate } = useApp();
   const booking = bookings.find(b => b.id === modalData?.booking?.id) || modalData?.booking;
   const [reason, setReason] = useState(''); const [date, setDate] = useState(booking?.moveOutDate || today()); const [exception, setException] = useState(Boolean(booking?.exitExceptionRequested));
   const [physical, setPhysical] = useState(false); const [deduction, setDeduction] = useState(0); const [reference, setReference] = useState(''); const [file, setFile] = useState(null); const [transferResult, setTransferResult] = useState('berhasil');
   if (!['moveOutRefund', 'terminateLease'].includes(activeModal) || !modalData?.booking) return null;
+  const unpaidBills = invoices.filter(bill => bill.bookingId === booking.id && bill.status === 'belum_lunas');
   const field = (label, node) => <label className="block text-[13px] space-y-2"><span>{label}</span>{node}</label>;
   const inputClass = 'w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7]';
   if (activeModal === 'terminateLease') return <Modal isOpen onClose={closeModal} title="Jadwalkan Akhir Sewa" subtitle={`Pemesanan ${booking.bookingCode}`} maxWidth="max-w-[480px]">
@@ -20,6 +22,11 @@ export default function LeaseManagerModal() {
     </form></Modal>;
   return <Modal isOpen onClose={closeModal} title="Kelola Keluar Kos dan Deposit" subtitle={`Pemesanan ${booking.bookingCode}`} maxWidth="max-w-[560px]">
     <div className="space-y-6">
+      {unpaidBills.length > 0 && <section className="space-y-2 rounded-[8px] border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[13px] text-[#78350F]" aria-label="Tagihan belum lunas">
+        <h3 className="font-semibold">Tagihan belum lunas: {rupiah(unpaidBills.reduce((sum, bill) => sum + bill.amount, 0))}</h3>
+        <ul className="space-y-1">{unpaidBills.map(bill => <li key={bill.id}>{bill.kind === 'awal' ? 'Tagihan awal' : 'Sewa bulanan'} {bill.period}: {rupiah(bill.amount)}. Jatuh tempo {localDate(bill.dueAt)}.</li>)}</ul>
+        <p>Tunggakan tetap tercatat setelah keluar fisik. Keputusan deposit dicatat terpisah.</p>
+      </section>}
       {booking.exitStatus === 'menunggu' && <form className="space-y-3" onSubmit={async e => { e.preventDefault(); await decideMoveOut(booking.id, { action: 'accept', effectiveDate: date, reason, exception }); }}>
         <h3 className="font-semibold">Keputusan pengajuan keluar</h3><p className="text-[13px]">Tanggal usulan {booking.moveOutDate}. Alasan penyewa: {booking.moveOutReason}</p>
         {booking.exitExceptionRequested && <p className="text-[13px] text-[#78350F]">Penyewa meminta pengecualian H-30. Keputusan dan alasan tetap diberikan oleh pemilik.</p>}
