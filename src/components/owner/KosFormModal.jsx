@@ -150,7 +150,8 @@ export default function KosFormModal() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Navigation Tabs inside Form */}
-        <div className="flex border-b border-[#E4E4E7] text-[13px] font-medium">
+        {/* Tab bar: overflow-x-auto agar bisa digeser di layar 360px */}
+        <div className="flex overflow-x-auto border-b border-[#E4E4E7] text-[13px] font-medium">
           {[
             { id: 'basic', label: '1 Informasi Dasar' },
             { id: 'rooms', label: '2 Tipe Kamar & Harga' },
@@ -161,7 +162,7 @@ export default function KosFormModal() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`pb-2.5 px-3 border-b-2 -mb-px transition-colors cursor-pointer ${
+              className={`shrink-0 pb-2.5 px-3 border-b-2 -mb-px transition-colors cursor-pointer ${
                 activeTab === tab.id
                   ? 'border-[#0F766E] text-[#0F766E] font-bold'
                   : 'border-transparent text-[#3F3F46] hover:text-[#18181B]'
@@ -305,10 +306,12 @@ export default function KosFormModal() {
                     className="flex items-center justify-between py-1 px-2.5 bg-[#F4F4F5] rounded-[6px] text-[12px] text-[#27272A]"
                   >
                     <span>{rule}</span>
+                    {/* p-2 agar target sentuh ≥ 30 px (dari 14 px) */}
                     <button
                       type="button"
                       onClick={() => handleRemoveRule(idx)}
-                      className="text-[#B91C1C] hover:opacity-80 cursor-pointer"
+                      className="p-2 rounded text-[#B91C1C] hover:opacity-80 cursor-pointer"
+                      aria-label={`Hapus peraturan: ${rule}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -370,7 +373,7 @@ export default function KosFormModal() {
                           handleUpdateRoomType(idx, 'name', e.target.value)
                         }
                         placeholder="Contoh: Kamar VIP AC (4x4m)"
-                        className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
+                        className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
                       />
                     </div>
@@ -384,7 +387,7 @@ export default function KosFormModal() {
                         onChange={(e) =>
                           handleUpdateRoomType(idx, 'pricePerMonth', Number(e.target.value))
                         }
-                        className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
+                        className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
                       />
                     </div>
@@ -401,7 +404,7 @@ export default function KosFormModal() {
                         onChange={(e) =>
                           handleUpdateRoomType(idx, 'depositAmount', Number(e.target.value))
                         }
-                        className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
+                        className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                       />
                     </div>
                     <div>
@@ -415,7 +418,7 @@ export default function KosFormModal() {
                         onChange={(e) =>
                           handleUpdateRoomType(idx, 'totalRooms', Number(e.target.value))
                         }
-                        className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
+                        className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
                       />
                     </div>
@@ -452,7 +455,7 @@ export default function KosFormModal() {
                   step="0.0001"
                   value={coords.lat}
                   onChange={(e) => setCoords((c) => ({ ...c, lat: Number(e.target.value) }))}
-                  className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
+                  className="w-full h-11 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
                 />
               </div>
               <div>
@@ -462,7 +465,7 @@ export default function KosFormModal() {
                   step="0.0001"
                   value={coords.lng}
                   onChange={(e) => setCoords((c) => ({ ...c, lng: Number(e.target.value) }))}
-                  className="w-full h-9 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
+                  className="w-full h-11 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
                 />
               </div>
             </div>
@@ -502,10 +505,12 @@ export default function KosFormModal() {
                       Utama
                     </div>
                   )}
+                  {/* Tombol hapus selalu terlihat (tanpa group-hover) agar bisa disentuh di mobile */}
                   <button
                     type="button"
                     onClick={() => handleRemoveImage(idx)}
-                    className="absolute top-1 right-1 p-1 bg-black/60 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute top-1 right-1 p-1.5 bg-black/60 text-white rounded hover:bg-black/80 transition-opacity cursor-pointer"
+                    aria-label={`Hapus foto ${idx + 1}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -515,12 +520,12 @@ export default function KosFormModal() {
           </div>
         )}
 
-        {/* Modal Submit Actions */}
-        <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-between">
+        {/* Footer: flex-wrap agar tombol tidak meluap di 280px */}
+        <div className="pt-3 border-t border-[#E4E4E7] flex flex-wrap items-center gap-2">
           <Button variant="secondary" onClick={closeModal}>
             Batal
           </Button>
-          <div className="flex gap-2">
+          <div className="flex gap-2 ml-auto">
             {activeTab !== 'basic' && (
               <Button
                 type="button"
