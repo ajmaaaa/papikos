@@ -277,6 +277,15 @@ export default function AdminDashboardPage() {
                     <div className="text-[13px] text-[#27272A] mt-1">
                       {kos.address}, {kos.district}. Kontak Pemilik: {kos.contactPhone}
                     </div>
+                    {(kos.lat && kos.lng) ? (
+                      <div className="text-[12px] text-[#3F3F46] mt-0.5">
+                        Koordinat: {Number(kos.lat).toFixed(6)}, {Number(kos.lng).toFixed(6)}
+                      </div>
+                    ) : (
+                      <div className="text-[12px] text-[#B91C1C] mt-0.5">
+                        ⚠ Koordinat belum diisi
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -311,7 +320,9 @@ export default function AdminDashboardPage() {
                     <ul className="space-y-1 mt-1 font-medium text-[#18181B]">
                       {kos.roomTypes.map((rt) => (
                         <li key={rt.id}>
-                          {rt.name}: Rp {rt.pricePerMonth.toLocaleString('id-ID')}/bln ({rt.totalRooms} Kamar)
+                          {rt.name}: Rp {rt.pricePerMonth.toLocaleString('id-ID')}/bln,{' '}
+                          deposit Rp {(rt.depositAmount || 0).toLocaleString('id-ID')}{' '}
+                          ({rt.totalRooms} Kamar)
                         </li>
                       ))}
                     </ul>
