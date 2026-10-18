@@ -695,6 +695,102 @@ class PapikosWorkflowTest extends TestCase
         $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'selesai']);$this->assertRoomAllocation($r,0,0,1);
         $this->assertSame(0,DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->count());
     }
+    private function scheduledPaid(Pengguna $tenant,Pengguna $owner,object $room,string $start='2026-10-10'):array
+    {
+        $b=app(BookingService::class)->create($tenant,['roomTypeId'=>$room->id,'startDate'=>$start,'requestKey'=>(string)Str::uuid()]);
+        app(BookingService::class)->respond($owner,$b->id,'accept','',1);$a=$this->attempt($b);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));
+        return [DB::table('pemesanan')->find($b->id),$a,DB::table('sewa')->where('pemesanan_id',$b->id)->first()];
+    }
+    public function test_scheduled_cancellation_creates_one_partial_refund_case_and_releases_capacity():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,$a,$s]=$this->scheduledPaid($t,$o,$r);
+        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));$ledger=DB::table('buku_besar')->get()->toJson();$this->signIn($t);
+        $preview=$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertOk()->json();
+        $this->assertSame(250000,$preview['fee']);$this->assertSame(200000,$preview['depositRefund']);$this->assertSame(950000,$preview['totalRefund']);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertOk();
+        $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertOk();
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'dibatalkan']);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
+        $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
+        $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>950000,'status'=>'ditinjau','reference'=>'CANCEL:'.$b->id]);
+        $this->assertDatabaseCount('kasus_refund',1);$this->assertDatabaseCount('pengembalian_deposit',0);
+        $this->assertDatabaseHas('deposit',['sewa_id'=>$s->id,'nominal_diterima'=>200000]);$this->assertSame($ledger,DB::table('buku_besar')->get()->toJson());
+        $this->assertRoomAllocation($r,0,0,1);$this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
+        $this->assertSame(1,DB::table('audit_log')->where('aksi','batalkan_sewa_terjadwal')->count());
+        $this->getJson('/api/bootstrap')->assertJsonPath('bookings.0.status','cancelled')->assertJsonPath('bookings.0.cancellationResult.fee',250000);
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        $this->assertSame(0,DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->count());
+        $this->signIn($o);$this->postJson('/api/bookings/'.$b->id.'/deposit',['refund'=>200000,'deduction'=>0,'reason'=>''])->assertUnprocessable();$this->signIn($t);
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Belum pernah dihuni'])->assertUnprocessable();
+    }
+    public function test_scheduled_cancellation_snapshots_policy_at_creation_and_legacy_falls_back_to_config():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();[$b]=$this->scheduledPaid($t,$o,$this->room($o));[$legacy]=$this->scheduledPaid($t,$o,$this->room($o));
+        $this->assertNotNull($b->kebijakan_pembatalan_snapshot??null);
+        DB::table('pemesanan')->where('id',$legacy->id)->update(['kebijakan_pembatalan_snapshot'=>null]);
+        config(['papikos.scheduled_cancellation.tiers'=>[['min_days'=>1,'fee_bps'=>5000]]]);
+        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));
+        app(BookingService::class)->cancel($t,$b->id);app(BookingService::class)->cancel($t,$legacy->id);
+        $result=fn($id)=>json_decode(DB::table('pemesanan')->where('id',$id)->value('hasil_pembatalan_snapshot'),true);
+        $this->assertSame(250000,$result($b->id)['fee']);$this->assertSame(500000,$result($legacy->id)['fee']);
+    }
+    public function test_scheduled_cancellation_preview_is_read_only_and_changed_fee_requires_new_confirmation():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();[$b]=$this->scheduledPaid($t,$o,$this->room($o));
+        $this->travelTo(CarbonImmutable::parse('2026-10-07 16:59:59','UTC'));
+        $this->signIn($t);
+        $preview=$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertOk()->json();$this->assertSame(100000,$preview['fee']);
+        $this->assertDatabaseCount('kasus_refund',0);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'terbayar']);
+        $this->travelTo(CarbonImmutable::parse('2026-10-07 17:00:00','UTC'));
+        $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertUnprocessable();
+        $this->assertDatabaseCount('kasus_refund',0);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'terbayar']);
+    }
+    public function test_scheduled_cancellation_is_owned_and_limited_to_before_the_start_date():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$other=$this->user();[$b,,$s]=$this->scheduledPaid($t,$o,$this->room($o));
+        $this->signIn($other);$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertForbidden();$this->postJson('/api/bookings/'.$b->id.'/cancel')->assertForbidden();
+        $this->travelTo(CarbonImmutable::parse('2026-10-09 17:00:00','UTC'));$this->signIn($t);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();
+        app(MaintenanceService::class)->run();$this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'aktif']);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();$this->assertDatabaseCount('kasus_refund',0);
+    }
+    public function test_scheduled_cancellation_loses_when_activation_commits_before_it_takes_the_room_lock():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();[$b,,$s]=$this->scheduledPaid($t,$o,$this->room($o));
+        $this->travelTo(CarbonImmutable::parse('2026-10-09 16:59:59','UTC'));
+        $this->signIn($t);
+        $ran=false;
+        // Commit the scheduler's work before the cancellation savepoint opens, so rejection cannot roll it back.
+        DB::connection()->beforeStartingTransaction(function()use(&$ran){
+            if($ran)return;$ran=true;
+            $this->travelTo(CarbonImmutable::parse('2026-10-09 17:00:00','UTC'));app(MaintenanceService::class)->run();
+        });
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();$this->assertTrue($ran);
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'aktif']);$this->assertDatabaseCount('kasus_refund',0);
+    }
+    public function test_scheduled_cancellation_cooling_off_returns_full_rent_and_deposit_without_posting_ledger():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-03');
+        $this->travelTo(CarbonImmutable::parse('2026-10-02 04:00:00','UTC'));$ledger=DB::table('buku_besar')->get()->toJson();
+        app(BookingService::class)->cancel($t,$b->id);
+        $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
+        $this->assertSame(0,$result['fee']);$this->assertSame(200000,$result['depositRefund']);$this->assertSame(1200000,$result['totalRefund']);$this->assertSame(0,$result['commissionAmount']);
+        $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>1200000]);$this->assertSame($ledger,DB::table('buku_besar')->get()->toJson());
+    }
+    public function test_scheduled_cancellation_invalid_payment_or_refund_conflict_leaves_allocation_untouched():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,$a,$s]=$this->scheduledPaid($t,$o,$r);$this->signIn($t);
+        DB::table('kasus_refund')->insert(['percobaan_id'=>$a->id,'nominal'=>1200000,'alasan'=>'Kasus yang sudah ada','status'=>'ditinjau','reference'=>'EXISTING']);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'terjadwal']);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'terbayar']);
+        $this->assertDatabaseCount('kasus_refund',1);$this->assertRoomAllocation($r,1,0,0);
+    }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);

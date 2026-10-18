@@ -24,6 +24,7 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
     Route::post('/api/profile/password',[AuthController::class,'password']);
     Route::post('/api/profile/contact',[AuthController::class,'verifyCode']);
     Route::post('/api/bookings',[MarketplaceController::class,'createBooking']);
+    Route::get('/api/bookings/{id}/cancel-preview',[MarketplaceController::class,'cancelPreview'])->whereNumber('id');
     Route::post('/api/kos',[MarketplaceController::class,'saveKos']);
     Route::post('/api/media/photos',[MarketplaceController::class,'photo']);
     Route::post('/api/reviews',[MarketplaceController::class,'review']);

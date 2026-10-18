@@ -43,7 +43,8 @@ class MarketplaceController extends Controller
     }
     public function cancelBooking(Request $r,int $id,PaymentService $payments)
     {
-        $attempt=$this->bookings->cancel($r->user(),$id);
+        $d=$r->validate(['quoteToken'=>'nullable|string|size:64']);
+        $attempt=$this->bookings->cancel($r->user(),$id,$d['quoteToken']??null);
         if (!$attempt) return $this->ok('Pemesanan dibatalkan.');
         $payments->reconcile($attempt,true);
         $status=DB::table('pemesanan')->where('id',$id)->value('status');
@@ -52,6 +53,10 @@ class MarketplaceController extends Controller
             'terbayar'=>'Pembayaran telah diterima. Pemesanan tidak dibatalkan.',
             default=>'Pembatalan sedang diperiksa terhadap status pembayaran. Kapasitas tetap ditahan selama status belum pasti.',
         });
+    }
+    public function cancelPreview(Request $r,int $id)
+    {
+        return response()->json($this->bookings->cancellationPreview($r->user(),$id));
     }
     public function checkout(Request $r,int $id,PaymentService $payments)
     {

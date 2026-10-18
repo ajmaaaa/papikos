@@ -1,5 +1,11 @@
 # Pertanyaan koordinasi Pengajuan & Hunian
 
+## Butir 2a — REVIEW MEYKY
+
+Pembatalan terjadwal membuat satu `kasus_refund` berstatus `ditinjau` dengan nominal sewa pertama + deposit - biaya batal. Tidak ada transfer, posting ledger, atau perubahan status tagihan lunas. Deposit kembali penuh dalam nominal kasus tersebut dan tidak dibuka sebagai pengembalian deposit terpisah. Snapshot hasil menyimpan biaya, nominal kembali, kasus refund, dan usulan komisi bila diaktifkan.
+
+Perlu ditinjau sebelum operator menyelesaikan refund: pembalikan `utang_pemilik`, `deposit_titipan`, dan komisi untuk refund sebagian; syarat payout hanya setelah sewa aktif; dana yang sudah dicairkan; pencegahan refund ganda dari gateway; dan dukungan refund per metode Midtrans. `FinanceController` saat ini hanya menjalankan alokasi balik otomatis untuk refund penuh. Opsi `commission_on_fee` mencatat nominal komisi usulan, belum mengalokasikannya di ledger. Titik integrasi diberi komentar `REVIEW MEYKY`; PaymentService, MoneyLedger, dan FinanceController tidak diubah.
+
 ## Butir 2d — tunggakan dan deposit
 
 Untuk Meyky dan tim: apakah tunggakan boleh diperhitungkan terhadap deposit? Jika boleh, siapa yang menyetujui, apa batas dan urutan penyelesaiannya, serta bagaimana pencatatannya pada ledger dan bukti pengembalian?

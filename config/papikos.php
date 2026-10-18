@@ -6,6 +6,17 @@ return [
     'payment_hours' => (int) env('PAPIKOS_PAYMENT_HOURS', 24),
     'arrears_days' => (int) env('PAPIKOS_ARREARS_DAYS', 30),
     'session_minutes' => 120,
+    'scheduled_cancellation' => [
+        'version' => 1,
+        'cooling_off_hours' => (int) env('PAPIKOS_CANCELLATION_COOLING_OFF_HOURS', 48),
+        'tiers' => [
+            ['min_days' => (int) env('PAPIKOS_CANCELLATION_FREE_MIN_DAYS', 7), 'fee_bps' => 0],
+            ['min_days' => (int) env('PAPIKOS_CANCELLATION_MID_MIN_DAYS', 3), 'fee_bps' => (int) env('PAPIKOS_CANCELLATION_MID_FEE_BPS', 1000)],
+            ['min_days' => 1, 'fee_bps' => (int) env('PAPIKOS_CANCELLATION_LATE_FEE_BPS', 2500)],
+        ],
+        // REVIEW MEYKY: this flag records the proposed commission; ledger allocation needs finance review.
+        'commission_on_fee' => (bool) env('PAPIKOS_CANCELLATION_COMMISSION_ON_FEE', false),
+    ],
     'identity' => [
         'driver' => env('IDENTITY_DRIVER', 'testing'),
         'url' => env('IDENTITY_API_URL'),

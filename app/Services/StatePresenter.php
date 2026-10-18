@@ -67,14 +67,17 @@ class StatePresenter
                         'occupiedRooms'=>$active,'scheduledRooms'=>(int)($a?->dialokasikan??0)-$active,'allocatedRooms'=>(int)($a?->dialokasikan??0),'heldRooms'=>(int)($a?->ditahan??0),'availableRooms'=>(int)($a?->tersedia??0),'facilities'=>json_decode($rt->fasilitas_json,true)];
                 })->values()->all()];
         });
-        $bookingDtos=$bookings->map(function ($b) use ($leases,$exits,$deposits,$returns,$bills,$receiptRows,$people,$created) {
+        $bookingDtos=$bookings->map(function ($b) use ($leases,$exits,$deposits,$returns,$bills,$receiptRows,$people,$created,$refunds) {
             $s=$leases->get($b->id);$e=$s?$exits->get($s->id):null;$dep=$s?$deposits->get($s->id):null;$ret=$dep?$returns->get($dep->id):null;
             $ownBills=$bills->where('pemesanan_id',$b->id);$unpaid=$ownBills->where('status','belum_lunas')->sortBy('due_at')->first();$displayBill=$unpaid??$ownBills->first();
             $status=['menunggu_konfirmasi'=>'pending','dikonfirmasi'=>'confirmed_waiting_payment','pembatalan_diproses'=>'cancelling','ditolak'=>'rejected','dibatalkan'=>'cancelled','kedaluwarsa'=>'expired','terbayar'=>'active'][$b->status];
-            if ($s) $status=$s->status==='selesai'?'completed':($s->status==='terjadwal'?'scheduled':($e&&in_array($e->status,['menunggu','disetujui'])?'move_out_requested':'active'));
+            if ($s) $status=$s->status==='dibatalkan'?'cancelled':($s->status==='selesai'?'completed':($s->status==='terjadwal'?'scheduled':($e&&in_array($e->status,['menunggu','disetujui'])?'move_out_requested':'active')));
+            $cancellation=$b->hasil_pembatalan_snapshot?json_decode($b->hasil_pembatalan_snapshot,true):null;
+            if($cancellation)$cancellation['refundStatus']=isset($cancellation['refundCaseId'])?($refunds->firstWhere('id',$cancellation['refundCaseId'])?->status??'ditinjau'):'tidak_diperlukan';
             return ['id'=>(string)$b->id,'bookingCode'=>$b->kode,'kosId'=>(string)$b->kos_id,'roomTypeId'=>(string)$b->tipe_kamar_id,'tenantId'=>(string)$b->penyewa_id,'ownerId'=>(string)$b->pemilik_id,'tenantName'=>$people->get($b->penyewa_id)?->nama,
                 'roomNumber'=>'Alokasi tipe kamar','startDate'=>$b->tanggal_mulai,'monthlyPrice'=>(int)$b->harga_snapshot,'depositAmount'=>(int)$b->deposit_snapshot,'totalInitialAmount'=>(int)$b->harga_snapshot+(int)$b->deposit_snapshot,
                 'status'=>$status,'rawStatus'=>$b->status,'leaseStatus'=>$s?->status,'version'=>(int)$b->versi,'notes'=>$b->alasan??'','rejectionReason'=>$b->alasan??'','confirmationDeadline'=>$this->iso($b->tenggat_konfirmasi),'paymentDeadline'=>$this->iso($b->tenggat_bayar),
+                'cancellationResult'=>$cancellation,
                 'createdAt'=>$this->iso($created->get('pemesanan:'.$b->id)?->created_at??$b->tenggat_konfirmasi),'paymentStatus'=>$receiptRows->has($ownBills->where('jenis','awal')->first()?->id)?'paid':'unpaid',
                 'currentBillId'=>$unpaid?(string)$unpaid->id:null,'currentBillAmount'=>$unpaid?(int)$unpaid->nominal:0,'currentBillDueDate'=>$this->iso($displayBill?->due_at),'currentBillStatus'=>$unpaid?($unpaid->due_at<now()->toDateTimeString()?'overdue':'unpaid'):'paid',
                 'moveOutDate'=>$e?->tanggal_usulan,'moveOutReason'=>$e?->alasan,'exitRequestId'=>$e?(string)$e->id:null,'exitStatus'=>$e?->status,'exitExceptionRequested'=>(bool)($e?->pengecualian_diminta??false),'effectiveExitDate'=>$s?->tanggal_akhir_disepakati,'actualExitDate'=>$s?->tanggal_keluar_aktual,'arrearsDays'=>$s?->ambang_tunggakan_hari,

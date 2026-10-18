@@ -33,8 +33,9 @@ class MaintenanceService
         $today=CarbonImmutable::now('Asia/Jakarta')->startOfDay();
         foreach(DB::table('sewa')->whereIn('status',['terjadwal','aktif'])->get()as$lease){
             DB::transaction(function()use($lease,$today,&$created){
-                $b=DB::table('pemesanan')->find($lease->pemesanan_id);DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();$s=DB::table('sewa')->where('id',$lease->id)->lockForUpdate()->firstOrFail();
-                if($s->status==='selesai')return;$start=CarbonImmutable::parse($s->tanggal_mulai,'Asia/Jakarta');if($start->greaterThan($today))return;
+                $b=DB::table('pemesanan')->find($lease->pemesanan_id);DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();
+                DB::table('pemesanan')->where('id',$b->id)->lockForUpdate()->firstOrFail();$s=DB::table('sewa')->where('id',$lease->id)->lockForUpdate()->firstOrFail();
+                if(!in_array($s->status,['terjadwal','aktif']))return;$start=CarbonImmutable::parse($s->tanggal_mulai,'Asia/Jakarta');if($start->greaterThan($today))return;
                 if($s->status==='terjadwal')DB::table('sewa')->where('id',$s->id)->update(['status'=>'aktif']);
                 for($cycle=1;$cycle<1200;$cycle++){
                     $date=$start->addMonthsNoOverflow($cycle);if($date->greaterThan($today)||($s->tanggal_akhir_disepakati&&$date->toDateString()>=$s->tanggal_akhir_disepakati))break;
