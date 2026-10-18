@@ -31,6 +31,7 @@ export function AppProvider({ children }) {
   const [currentPage, setCurrentPage] = useState(readPage);
   const [selectedKosId, setSelectedKosId] = useState(location.pathname.startsWith('/kos/') ? location.pathname.split('/')[2] : null);
   const [ownerTab, setOwnerTab] = useState('summary');
+  const [tenantTab, setTenantTab] = useState('bookings');
   const [adminTab, setAdminTab] = useState('stats');
   const [shouldOpenFilter, setShouldOpenFilter] = useState(false);
   const [selectedLandmark, setSelectedLandmark] = useState(TANJUNGPINANG_LANDMARKS[0]);
@@ -64,6 +65,7 @@ export function AppProvider({ children }) {
     if (expected && state.currentUser?.role !== expected) { showToast('Akses dibatasi', 'Halaman ini tidak tersedia untuk peran akun Anda.', 'danger'); return; }
     setCurrentPage(page); if (params.kosId) setSelectedKosId(String(params.kosId));
     if (params.tab && page === 'owner-dashboard') setOwnerTab(params.tab);
+    if (params.tab && page === 'tenant-dashboard') setTenantTab(params.tab);
     if (params.tab && page === 'admin-dashboard') setAdminTab(params.tab);
     if (params.openFilter) setShouldOpenFilter(true);
     const url = page === 'detail' ? `/kos/${params.kosId || selectedKosId}` : pagePaths[page] || '/';
@@ -129,6 +131,6 @@ export function AppProvider({ children }) {
   const replyToDispute = (id, note) => mutate(`/api/complaints/${id}/reply`, { note });
   const markNotificationAsRead = id => mutate(`/api/notifications/${id}/read`, {});
   const markAllNotificationsAsRead = () => mutate('/api/notifications/read', {});
-  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, register, verifyOtp, resendOtp, logout, updateProfile, completeProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, register, verifyOtp, resendOtp, logout, updateProfile, completeProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, tenantTab, setTenantTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
 }
 export function useApp() { const app = useContext(AppContext); if (!app) throw new Error('useApp requires AppProvider'); return app; }

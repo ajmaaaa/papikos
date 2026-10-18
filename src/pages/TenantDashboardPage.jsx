@@ -1,7 +1,7 @@
 import KosCard from '../components/listing/KosCard';
 import ComplaintThread from '../components/common/ComplaintThread';
 import { rupiah, localDate } from '../lib/domain';
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
 import {
@@ -34,9 +34,9 @@ export default function TenantDashboardPage() {
     withdrawMoveOut,
     busy,
     navigate,
+    tenantTab: activeTab,
+    setTenantTab: setActiveTab,
   } = useApp();
-
-  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'payments' | 'disputes'
 
   if (!currentUser || currentUser.role !== 'tenant') {
     return (

@@ -113,6 +113,10 @@ class BookingService
                 DB::table('pemesanan')->where('id', $id)->update(['status' => 'pembatalan_diproses', 'versi' => $b->versi + 1]);
                 DB::table('reservasi_kamar')->where('pemesanan_id', $id)->update(['status' => 'direkonsiliasi']);
                 DB::table('percobaan_pembayaran')->where('id', $attempt->id)->update(['needs_reconciliation' => true]);
+                $owner = DB::table('tipe_kamar')->join('kos', 'kos.id', '=', 'tipe_kamar.kos_id')->where('tipe_kamar.id', $b->tipe_kamar_id)->value('kos.pemilik_id');
+                foreach ([[$b->penyewa_id, 'tenant-bookings'], [$owner, 'owner-bookings']] as [$recipient, $link]) {
+                    $this->events->notify([$recipient], 'booking:'.$id.':pembatalan_diproses', 'Pembatalan sedang diperiksa', 'Pembatalan pemesanan '.$b->kode.' menunggu kepastian pembayaran. Kamar tetap ditahan sampai rekonsiliasi selesai.', $link);
+                }
                 return $attempt->id;
             }
             $this->release($b, 'dibatalkan');
@@ -128,6 +132,10 @@ class BookingService
         DB::table('tagihan')->where('pemesanan_id', $booking->id)->where('status', 'belum_lunas')->update(['status' => 'ditutup']);
         $room = DB::table('tipe_kamar')->find($booking->tipe_kamar_id);
         $kos = DB::table('kos')->find($room->kos_id);
-        $this->events->notify([$booking->penyewa_id, $kos->pemilik_id], 'booking:'.$booking->id.':'.$status, 'Status pemesanan', 'Pemesanan '.$booking->kode.' '.$status.'.', 'tenant-bookings');
+        $title = $status === 'dibatalkan' ? 'Pemesanan dibatalkan' : 'Pemesanan kedaluwarsa';
+        $message = 'Pemesanan '.$booking->kode.' '.$status.'. Reservasi dilepas dan tagihan yang belum lunas ditutup.';
+        foreach ([[$booking->penyewa_id, 'tenant-bookings'], [$kos->pemilik_id, 'owner-bookings']] as [$recipient, $link]) {
+            $this->events->notify([$recipient], 'booking:'.$booking->id.':'.$status, $title, $message, $link);
+        }
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Services\{BookingService,IdentityGateway,LeaseService,MaintenanceService,MessageDelivery,OutboxWorker,PaymentService};
+use App\Services\{BookingService,BusinessEvents,IdentityGateway,LeaseService,MaintenanceService,MessageDelivery,OutboxWorker,PaymentService};
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -281,6 +281,113 @@ class PapikosWorkflowTest extends TestCase
         DB::table('sewa')->where('pemesanan_id',$b2->id)->update(['status'=>'selesai']);
         $this->postJson('/api/bookings/'.$b2->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
         $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
+    }
+    public function test_notification_cancellation_links_match_each_recipient_and_replays_do_not_duplicate():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);
+        app(BookingService::class)->cancel($t,$b->id);app(BookingService::class)->cancel($t,$b->id);
+        foreach([[$t,'tenant-bookings'],[$o,'owner-bookings']]as[$user,$link]){
+            $jobs=DB::table('outbox')->where('event_key','booking:'.$b->id.':dibatalkan:'.$user->id)->get();$this->assertCount(1,$jobs);
+            $this->assertSame($link,json_decode($jobs[0]->payload_json,true)['link']);
+        }
+    }
+    public function test_notification_uncertain_cancellation_is_announced_once_before_the_final_result():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$this->attempt($b);
+        app(BookingService::class)->cancel($t,$b->id);app(BookingService::class)->cancel($t,$b->id);
+        foreach([$t,$o]as$user){$this->assertSame(1,DB::table('outbox')->where('event_key','booking:'.$b->id.':pembatalan_diproses:'.$user->id)->count());}
+        app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a,'cancel'));app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a,'cancel'));
+        foreach([$t,$o]as$user){$this->assertSame(1,DB::table('outbox')->where('event_key','booking:'.$b->id.':dibatalkan:'.$user->id)->count());}
+    }
+    public function test_notification_deposit_decision_uses_a_canonical_event_key():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai']);
+        app(LeaseService::class)->deposit($o,$b->id,['refund'=>150000,'deduction'=>50000,'reason'=>'Perbaikan kerusakan']);
+        app(LeaseService::class)->deposit($o,$b->id,['reason'=>'Perbaikan kerusakan','deduction'=>50000,'refund'=>150000]);
+        app(LeaseService::class)->deposit($o,$b->id,['refund'=>'150000','deduction'=>'50000','reason'=>'Perbaikan kerusakan']);
+        $id=DB::table('deposit')->where('sewa_id',$s->id)->value('id');
+        $this->assertSame(1,DB::table('outbox')->where('event_key','like','deposit:'.$id.':decision:%')->count());
+    }
+    public function test_notification_changed_termination_and_transfer_failure_are_not_silently_dropped():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        DB::table('tagihan')->insert(['pemesanan_id'=>$b->id,'sewa_id'=>$s->id,'jenis'=>'bulanan','periode'=>'2026-01','nominal'=>1000000,'status'=>'belum_lunas','due_at'=>now()->subDays(40)]);
+        app(LeaseService::class)->warning($o,$b->id);app(LeaseService::class)->warning($o,$b->id);
+        $this->assertSame(1,DB::table('outbox')->where('event_key','arrears:'.$s->id.':'.now('Asia/Jakarta')->toDateString().':warn:'.$t->id)->count());
+        $first=['date'=>now('Asia/Jakarta')->addDays(1)->toDateString(),'reason'=>'Tunggakan melewati ambang'];
+        $second=['date'=>now('Asia/Jakarta')->addDays(2)->toDateString(),'reason'=>'Memberi tambahan waktu'];
+        app(LeaseService::class)->warning($o,$b->id,$first);app(LeaseService::class)->warning($o,$b->id,$first);app(LeaseService::class)->warning($o,$b->id,$second);
+        $this->assertSame(2,DB::table('outbox')->where('event_key','like','arrears:'.$s->id.':%:terminate%')->count());
+        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai']);
+        app(LeaseService::class)->deposit($o,$b->id,['refund'=>200000,'deduction'=>0,'reason'=>'']);
+        foreach(['Bank tidak tersedia','Bank tidak tersedia','Rekening penerima tidak valid']as$reason){app(LeaseService::class)->transfer($o,$b->id,['result'=>'gagal','reason'=>$reason],null);}
+        $id=DB::table('deposit')->where('sewa_id',$s->id)->value('id');
+        $this->assertSame(2,DB::table('outbox')->where('event_key','like','deposit:'.$id.':gagal:%')->count());
+    }
+    public function test_notification_event_key_is_idempotent_through_outbox_and_worker_replay():void
+    {
+        $t=$this->user();$o=$this->user('pemilik');$events=app(BusinessEvents::class);
+        $events->notify([$t->id,$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru','Contoh pengajuan','owner-bookings');
+        $events->notify([$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru','Contoh pengajuan','owner-bookings');
+        $this->assertDatabaseCount('outbox',2);
+        $this->mock(MessageDelivery::class,fn($m)=>$m->shouldReceive('email')->twice()->andReturnNull());
+        app(OutboxWorker::class)->run();DB::table('outbox')->update(['processed_at'=>null]);app(OutboxWorker::class)->run();
+        $this->assertDatabaseCount('notifikasi',2);$this->assertDatabaseCount('pengiriman_notifikasi',2);
+        foreach([$t,$o]as$user){$this->assertSame(1,DB::table('notifikasi')->where('event_key','booking:999:created:'.$user->id)->count());}
+    }
+    public function test_notification_scheduler_event_keys_are_stable_and_reminders_use_wib():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-10 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b]=$this->paid($t,$o,$r);
+        $this->travelTo(CarbonImmutable::parse('2026-02-10 04:00:00','UTC'));
+        app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+        $bill=DB::table('tagihan')->where('pemesanan_id',$b->id)->where('jenis','bulanan')->first();
+        $this->assertSame(1,DB::table('outbox')->where('event_key','invoice:'.$bill->id.':created:'.$t->id)->count());
+        $jobs=DB::table('outbox')->where('event_key','invoice:'.$bill->id.':reminder:0:'.$t->id)->get();$this->assertCount(1,$jobs);
+        $message=json_decode($jobs[0]->payload_json,true)['message'];$this->assertStringContainsString('2026-02-10 23:59 WIB',$message);
+    }
+    public function test_notification_booking_payment_and_expiry_events_keep_one_key_per_recipient():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);
+        $data=['roomTypeId'=>$r->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()];
+        $b=app(BookingService::class)->create($t,$data);app(BookingService::class)->create($t,$data);
+        app(BookingService::class)->respond($o,$b->id,'accept','',1);$a=$this->attempt($b);
+        app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));
+        $bill=DB::table('tagihan')->where('pemesanan_id',$b->id)->first();
+        foreach(['booking:'.$b->id.':created:'.$o->id,'booking:'.$b->id.':accept:'.$t->id,'paid:'.$bill->id.':'.$o->id,'paid:'.$bill->id.':'.$t->id]as$key){
+            $this->assertSame(1,DB::table('outbox')->where('event_key',$key)->count());
+        }
+        foreach([false,true]as$accepted){
+            $room=$this->room($o);$expired=$accepted?$this->accepted($t,$o,$room):$this->booking($t,$room);
+            DB::table('pemesanan')->where('id',$expired->id)->update([$accepted?'tenggat_bayar':'tenggat_konfirmasi'=>now()->subMinute()]);
+            app(MaintenanceService::class)->run();app(MaintenanceService::class)->run();
+            foreach([[$t,'tenant-bookings'],[$o,'owner-bookings']]as[$user,$link]){
+                $jobs=DB::table('outbox')->where('event_key','booking:'.$expired->id.':kedaluwarsa:'.$user->id)->get();$this->assertCount(1,$jobs);
+                $this->assertSame($link,json_decode($jobs[0]->payload_json,true)['link']);
+            }
+        }
+        $rejected=$this->booking($t,$this->room($o));app(BookingService::class)->respond($o,$rejected->id,'reject','Kamar perlu perbaikan',1);
+        $this->assertSame(1,DB::table('outbox')->where('event_key','booking:'.$rejected->id.':reject:'.$t->id)->count());
+    }
+    public function test_notification_exit_completion_and_successful_deposit_transfer_use_distinct_stable_keys():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);$date=now('Asia/Jakarta')->toDateString();
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Keluar lebih awal','requestException'=>true]);
+        $e=DB::table('pengajuan_keluar')->first();
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'reject','reason'=>'Perlu diskusi']);
+        $this->assertSame(1,DB::table('outbox')->where('event_key','exit:'.$e->id.':reject:'.$t->id)->count());
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Kesepakatan baru','requestException'=>true]);
+        $e=DB::table('pengajuan_keluar')->orderByDesc('id')->first();
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>$date,'reason'=>'Disepakati bersama','exception'=>true]);
+        foreach([1,2]as$replay){app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>$date,'physicalExitConfirmed'=>true]);}
+        app(LeaseService::class)->deposit($o,$b->id,['refund'=>200000,'deduction'=>0,'reason'=>'']);
+        $deposit=DB::table('deposit')->where('sewa_id',$s->id)->first();
+        app(LeaseService::class)->transfer($o,$b->id,['result'=>'berhasil','reference'=>'BANK123'], 'deposit/proof.pdf');
+        try{app(LeaseService::class)->transfer($o,$b->id,['result'=>'berhasil','reference'=>'BANK123'],'deposit/proof.pdf');$this->fail('Completed transfer replay was allowed');}catch(\Illuminate\Validation\ValidationException $exception){}
+        foreach(['exit:'.$e->id.':requested:'.$o->id,'exit:'.$e->id.':accept:'.$t->id,'lease:'.$s->id.':ended:'.$t->id,'deposit:'.$deposit->id.':berhasil:BANK123:'.$t->id]as$key){
+            $this->assertSame(1,DB::table('outbox')->where('event_key',$key)->count());
+        }
     }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {

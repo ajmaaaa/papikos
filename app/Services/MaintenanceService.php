@@ -41,7 +41,8 @@ class MaintenanceService
         }
         foreach(DB::table('tagihan')->where('status','belum_lunas')->get()as$bill){
             $days=(int)$today->diffInDays(CarbonImmutable::parse($bill->due_at)->timezone('Asia/Jakarta')->startOfDay(),false);if(!in_array($days,[3,1,0,-1,-7,-30]))continue;
-            $b=DB::table('pemesanan')->find($bill->pemesanan_id);DB::transaction(fn()=>$this->events->notify([$b->penyewa_id],'invoice:'.$bill->id.':reminder:'.$days,$days<0?'Tagihan terlambat':'Pengingat pembayaran','Tagihan '.$bill->periode.' jatuh tempo '.$bill->due_at.'.','tenant-payments'));
+            $deadline=CarbonImmutable::parse($bill->due_at,'UTC')->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB';
+            $b=DB::table('pemesanan')->find($bill->pemesanan_id);DB::transaction(fn()=>$this->events->notify([$b->penyewa_id],'invoice:'.$bill->id.':reminder:'.$days,$days<0?'Tagihan terlambat':'Pengingat pembayaran','Tagihan '.$bill->periode.' jatuh tempo '.$deadline.'.','tenant-payments'));
         }
         return compact('expired','created');
     }
