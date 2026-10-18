@@ -550,13 +550,14 @@ export default function OwnerDashboardPage() {
                   <div className="flex flex-wrap gap-3"><Button size="sm" variant="ghost" onClick={() => openModal('dispute', { bookingId: b.id, transactionId: b.bookingCode, kosName: kos?.name, reportedUserId: b.tenantId, reportedUserName: b.tenantName })}>Ajukan pengaduan</Button></div>
                   {/* Move out refund action */}
                   {['active', 'scheduled', 'move_out_requested', 'completed'].includes(b.status) && (
-                    <div className="pt-3 border-t border-[#E4E4E7] bg-[#FEF3C7] -mx-5 -mb-5 p-4 rounded-b-[12px] flex items-center justify-between">
-                      <div className="text-[13px] text-[#92400E]">
+                    <div className="pt-3 border-t border-[#0F766E] bg-[#0F766E] -mx-5 -mb-5 p-4 rounded-b-[12px] flex items-center justify-between">
+                      <div className="text-[13px] text-white">
                         <strong>Pengajuan Keluar:</strong> Tanggal {b.moveOutDate}. Alasan: "{b.moveOutReason}"
                       </div>
                       <Button
-                        variant="primary"
+                        variant="ghost"
                         size="sm"
+                        className="bg-white! hover:bg-[#F0FDFA]! active:bg-[#CCFBF1]!"
                         onClick={() => openModal('moveOutRefund', { booking: b })}
                       >
                         Kelola keluar dan deposit
