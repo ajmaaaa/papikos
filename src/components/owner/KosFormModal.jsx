@@ -331,7 +331,7 @@ export default function KosFormModal() {
                   Daftar Tipe Kamar
                 </h4>
                 <p className="text-[11px] text-[#3F3F46]">
-                  Jumlah ketersediaan kamar dihitung otomatis oleh sistem berdasarkan penghuni aktif.
+                  Ketersediaan dihitung otomatis: dikurangi sewa aktif, sewa terjadwal, dan kamar yang sedang ditahan.
                 </p>
               </div>
               <Button type="button" variant="secondary" size="sm" onClick={handleAddRoomType}>
@@ -413,7 +413,7 @@ export default function KosFormModal() {
                       </label>
                       <input
                         type="number"
-                        min={1}
+                        min={isEditing ? Math.max(1, (rt.allocatedRooms ?? 0) + (rt.heldRooms ?? 0)) : 1}
                         value={rt.totalRooms}
                         onChange={(e) =>
                           handleUpdateRoomType(idx, 'totalRooms', Number(e.target.value))
@@ -421,6 +421,11 @@ export default function KosFormModal() {
                         className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
                       />
+                      {isEditing && ((rt.allocatedRooms ?? 0) + (rt.heldRooms ?? 0)) > 0 && (
+                        <p className="text-[10px] text-[#71717A] mt-0.5">
+                          Min. {(rt.allocatedRooms ?? 0) + (rt.heldRooms ?? 0)} (terpakai + ditahan)
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
