@@ -614,6 +614,87 @@ class PapikosWorkflowTest extends TestCase
         app(MaintenanceService::class)->run();$this->assertDatabaseHas('tagihan',['id'=>$bills[0]->id,'status'=>'belum_lunas']);
         $this->assertSame(1,DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->count());
     }
+    private function assertRoomAllocation(object $room,int $allocated,int $held,int $available):void
+    {
+        $view=DB::table('ketersediaan')->where('tipe_kamar_id',$room->id)->first();
+        $locked=DB::transaction(fn()=>app(BookingService::class)->availability($room->id));
+        foreach([$view,$locked]as$result){
+            $this->assertSame($allocated,(int)$result->dialokasikan);
+            $this->assertSame($held,(int)$result->ditahan);
+            $this->assertSame($available,(int)$result->tersedia);
+        }
+    }
+    public function test_room_release_normal_exit_returns_capacity_once_and_preserves_other_scheduled_allocations():void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$other=$this->user();$r=$this->room($o,2);[$b,,$s]=$this->paid($t,$o,$r);
+        $future=$this->booking($other,$r);DB::table('pemesanan')->where('id',$future->id)->update(['tanggal_mulai'=>now('Asia/Jakarta')->addDays(10)->toDateString()]);
+        app(BookingService::class)->respond($o,$future->id,'accept','',1);$a=$this->attempt($future);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));
+        $this->assertRoomAllocation($r,2,0,0);$date=now('Asia/Jakarta')->toDateString();
+        app(LeaseService::class)->request($t,$b->id,['date'=>$date,'reason'=>'Pindah kota','requestException'=>true]);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>$date,'reason'=>'Disepakati bersama','exception'=>true]);
+        $this->assertRoomAllocation($r,2,0,0);
+        app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>$date,'physicalExitConfirmed'=>true]);
+        $this->assertRoomAllocation($r,1,0,1);
+        $this->assertDatabaseHas('sewa',['pemesanan_id'=>$future->id,'status'=>'terjadwal']);
+        $this->assertSame(0,DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->whereIn('status',['ditahan','direkonsiliasi'])->count());
+        // Reuse the freed capacity; a replay of the former tenant's exit must not free it again.
+        $replacement=$this->booking($this->user(),$r);app(BookingService::class)->respond($o,$replacement->id,'accept','',1);
+        app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>$date,'physicalExitConfirmed'=>true]);
+        $this->assertRoomAllocation($r,1,1,0);
+        $this->assertSame(1,DB::table('audit_log')->where('aksi','keluar_fisik')->where('objek','sewa:'.$s->id)->count());
+    }
+    public function test_room_release_arrears_termination_requires_physical_exit_and_preserves_debt():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        $this->travelTo(CarbonImmutable::parse('2026-03-15 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        app(LeaseService::class)->warning($o,$b->id);$this->assertRoomAllocation($r,1,0,0);
+        $this->assertNull(DB::table('sewa')->where('id',$s->id)->value('tanggal_akhir_disepakati'));
+        app(LeaseService::class)->warning($o,$b->id,['date'=>'2026-03-17','reason'=>'Tunggakan melewati ambang']);
+        $this->assertRoomAllocation($r,1,0,0);
+        $this->travelTo(CarbonImmutable::parse('2026-03-17 04:00:00','UTC'));app(MaintenanceService::class)->run();
+        $this->assertRoomAllocation($r,1,0,0);
+        app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>'2026-03-17','physicalExitConfirmed'=>true]);
+        $this->assertRoomAllocation($r,0,0,1);
+        $this->assertSame(2,DB::table('tagihan')->where('sewa_id',$s->id)->where('status','belum_lunas')->count());
+        $this->assertSame(0,DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->whereIn('status',['ditahan','direkonsiliasi'])->count());
+        $this->assertDatabaseCount('pengembalian_deposit',0);
+    }
+    public static function canceledRoomAllocations():array
+    {
+        return ['without_payment_attempt'=>[false],'after_gateway_reconciliation'=>[true]];
+    }
+    #[\PHPUnit\Framework\Attributes\DataProvider('canceledRoomAllocations')]
+    public function test_room_release_canceled_unpaid_booking_leaves_no_held_reservation(bool $reconcile):void
+    {
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);$b=$this->accepted($t,$o,$r);$a=$reconcile?$this->attempt($b):null;
+        $this->assertRoomAllocation($r,0,1,0);app(BookingService::class)->cancel($t,$b->id);
+        if($a){
+            $this->assertRoomAllocation($r,0,1,0);
+            $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'direkonsiliasi']);
+            app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a,'expire'));
+        }
+        $this->assertRoomAllocation($r,0,0,1);
+        $this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);$this->assertDatabaseCount('sewa',0);
+        $this->assertSame(0,DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->whereIn('status',['ditahan','direkonsiliasi'])->count());
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$b->id,'status'=>'ditutup']);
+    }
+    public function test_room_release_completed_during_scheduler_scan_is_not_reallocated_or_rebilled():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-01-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
+        app(LeaseService::class)->request($t,$b->id,['date'=>'2026-02-01','reason'=>'Selesai kontrak']);
+        app(LeaseService::class)->respond($o,$b->id,['action'=>'accept','effectiveDate'=>'2026-02-01','reason'=>'Tanggal disepakati']);
+        $this->travelTo(CarbonImmutable::parse('2026-02-01 04:00:00','UTC'));
+        $connection=DB::connection();$original=$connection->getEventDispatcher();$events=clone $original;$ran=false;$connection->setEventDispatcher($events);
+        $events->listen(\Illuminate\Database\Events\QueryExecuted::class,function($query)use(&$ran,$o,$b){
+            if($ran||!str_starts_with($query->sql,'select * from "sewa"')||!str_contains($query->sql,'status'))return;
+            $ran=true;app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>'2026-02-01','physicalExitConfirmed'=>true]);
+        });
+        try{app(MaintenanceService::class)->run();$this->assertTrue($ran);}finally{$connection->setEventDispatcher($original);}
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'selesai']);$this->assertRoomAllocation($r,0,0,1);
+        $this->assertSame(0,DB::table('tagihan')->where('sewa_id',$s->id)->where('jenis','bulanan')->count());
+    }
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);
