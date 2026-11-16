@@ -48,7 +48,7 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | FR10 | Kelola tipe kamar dan harga | Setiap kos memiliki satu atau lebih tipe kamar berisi fasilitas, harga sewa per bulan, dan jumlah total kamar per tipe. | Wajib |
 | FR11 | Unggah foto kos | Pemilik dapat mengunggah (maksimal 10 foto per kos), mengganti, dan menghapus foto kos dan kamar. Admin dapat meminta penggantian foto yang tidak layak saat proses verifikasi. | Wajib |
 | FR12 | Ubah, nonaktifkan, dan hapus kos | Pemilik dapat mengubah kosnya, menonaktifkan visibilitas, atau mengarsipkan kos. Penghapusan ditolak selama ada pemesanan, hold, sewa, atau kewajiban berjalan. Riwayat tetap disimpan; perubahan material memerlukan verifikasi ulang. Nonaktif tidak menghentikan layanan penghuni. | Wajib |
-| FR13 | Kelola ketersediaan kamar | Ketersediaan per tipe = kapasitas total dikurangi alokasi sewa terjadwal/aktif dan hold ditahan/direkonsiliasi. Nilai dihitung sistem, bukan diedit pemilik; kapasitas tidak boleh kurang dari alokasi + hold. Alokasi dilepas setelah keluar fisik efektif; hold dilepas setelah pembatalan/kedaluwarsa terkonfirmasi. | Wajib |
+| FR13 | Kelola ketersediaan kamar | Ketersediaan per tipe = kapasitas total dikurangi alokasi sewa terjadwal/aktif dan hold ditahan/direkonsiliasi. Nilai dihitung sistem, bukan diedit pemilik; kapasitas tidak boleh kurang dari alokasi + hold. Alokasi dilepas setelah keluar fisik efektif atau pembatalan terjadwal yang sah (BR26–BR32); hold dilepas setelah pembatalan/kedaluwarsa terkonfirmasi. | Wajib |
 | FR14 | Verifikasi kos | Admin meninjau kos yang baru didaftarkan, lalu menyetujui (kos tayang) atau menolak disertai alasan. | Wajib |
 
 ### Pencarian dan Penelusuran Kos
@@ -67,9 +67,9 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 |---|---|---|---|
 | FR20 | Pengajuan pemesanan | Penyewa aktif yang login memilih tipe kamar dan tanggal mulai tidak di masa lalu, lalu mengajukan untuk kos yang masih tayang dan memiliki kapasitas saat ini. Pengajuan idempoten berstatus menunggu_konfirmasi; belum membuat tagihan atau menahan kamar. Harga, deposit, komisi, dan kebijakan disalin sebagai snapshot. | Wajib |
 | FR21 | Konfirmasi ketersediaan | Pemilik kos terkait menerima/menolak pengajuan sebelum tenggat konfirmasi. Penerimaan mengecek ulang dan mengunci kapasitas agar persetujuan bersamaan tidak overbooking; penolakan menyimpan alasan. Lewat tenggat: kedaluwarsa otomatis melalui proses internal. | Wajib |
-| FR22 | Status pemesanan | Status pemesanan: menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar. Status sewa dipisahkan: terjadwal, aktif, selesai. Status pengajuan keluar, tagihan, dan pembayaran disimpan terpisah; tidak ditumpuk pada satu kolom. | Wajib |
-| FR23 | Pembatalan pemesanan | Penyewa membatalkan pemesanan miliknya selama belum lunas dan masih menunggu/dikonfirmasi. Jika transaksi gateway sudah ada, sistem merekonsiliasi dan menutup transaksi yang dapat dibatalkan sebelum melepas hold. Sukses bersamaan menolak pembatalan; hasil tidak pasti tetap diproses dan hold tidak dilepas. | Wajib |
-| FR24 | Penahanan kamar | Konfirmasi pemilik membuat satu hold kapasitas hingga tenggat pembayaran, secara atomik bersama tagihan awal dan status dikonfirmasi. Hold berubah menjadi alokasi saat pembayaran awal sukses; pembatalan/kedaluwarsa hanya melepasnya setelah dipastikan tidak dibayar. Hold direkonsiliasi tetap dihitung dalam stok. | Wajib |
+| FR22 | Status pemesanan | Status pemesanan: menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar. Status sewa dipisahkan: terjadwal, aktif, selesai, dibatalkan. Status pengajuan keluar, tagihan, dan pembayaran disimpan terpisah; tidak ditumpuk pada satu kolom. | Wajib |
+| FR23 | Pembatalan pemesanan | Sebelum bayar, penyewa membatalkan pemesanan miliknya secara gratis; attempt berjalan direkonsiliasi sebelum hold dilepas. Hasil ambigu tetap diproses, sukses bersamaan tidak diklaim batal. Setelah bayar, hanya sewa terjadwal sebelum tanggal mulai yang dapat dibatalkan melalui pratinjau/modal dan biaya berdasarkan snapshot (BR26–BR32), deposit penuh dan kasus refund untuk operator. | Wajib |
+| FR24 | Penahanan kamar | Konfirmasi pemilik membuat satu hold kapasitas hingga tenggat pembayaran, secara atomik bersama tagihan awal dan status dikonfirmasi. Hold berubah menjadi alokasi saat pembayaran awal sukses. Pelepasan sebelum bayar menunggu kepastian unpaid; pembatalan terjadwal setelah bayar melepas reservasi dan alokasi dalam satu transaksi (BR31). Hold direkonsiliasi tetap dihitung dalam stok. | Wajib |
 
 ### Pembayaran dan Konfirmasi Penempatan (Fitur 4)
 
@@ -82,7 +82,7 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | FR29 | Tagihan bulanan berulang | Penjadwal internal membuat satu tagihan bulanan unik per sewa dan periode selama sewa berjalan hingga akhir efektif. Percobaan pembayaran Midtrans dibuat ketika penyewa memilih Bayar, bukan otomatis untuk semua bulan. Deposit tidak ditagih ulang; tidak ada auto-debit tanpa persetujuan/integrasi khusus. | Wajib |
 | FR30 | Bukti pembayaran | Setiap tagihan yang lunas menghasilkan satu kuitansi digital yang dapat dilihat/diunduh pemilik hak akses. Webhook ulang dan pembayaran bulanan tidak menggandakan kuitansi untuk tagihan yang sama. | Wajib |
 | FR31 | Komisi dan pencairan dana pemilik | Setiap pembayaran sewa sukses dicatat pada ledger dengan komisi berdasarkan snapshot persentase sewa, tanpa komisi atas deposit. Deposit dicatat sebagai titipan terpisah. Hak pendapatan pemilik dan status pencairan menunggu/diproses/berhasil/gagal dibedakan; penerimaan Midtrans tidak otomatis berarti dana sudah diteruskan. Pencairan v1 dilakukan operator dan dicatat dengan bukti; integrasi disbursement memerlukan cakupan tersendiri. | Penting |
-| FR32 | Pengajuan keluar kos | Penyewa aktif mengajukan tanggal keluar dengan pemberitahuan H-30 atau pengecualian pemilik yang tercatat. Persetujuan menjadwalkan akhir, tanpa langsung melepas kamar. Sewa diselesaikan dan alokasi dilepas ketika tanggal efektif tercapai dan keluar fisik dikonfirmasi; periode tagihan sesudah akhir dihentikan, utang lama tetap tercatat. | Wajib |
+| FR32 | Pengajuan keluar kos | Penyewa pada sewa aktif mengajukan tanggal keluar dengan pemberitahuan H-30 atau meminta pengecualian yang diputus terpisah oleh pemilik. Pengajuan menunggu dapat ditarik penyewa terkait (BR33). Persetujuan menjadwalkan akhir tanpa melepas kamar. Sewa selesai setelah tanggal efektif dan keluar fisik; periode tagihan pada/setelah akhir dihentikan, utang lama ditampilkan dan tetap tercatat. | Wajib |
 | FR33 | Pengembalian deposit | Setelah keluar efektif, pemilik mencatat keputusan deposit: nominal kembali + potongan = deposit diterima; potongan wajib alasan. Pengembalian positif berstatus menunggu_transfer; dana baru disebut dikembalikan setelah bukti transfer/hasil nyata tercatat. Tanpa deposit proses dilewati; nominal kembali nol dicatat selesai_tanpa_transfer. Pengembalian deposit berbeda dari refund transaksi gateway. | Penting |
 | FR34 | Penanganan tunggakan | Tagihan lewat jatuh tempo yang belum lunas menghasilkan status tunggakan pada laporan dan peringatan bertingkat. Pemutusan sewa hanya oleh pemilik setelah ambang kebijakan yang disepakati; keputusan menjadwalkan akhir, tidak langsung melepas hunian yang masih ditempati. Pelunasan memperbarui tunggakan tanpa membuat sewa baru. | Penting |
 
@@ -93,7 +93,7 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | FR35 | Notifikasi pemesanan | Pemilik menerima notifikasi pemesanan baru, dan Penyewa menerima notifikasi hasil konfirmasi ketersediaan. | Wajib |
 | FR36 | Pengingat jatuh tempo | Sistem mengirim pengingat pembayaran sebelum jatuh tempo (misalnya H-3, H-1, dan hari H) serta pemberitahuan keterlambatan. | Wajib |
 | FR37 | Notifikasi pembayaran | Penyewa dan Pemilik menerima notifikasi ketika pembayaran diterima, gagal, atau menunggu konfirmasi. | Wajib |
-| FR38 | Notifikasi keberlanjutan sewa | Sistem memberi tahu status keberlanjutan sewa, termasuk pengajuan keluar kos dan berakhirnya masa sewa. | Wajib |
+| FR38 | Notifikasi keberlanjutan sewa | Sistem memberi tahu pengajuan/penarikan/keputusan keluar, akhir sewa dan pembatalan terjadwal dengan nominal serta status refund faktual. Link menuju tab dashboard sesuai peran; event key per penerima mencegah duplikasi saat replay. Pengingat baru tidak dikirim untuk sewa selesai/dibatalkan; utang lama tetap tercatat. | Wajib |
 | FR39 | Pusat notifikasi | Pusat notifikasi menampilkan hanya notifikasi penerima sendiri dengan status baca. Event setelah commit menghasilkan notifikasi aplikasi dan pengiriman email/WhatsApp yang dikonfigurasi; kegagalan kanal dicoba ulang tanpa membatalkan transaksi asal atau menghilangkan notifikasi aplikasi. | Wajib |
 
 ### Riwayat dan Laporan Penggunaan (Fitur 6)
@@ -201,8 +201,31 @@ UCD menyajikan sudut pandang layanan bisnis. Layanan identitas, gateway OTP, lay
 | BR23 | Satu ulasan per sewa selesai. Rating 1 sampai 5; jumlah dan rerata hanya ulasan terlihat. Moderasi menyimpan alasan dan tidak menghilangkan audit. |
 | BR24 | Pengaduan hanya pihak transaksi; bukti privat; keputusan beralasan dan versi diperiksa. Refund gateway, pengembalian deposit dan penyelesaian pengaduan merupakan proses berbeda. |
 | BR25 | Event bisnis dan outbox disimpan satu transaksi; notifikasi setelah commit. Unique penerima/event mencegah ganda di aplikasi. Pengiriman kanal dapat minimal sekali; tepat sekali di provider tidak dijanjikan tanpa dukungan provider. |
+| BR26 | Penyewa pemilik pemesanan dapat membatalkan sewa terjadwal yang sudah dibayar hanya sebelum tanggal mulai menurut Asia/Jakarta, sampai akhir H-1. Pada/setelah tanggal mulai atau ketika sewa aktif, pembatalan ditolak; gunakan pengajuan keluar. Pemeriksaan kelayakan mendahului masa tenang. |
+| BR27 | Pembatalan terjadwal dalam masa tenang sejak tagihan awal `paid_at` bebas biaya, termasuk tepat pada batas durasi. Durasi adalah parameter `scheduled_cancellation.cooling_off_hours` (default usulan 48 jam), dihitung sebagai waktu berlalu; bukan dua tanggal kalender. |
+| BR28 | Di luar masa tenang, biaya = sewa pertama (`harga_snapshot`) × basis poin / 10000, dibulatkan half-up ke rupiah dengan aritmetika integer. Tingkat mengikuti parameter `scheduled_cancellation.tiers`: contoh default H ≥ 7 gratis, H-3–H-6 1000 bps (10%), H-1–H-2 2500 bps (25%). H dihitung dari selisih tanggal kalender Asia/Jakarta. Nilai default bukan keputusan tarif final tim. |
+| BR29 | Pembatalan terjadwal mengembalikan deposit penuh. Total kembali = sewa pertama − biaya batal + deposit; deposit tidak menjadi dasar biaya batal. Deposit termasuk dalam satu kasus refund pembatalan, bukan pengembalian deposit keluar fisik terpisah. |
+| BR30 | Kebijakan pembatalan beserta versinya disimpan dalam `pemesanan.kebijakan_pembatalan_snapshot` saat pengajuan. Perubahan konfigurasi tidak mengubah snapshot lama. Pemesanan lama tanpa snapshot memakai konfigurasi saat pembatalan; kebijakan dan hasil kemudian dibekukan dalam snapshot. `commission_on_fee` default usulan false; bila diaktifkan baru mencatat nominal komisi usulan, bukan posting ledger. |
+| BR31 | Pembatalan berbayar mengunci tipe kamar → pemesanan → data turunan dan menghitung ulang biaya. Satu transaksi mengubah pemesanan/sewa menjadi dibatalkan, melepas reservasi, menyimpan snapshot hasil, audit, outbox dan satu kasus refund `ditinjau` bila nominal kembali positif. Kapasitas kembali karena hanya sewa terjadwal/aktif dihitung. Replay tidak menggandakan efek. Scheduler membaca ulang status di bawah lock yang sama; sewa dibatalkan tidak boleh diaktifkan atau ditagih lagi. |
+| BR32 | UI menampilkan tingkat, biaya, pengembalian sewa, deposit penuh dan total melalui pratinjau server sebelum konfirmasi modal. Membuka/menutup modal tidak membatalkan. Token pratinjau dikirim saat konfirmasi; bila berubah, tampilkan pratinjau baru dan minta konfirmasi ulang. Kasus refund belum berarti dana terkirim; alokasi balik refund sebagian, payout dan dukungan metode harus ditinjau Meyky (`REVIEW MEYKY`). |
+| BR33 | Permintaan pengecualian H-30 penyewa (`pengecualian_diminta`) berbeda dari persetujuan pemilik (`pengecualian_h30`); pemilik tetap memberi keputusan dan alasan. Penyewa hanya dapat menarik pengajuan keluar miliknya yang masih menunggu pada sewa aktif, menggunakan ID pengajuan yang tepat. Penarikan mengubah status menjadi ditarik, mengaudit dan memberi notifikasi pemilik sekali; sewa, tanggal akhir dan tagihan tidak diubah. |
 
 Parameter final yang belum diberikan;tarif komisi, jumlah deposit, batas konfirmasi, batas bayar, ambang tunggakan, batas retry dan kebijakan potongan;dibuat dapat dikonfigurasi. Angka 5% dan 24 jam pada prototipe adalah contoh, bukan keputusan baru. Semua perubahan parameter memiliki versi dan berlaku terhadap snapshot baru. Usulan teknis hari terakhir bulan dan pembulatan half-up dicatat agar pengujian dapat deterministik.
+
+Parameter pembatalan pada `config/papikos.php` berikut adalah default usulan untuk pengujian dan dapat disepakati ulang tim. Persentase ditulis sebagai basis poin; 10000 bps setara 100%.
+
+| Parameter konfigurasi / environment | Default usulan | Arti |
+|---|---|---|
+| `scheduled_cancellation.version` | 1 | Versi kebijakan dalam snapshot. |
+| `scheduled_cancellation.cooling_off_hours` / `PAPIKOS_CANCELLATION_COOLING_OFF_HOURS` | 48 jam | Gratis sampai tepat batas durasi sejak `paid_at`. |
+| `scheduled_cancellation.tiers[0].min_days` / `PAPIKOS_CANCELLATION_FREE_MIN_DAYS` | 7 hari | Batas bawah tingkat gratis; `fee_bps` tingkat ini 0. |
+| `scheduled_cancellation.tiers[1].min_days` / `PAPIKOS_CANCELLATION_MID_MIN_DAYS` | 3 hari | Batas bawah tingkat menengah. |
+| `scheduled_cancellation.tiers[1].fee_bps` / `PAPIKOS_CANCELLATION_MID_FEE_BPS` | 1000 bps (10%) | Biaya tingkat menengah terhadap sewa pertama. |
+| `scheduled_cancellation.tiers[2].min_days` | 1 hari | Cakupan H-1 wajib; batas eligibility, bukan opsi environment. |
+| `scheduled_cancellation.tiers[2].fee_bps` / `PAPIKOS_CANCELLATION_LATE_FEE_BPS` | 2500 bps (25%) | Biaya tingkat dekat tanggal mulai. |
+| `scheduled_cancellation.commission_on_fee` / `PAPIKOS_CANCELLATION_COMMISSION_ON_FEE` | false | Usulan tanpa komisi atas biaya batal; integrasi ledger belum dikerjakan. |
+
+Parameter tenggat lain tetap `confirmation_hours` (default 24 jam), `payment_hours` (default 24 jam), dan `arrears_days` (default 30 hari). H-30 pengajuan keluar adalah aturan berjalan yang masih memakai nilai 30 dalam `LeaseService`, belum parameter konfigurasi; jangan disamakan dengan `arrears_days`. Perubahan batas pemberitahuan keluar memerlukan keputusan tim dan implementasi tersendiri.
 
 ### Model status dan transisi
 
@@ -210,12 +233,13 @@ Parameter final yang belum diberikan;tarif komisi, jumlah deposit, batas konfirm
 |---|---|---|
 | Akun | tertunda, aktif, nonaktif | Registrasi baru langsung aktif; profil belum lengkap terpisah dari status akun; admin aktif  dua arah  nonaktif; nonaktif mencabut sesi. |
 | Verifikasi kos | draft, menunggu, terverifikasi, ditolak | Draft/perbaikan  ke  menunggu  ke  terverifikasi/ditolak; visibilitas dan arsip terpisah. |
-| Pemesanan | menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar | Menunggu  ke  dikonfirmasi dengan hold+tagihan; dikonfirmasi  ke  terbayar setelah pelunasan awal; batal hanya sebelum sukses. |
-| Hold | ditahan, direkonsiliasi, dikonversi, dilepas | Ditahan/direkonsiliasi memakan kapasitas; dikonversi membentuk satu alokasi; dilepas setelah kepastian unpaid. |
-| Sewa | terjadwal, aktif, selesai | Terjadwal  ke  aktif pada tanggal mulai; aktif  ke  selesai setelah akhir efektif+keluar fisik. Tunggakan dan pengajuan keluar terpisah. |
+| Pemesanan | menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar | Menunggu → dikonfirmasi dengan hold+tagihan; dikonfirmasi → terbayar setelah pelunasan awal. Sebelum bayar → dibatalkan setelah kepastian unpaid; terbayar → dibatalkan hanya melalui BR26–BR32. |
+| Hold | ditahan, direkonsiliasi, dikonversi, dilepas | Ditahan/direkonsiliasi memakan kapasitas; dikonversi membentuk satu alokasi. Pelepasan sebelum bayar menunggu kepastian unpaid; pembatalan terjadwal juga mengubah reservasi dikonversi → dilepas. |
+| Sewa | terjadwal, aktif, selesai, dibatalkan | Terjadwal → aktif pada tanggal mulai; terjadwal → dibatalkan sebelum tanggal mulai melalui BR26–BR32; aktif → selesai setelah akhir efektif+keluar fisik. Dibatalkan tidak dihitung sebagai alokasi dan tidak memenuhi syarat ulasan sewa selesai. Tidak ada transisi aktif → dibatalkan. |
 | Tagihan | belum_lunas, lunas, ditutup, dipersengketakan | Attempt gagal tidak otomatis menutup tagihan bulanan. Refund/reversal memberi status sengketa/koreksi sesuai jenis kasus dan utang baru yang benar. |
 | Attempt | dibuat, tidak_pasti, pending, settlement, capture, deny, cancel, expire, failure, refund, partial_refund, chargeback, partial_chargeback | Dibuat mendahului gateway; tidak_pasti memerlukan rekonsiliasi; hanya sukses sah melunasi; koreksi tidak menghapus penerimaan sebelumnya. |
-| Pengajuan keluar | menunggu, disetujui, ditolak, ditarik | Disetujui menyimpan tanggal efektif; kamar belum dilepas. |
+| Pengajuan keluar | menunggu, disetujui, ditolak, ditarik | Menunggu → disetujui/ditolak oleh pemilik atau → ditarik oleh penyewa terkait pada sewa aktif. Replay penarikan ID yang sama tidak mengubah pengajuan lain. Disetujui menyimpan tanggal efektif; kamar belum dilepas. |
+| Kasus refund pembatalan | ditinjau, disetujui, diproses, berhasil, gagal, ditolak | Modul hunian membuat ditinjau dan menampilkan status operator terkini. Tidak melakukan transfer atau pembalikan ledger. Penyelesaian refund sebagian tetap memerlukan tinjauan Meyky. |
 | Deposit kembali | menunggu_transfer, diproses, berhasil, gagal, selesai_tanpa_transfer | Nominal positif: keputusan  ke  menunggu_transfer; bukti transfer  ke  berhasil. Nominal kembali nol: selesai_tanpa_transfer dengan alasan faktual. |
 | Pencairan | menunggu, diproses, berhasil, gagal | Memerlukan operator/provider serta bukti aktual, terpisah dari payment gateway. |
 | Pengaduan | diproses, selesai, ditolak | Klarifikasi belum cukup tetap diproses; hasil/penolakan beralasan. |
@@ -242,7 +266,11 @@ Satu commit pelunasan menghasilkan ledger, kuitansi dan outbox. Tagihan awal men
 
 #### Pembatalan, kedaluwarsa dan kondisi tidak pasti
 
-Pembatalan terlebih dahulu mengunci objek, memblokir checkout baru dan masuk pembatalan_diproses. Jika gateway attempt ada, server memeriksa/menutup sesuai status. Tidak ada transaksi database yang dibiarkan terbuka sepanjang panggilan jaringan: perubahan sementara dipersistenkan, hasil jaringan kemudian diaplikasikan pada transaksi baru dengan pemeriksaan versi. Gateway sukses bersamaan menang atas pembatalan. Timeout/hasil ambigu tetap mempertahankan kapasitas dalam direkonsiliasi dan mengantre pemeriksaan. Hanya kepastian tidak dibayar memungkinkan penutupan tagihan dan pelepasan hold. [Cancel](https://docs.midtrans.com/reference/cancel-transaction) dan [Expire](https://docs.midtrans.com/reference/expire-transaction) digunakan sesuai status dan dukungan metode.
+Sebelum pembayaran, pembatalan tanpa attempt berjalan langsung membatalkan, menutup tagihan belum lunas bila ada dan melepas hold. Bila ada attempt dibuat/tidak_pasti/pending, server memblokir checkout baru dan masuk pembatalan_diproses. Server memeriksa/menutup gateway sesuai status. Tidak ada transaksi database yang dibiarkan terbuka sepanjang panggilan jaringan: perubahan sementara dipersistenkan, hasil jaringan kemudian diaplikasikan pada transaksi baru dengan pemeriksaan versi. Gateway sukses bersamaan menang atas permintaan pembatalan sebelum bayar; klien harus memuat ulang status dan tidak menganggap permintaan itu sukses. Timeout/hasil ambigu tetap mempertahankan kapasitas dalam direkonsiliasi dan mengantre pemeriksaan. Hanya kepastian tidak dibayar memungkinkan penutupan tagihan dan pelepasan hold. Scheduler membaca ulang status, tenggat dan attempt di bawah lock agar kandidat lama tidak menimpa keputusan baru. [Cancel](https://docs.midtrans.com/reference/cancel-transaction) dan [Expire](https://docs.midtrans.com/reference/expire-transaction) digunakan sesuai status dan dukungan metode.
+
+Setelah pembayaran, jalur pembatalan terjadwal terpisah mengikuti BR26–BR32. Pratinjau `GET /api/bookings/{id}/cancel-preview` membaca data tanpa perubahan bisnis. UI mengonfirmasi melalui `POST /api/bookings/{id}/cancel` dengan `quoteToken`; server menghitung ulang di bawah lock. Jika token yang dikirim tidak cocok, tidak ada pembatalan dan pengguna harus mengonfirmasi pratinjau terbaru. Tagihan awal tetap lunas, deposit tidak dipotong, dan hasil pembatalan disimpan untuk riwayat penyewa/pemilik. Ini bukan panggilan refund gateway otomatis.
+
+**Perlu dikoordinasikan — Meyky (`REVIEW MEYKY`):** pembalikan sebagian `utang_pemilik`, `deposit_titipan` dan komisi; syarat payout setelah sewa aktif serta dana yang telanjur dicairkan; komisi atas biaya batal; kemampuan refund tiap metode Midtrans dan pencegahan refund ganda. `MoneyLedger::allocateFullRefund` belum menyediakan alokasi refund sebagian. `commission_on_fee` hanya mencatat usulan nominal. PaymentService, MoneyLedger dan FinanceController tidak diubah dalam pekerjaan ini. Tunggakan terhadap deposit juga belum diputuskan: pemilik hanya melihat daftar/total tunggakan dan audit menyimpan snapshot; keluar fisik tidak menghapus utang atau memotong deposit otomatis.
 
 Pembayaran terlambat tidak diselesaikan dengan mengubah data menjadi seolah-olah tidak ada dana. Kasus mencatat nominal, attempt, alasan, keputusan, reference, hasil dan audit. Refund ditinjau oleh operator/admin yang berwenang; kemampuan refund bergantung metode dan fasilitas akun merchant. Keputusan belum sama dengan berhasil transfer.
 
@@ -274,7 +302,7 @@ UCD memakai maksimal dua oval per baris. Asosiasi aktor berupa satu segmen langs
 | UC09 | Cari dan lihat kos | Pengunjung, Penyewa | FR15, FR16, FR17, FR18, FR19, FR46 | SQ09 | AD09 |
 | UC10 | Kelola pemesanan | Penyewa, Pemilik Kos | FR20, FR21, FR22, FR23, FR24, FR25, FR35 | SQ1001, SQ1002, SQ1003 | AD1001, AD1002, AD1003 |
 | UC11 | Bayar tagihan | Penyewa | FR26, FR27, FR28, FR29, FR30, FR31, FR37 | SQ11 | AD11 |
-| UC12 | Ajukan keluar kos | Penyewa | FR32, FR38 | SQ12 | AD12 |
+| UC12 | Ajukan dan tarik pengajuan keluar kos | Penyewa | FR32, FR38 | SQ12 | AD12 |
 | UC13 | Kelola penghuni dan deposit | Pemilik Kos | FR13, FR32, FR33, FR34, FR38 | SQ13 | AD13 |
 | UC14 | Lihat notifikasi | Penyewa, Pemilik Kos, Admin | FR35, FR36, FR37, FR38, FR39 | SQ14 | AD14 |
 | UC15 | Lihat riwayat dan laporan | Penyewa, Pemilik Kos, Admin | FR31, FR40, FR41, FR42, FR43, FR44 | SQ15 | AD15 |
@@ -422,7 +450,7 @@ Aktor: Penyewa.
 
 Prasyarat: Penyewa aktif; kos publik; tanggal tidak di masa lalu; kapasitas saat ini ada. Identitas dan nomor HP sudah terverifikasi.
 
-Hasil: Pemesanan menunggu konfirmasi dengan tenggat pemilik; belum menahan kamar dan belum membuat tagihan.
+Hasil: Pemesanan menunggu konfirmasi dengan tenggat pemilik; snapshot harga, deposit, komisi dan kebijakan pembatalan disimpan; belum menahan kamar dan belum membuat tagihan.
 
 - Kapasitas habis atau listing berubah: tolak.
 - Kirim ulang request dengan idempotency key yang sama menghasilkan pemesanan yang sama.
@@ -443,12 +471,20 @@ Hasil: Penerimaan menahan satu kapasitas dan membuat tagihan awal dalam transaks
 
 Aktor: Penyewa.
 
-Prasyarat: Pemesanan milik penyewa belum dibayar; status menunggu/dikonfirmasi.
+Prasyarat: Pemesanan milik penyewa. Jalur sebelum bayar menerima status menunggu_konfirmasi/dikonfirmasi/pembatalan_diproses. Jalur setelah bayar memerlukan tagihan awal lunas yang sah, sewa terjadwal dan tanggal Asia/Jakarta masih sebelum mulai (BR26).
 
-Hasil: Dibatalkan setelah dipastikan tidak sukses di gateway; hold dilepas dan tagihan ditutup.
+Alur: Buka pratinjau server; modal menampilkan tingkat biaya, biaya batal, pengembalian sewa, deposit penuh dan total. Kembali/tutup tidak mengirim pembatalan. Konfirmasi mengirim token pratinjau; server mengunci tipe kamar → pemesanan → turunan dan menghitung ulang.
 
-- Pembayaran sukses bersamaan: pembatalan ditolak.
-- Gateway tidak pasti: pembatalan_diproses; hold tetap; jangan menampilkan batal sukses.
+Hasil sebelum bayar: Pembatalan gratis setelah dipastikan tidak sukses di gateway; hold dilepas dan tagihan belum lunas ditutup. Menunggu konfirmasi belum memiliki hold/tagihan untuk dilepas/ditutup.
+
+Hasil setelah bayar: Pemesanan dan sewa dibatalkan, reservasi dilepas, kapasitas kembali, snapshot hasil/audit/outbox disimpan. Satu kasus refund ditinjau dibuat bila total kembali positif; tagihan lunas tidak diubah. Riwayat penyewa dan pemilik menampilkan nominal serta status proses operator, bukan klaim dana sudah terkirim.
+
+- Biaya mengikuti snapshot, parameter masa tenang dan tingkat pada BR27–BR30; deposit selalu penuh.
+- Biaya/token berubah: tampilkan pratinjau terbaru dan tunggu konfirmasi baru; transaksi pembatalan belum dijalankan.
+- Sewa aktif atau pada/setelah tanggal mulai, bukti pembayaran tidak sah, kasus refund lain yang belum ditolak, atau akses penyewa lain: tolak tanpa mengubah alokasi.
+- Scheduler dan pembatalan memakai lock yang sama. Bila aktivasi sudah menang, pembatalan ditolak; sewa dibatalkan tidak diaktifkan ulang.
+- Pembayaran sukses saat rekonsiliasi jalur sebelum bayar: permintaan itu tidak diklaim berhasil; muat ulang dan gunakan pratinjau terjadwal bila masih memenuhi syarat.
+- Gateway tidak pasti: pembatalan_diproses; hold tetap; jangan menampilkan batal sukses. Replay pemesanan sudah dibatalkan tidak menggandakan refund, audit atau notifikasi.
 
 ### UC11 Bayar tagihan
 
@@ -466,7 +502,7 @@ Hasil: Sukses diverifikasi server melunasi satu tagihan; kuitansi sekali; tagiha
 - Webhook palsu/duplikat/terlambat/tidak berurutan: validasi, deduplikasi dan rekonsiliasi.
 - Sukses setelah hold dilepas: catat pembayaran dan kasus refund, jangan membuat alokasi ganda.
 
-### UC12 Ajukan keluar kos
+### UC12 Ajukan dan tarik pengajuan keluar kos
 
 #### SK12 Ajukan keluar kos
 
@@ -474,10 +510,12 @@ Aktor: Penyewa.
 
 Prasyarat: Sewa aktif; pengguna adalah penghuni terkait.
 
-Hasil: Pengajuan keluar tersimpan; hunian, alokasi kamar, dan tagihan berjalan tetap ada sampai keluar efektif.
+Hasil: Pengajuan keluar tersimpan beserta `pengecualian_diminta`; `pengecualian_h30` tetap false sampai keputusan pemilik. Hunian, alokasi kamar, dan tagihan berjalan tetap ada sampai keluar efektif.
 
-- Pemberitahuan kurang 30 hari: minta persetujuan pengecualian pemilik; tanpa persetujuan tidak efektif.
+- Pemberitahuan kurang H-30: penyewa harus meminta pengecualian; permintaan ditampilkan kepada pemilik dan mengisi awal centang pengecualian. Persetujuan beralasan tetap keputusan pemilik (BR33), bukan otomatis dari centang penyewa.
 - Pengajuan aktif duplikat ditolak/reuse; penolakan pemilik tidak mengakhiri sewa.
+- Penarikan: penyewa mengirim ID pengajuan terkait yang masih menunggu pada sewa aktif. Status menjadi ditarik, audit dan notifikasi `owner-tenants` dibuat sekali; sewa, alokasi, tanggal akhir dan tagihan tidak berubah. Pengajuan disetujui/ditolak, ID salah atau penyewa lain ditolak; replay penarikan ID yang sama tidak menarik pengajuan baru.
+- Sewa terjadwal sebelum mulai menggunakan SK1003; pengajuan keluar hanya untuk sewa aktif.
 
 ### UC13 Kelola penghuni dan deposit
 
@@ -490,7 +528,10 @@ Prasyarat: Pemilik mengelola sewa kosnya sendiri; keputusan keluar/tunggakan mem
 Hasil: Keputusan keluar menjadwalkan akhir; keluar fisik efektif menyelesaikan sewa; keputusan deposit dan transfer dicatat terpisah. Tidak ada deposit tidak memerlukan refund; nominal kembali nol dicatat selesai_tanpa_transfer.
 
 - Ditolak: sewa tetap berjalan.
+- Permintaan pengecualian penyewa ditampilkan terpisah dari keputusan; pemilik menyetujui pengecualian dan mengisi alasan bila tanggal sebelum batas H-30.
 - Tunggakan hanya dapat diputus sesuai ambang kebijakan; tidak langsung membebaskan kamar.
+- Sebelum konfirmasi keluar/deposit, tampilkan periode, jatuh tempo, nominal dan total tagihan belum lunas kepada pemilik. Keluar fisik menyimpan snapshot tunggakan dalam audit; utang tetap ada dan tidak dipotong otomatis dari deposit. Aturan perhitungan tunggakan terhadap deposit belum diputuskan tim.
+- Scheduler tidak membuat tagihan periode pada/setelah tanggal akhir disepakati. Pengingat tagihan yang terkait sewa hanya untuk sewa terjadwal/aktif dengan pemesanan terbayar; sewa selesai/dibatalkan tidak menerima pengingat baru. Pengingat tagihan awal sebelum bayar tetap mengikuti status pemesanan yang berlaku. Kapasitas setelah keluar normal maupun pemutusan kembali setelah keluar fisik efektif, bukan saat persetujuan keluar.
 - Refund deposit tidak boleh melebihi deposit; potongan wajib beralasan; keputusan belum berarti transfer berhasil.
 - Deposit tidak ada: lewati pengembalian. Nominal kembali nol karena seluruh deposit dipotong secara sah: selesai_tanpa_transfer, bukan transfer uang yang dibuat-buat.
 
@@ -505,6 +546,7 @@ Prasyarat: Pengguna memiliki sesi aktif; hanya notifikasi penerima sendiri.
 Hasil: Daftar notifikasi ditampilkan; penandaan baca tidak mengubah transaksi asal.
 
 - Daftar kosong; ID notifikasi orang lain ditolak; email gagal tetap menyisakan notifikasi dalam aplikasi.
+- Link modul hunian dipetakan berdasarkan peran: `tenant-bookings` → Pengajuan & Hunian, `tenant-payments` → Pembayaran, `owner-bookings` → Pemesanan, `owner-tenants` → Penghuni. Event key stabil per penerima mencegah ganda saat replay; penarikan keluar dan pembatalan terjadwal mempunyai pesan faktual tersendiri.
 
 ### UC15 Lihat riwayat dan laporan
 
@@ -653,17 +695,17 @@ Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario d
 
 ![SQ1002 Tanggapi pemesanan](uml/SQ1002.svg)
 
-### SQ1003 Batalkan pemesanan
+### SQ1003 Batalkan pemesanan / sewa terjadwal
 
-![SQ1003 Batalkan pemesanan](uml/SQ1003.svg)
+![SQ1003 Batalkan pemesanan / sewa terjadwal](uml/SQ1003.svg)
 
 ### SQ11 Bayar tagihan
 
 ![SQ11 Bayar tagihan](uml/SQ11.svg)
 
-### SQ12 Ajukan keluar kos
+### SQ12 Ajukan dan tarik pengajuan keluar
 
-![SQ12 Ajukan keluar kos](uml/SQ12.svg)
+![SQ12 Ajukan dan tarik pengajuan keluar](uml/SQ12.svg)
 
 ### SQ13 Kelola penghuni dan deposit
 
@@ -759,17 +801,17 @@ Decision adalah belah ketupat berisi pertanyaan dengan cabang berlabel. Merge ad
 
 ![AD1002 Tanggapi pemesanan](uml/AD1002.svg)
 
-### AD1003 Batalkan pemesanan
+### AD1003 Batalkan pemesanan / sewa terjadwal
 
-![AD1003 Batalkan pemesanan](uml/AD1003.svg)
+![AD1003 Batalkan pemesanan / sewa terjadwal](uml/AD1003.svg)
 
 ### AD11 Bayar tagihan
 
 ![AD11 Bayar tagihan](uml/AD11.svg)
 
-### AD12 Ajukan keluar kos
+### AD12 Ajukan dan tarik pengajuan keluar
 
-![AD12 Ajukan keluar kos](uml/AD12.svg)
+![AD12 Ajukan dan tarik pengajuan keluar](uml/AD12.svg)
 
 ### AD13 Kelola penghuni dan deposit
 

@@ -913,6 +913,22 @@
         "required": true,
         "default": "1",
         "pk": false
+      },
+      {
+        "id": 14,
+        "name": "kebijakan_pembatalan_snapshot",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 15,
+        "name": "hasil_pembatalan_snapshot",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
       }
     ],
     "fks": [
@@ -1176,6 +1192,14 @@
         "type": "TEXT",
         "required": false,
         "default": null,
+        "pk": false
+      },
+      {
+        "id": 9,
+        "name": "pengecualian_diminta",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
         "pk": false
       }
     ],

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { navigateNotification } from '../../lib/notificationNavigation';
 import Button from '../common/Button';
 import {
   Home,
@@ -278,9 +279,7 @@ export default function Navbar() {
                           key={notif.id}
                           onClick={() => {
                             markNotificationAsRead(notif.id);
-                            if (notif.link === 'tenant-bookings') navigate('tenant-dashboard');
-                            else if (notif.link === 'owner-bookings') navigate('owner-dashboard', { tab: 'bookings' });
-                            else if (notif.link === 'admin-verification') navigate('admin-dashboard', { tab: 'verification' });
+                            navigateNotification(notif.link, role, navigate);
                             setIsNotifOpen(false);
                           }}
                           className={`py-3.5 px-3 flex items-start gap-3 cursor-pointer rounded-[8px] hover:bg-[#F4F4F5] transition-colors ${

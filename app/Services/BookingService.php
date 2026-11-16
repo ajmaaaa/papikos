@@ -55,6 +55,7 @@ class BookingService
                 'penyewa_id' => $user->id, 'tipe_kamar_id' => $room->id, 'kode' => 'PK'.strtoupper(Str::random(12)),
                 'idempotency_key' => $key, 'tanggal_mulai' => $data['startDate'], 'harga_snapshot' => $room->harga_bulanan,
                 'deposit_snapshot' => $room->deposit, 'komisi_basis_poin' => config('papikos.commission_bps'),
+                'kebijakan_pembatalan_snapshot' => json_encode(config('papikos.scheduled_cancellation')),
                 'status' => 'menunggu_konfirmasi', 'tenggat_konfirmasi' => now()->addHours(config('papikos.confirmation_hours')),
                 'alasan' => $data['notes'] ?? '', 'versi' => 1,
             ]);
@@ -96,15 +97,19 @@ class BookingService
         }, 3);
     }
 
-    public function cancel(Pengguna $user, int $id): ?int
+    public function cancel(Pengguna $user, int $id, ?string $quoteToken=null): ?int
     {
         $this->role($user, 'penyewa');
-        return DB::transaction(function () use ($user, $id) {
+        return DB::transaction(function () use ($user, $id, $quoteToken) {
             $b = DB::table('pemesanan')->find($id); abort_unless($b, 404);
             DB::table('tipe_kamar')->where('id', $b->tipe_kamar_id)->lockForUpdate()->firstOrFail();
             $b = DB::table('pemesanan')->where('id', $id)->lockForUpdate()->firstOrFail();
             abort_unless((int) $b->penyewa_id === $user->id, 403);
             if ($b->status === 'dibatalkan') return null;
+            if ($b->status === 'terbayar') {
+                $this->cancelScheduled($user,$b,$quoteToken);
+                return null;
+            }
             if (!in_array($b->status, ['menunggu_konfirmasi', 'dikonfirmasi', 'pembatalan_diproses'])) self::reject('Pemesanan ini tidak dapat dibatalkan.');
             $bills = DB::table('tagihan')->where('pemesanan_id', $id)->lockForUpdate()->get();
             if ($bills->contains('status', 'lunas')) self::reject('Pemesanan yang sudah dibayar tidak dapat dibatalkan. Gunakan pengajuan keluar.');
@@ -113,12 +118,78 @@ class BookingService
                 DB::table('pemesanan')->where('id', $id)->update(['status' => 'pembatalan_diproses', 'versi' => $b->versi + 1]);
                 DB::table('reservasi_kamar')->where('pemesanan_id', $id)->update(['status' => 'direkonsiliasi']);
                 DB::table('percobaan_pembayaran')->where('id', $attempt->id)->update(['needs_reconciliation' => true]);
+                $owner = DB::table('tipe_kamar')->join('kos', 'kos.id', '=', 'tipe_kamar.kos_id')->where('tipe_kamar.id', $b->tipe_kamar_id)->value('kos.pemilik_id');
+                foreach ([[$b->penyewa_id, 'tenant-bookings'], [$owner, 'owner-bookings']] as [$recipient, $link]) {
+                    $this->events->notify([$recipient], 'booking:'.$id.':pembatalan_diproses', 'Pembatalan sedang diperiksa', 'Pembatalan pemesanan '.$b->kode.' menunggu kepastian pembayaran. Kamar tetap ditahan sampai rekonsiliasi selesai.', $link);
+                }
                 return $attempt->id;
             }
             $this->release($b, 'dibatalkan');
             $this->events->record($user->id, 'batalkan_pemesanan', 'pemesanan:'.$id);
             return null;
         }, 3);
+    }
+
+    public function cancellationPreview(Pengguna $user,int $id):array
+    {
+        $this->role($user,'penyewa');
+        return DB::transaction(function()use($user,$id){
+            $b=DB::table('pemesanan')->find($id);abort_unless($b,404);
+            DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();
+            $b=DB::table('pemesanan')->where('id',$id)->lockForUpdate()->firstOrFail();
+            abort_unless((int)$b->penyewa_id===$user->id,403);
+            if($b->status==='terbayar')return $this->scheduledCancellationData($b)['quote'];
+            if(!in_array($b->status,['menunggu_konfirmasi','dikonfirmasi','pembatalan_diproses']))self::reject('Pemesanan ini tidak dapat dibatalkan.');
+            return ['paid'=>false,'fee'=>0,'rentRefund'=>0,'depositRefund'=>0,'totalRefund'=>0,'tier'=>'unpaid','feeBps'=>0];
+        },3);
+    }
+
+    private function scheduledCancellationData(object $b):array
+    {
+        $lease=DB::table('sewa')->where('pemesanan_id',$b->id)->lockForUpdate()->first();
+        if(!$lease||$lease->status!=='terjadwal')self::reject('Pembatalan setelah pembayaran hanya untuk sewa terjadwal sebelum tanggal mulai. Gunakan pengajuan keluar untuk sewa aktif.');
+        $bill=DB::table('tagihan')->where('pemesanan_id',$b->id)->where('jenis','awal')->lockForUpdate()->first();
+        if(!$bill||$bill->status!=='lunas'||!$bill->paid_at)self::reject('Pembayaran awal belum dapat dipastikan untuk pembatalan.');
+        $receipt=DB::table('kuitansi')->where('tagihan_id',$bill->id)->lockForUpdate()->first();
+        $attempt=$receipt?DB::table('percobaan_pembayaran')->where('id',$receipt->percobaan_id)->lockForUpdate()->first():null;
+        if(!$attempt||!in_array($attempt->status,['settlement','capture'])||(int)$bill->nominal!==(int)$b->harga_snapshot+(int)$b->deposit_snapshot)self::reject('Bukti pembayaran awal tidak sah untuk pembatalan.');
+        if(DB::table('kasus_refund')->where('percobaan_id',$attempt->id)->where('status','<>','ditolak')->lockForUpdate()->exists())self::reject('Pembayaran ini sudah memiliki kasus refund. Hubungi pengelola untuk peninjauan.');
+        try{
+            $policy=$b->kebijakan_pembatalan_snapshot?json_decode($b->kebijakan_pembatalan_snapshot,true,512,JSON_THROW_ON_ERROR):config('papikos.scheduled_cancellation');
+            if(!is_array($policy))throw new \InvalidArgumentException('Snapshot kebijakan pembatalan tidak sah.');
+            $quote=ScheduledCancellationCalculator::calculate(CarbonImmutable::now('UTC'),$lease->tanggal_mulai,CarbonImmutable::parse($bill->paid_at,'UTC'),(int)$b->harga_snapshot,(int)$b->deposit_snapshot,$policy);
+        }catch(\InvalidArgumentException|\JsonException $e){self::reject($e->getMessage());}
+        // REVIEW MEYKY: commission is a proposed allocation only; this service never posts ledger entries.
+        $quote+=['paid'=>true,'commissionOnFee'=>(bool)($policy['commission_on_fee']??false),'commissionBps'=>(int)$b->komisi_basis_poin];
+        $quote['commissionAmount']=$quote['commissionOnFee']?intdiv($quote['fee']*(int)$b->komisi_basis_poin+5000,10000):0;
+        $quote['quoteToken']=hash('sha256',json_encode([$b->id,(int)$b->versi,$policy,$quote]));
+        return compact('lease','bill','attempt','policy','quote');
+    }
+
+    private function cancelScheduled(Pengguna $user,object $b,?string $quoteToken):void
+    {
+        ['lease'=>$lease,'attempt'=>$attempt,'policy'=>$policy,'quote'=>$quote]=$this->scheduledCancellationData($b);
+        if($quoteToken!==null&&!hash_equals($quote['quoteToken'],$quoteToken))self::reject('Pratinjau biaya berubah. Muat ulang pratinjau sebelum membatalkan.');
+        $refundId=null;
+        if($quote['totalRefund']>0){
+            // REVIEW MEYKY: partial refunds need allocation of owner liability, commission and deposit.
+            // Existing FinanceController only allocates full refunds. No transfer or ledger reversal happens here.
+            // Review already-paid owner payouts and ensure deposit is not refunded a second time.
+            $reference='CANCEL:'.$b->id;
+            DB::table('kasus_refund')->insertOrIgnore(['percobaan_id'=>$attempt->id,'reference'=>$reference,'nominal'=>$quote['totalRefund'],'status'=>'ditinjau',
+                'alasan'=>'Pembatalan sewa terjadwal '.$b->kode.'. Biaya batal Rp '.number_format($quote['fee'],0,',','.').'; deposit kembali penuh Rp '.number_format($quote['depositRefund'],0,',','.').'. Menunggu peninjauan dan proses operator.']);
+            $case=DB::table('kasus_refund')->where('reference',$reference)->lockForUpdate()->firstOrFail();
+            if((int)$case->percobaan_id!==(int)$attempt->id||(int)$case->nominal!==$quote['totalRefund'])self::reject('Kasus refund tidak sesuai dengan pembatalan ini.');
+            $refundId=(int)$case->id;
+        }
+        $result=$quote+['refundCaseId'=>$refundId,'cancelledAt'=>CarbonImmutable::now('UTC')->toIso8601String()];
+        DB::table('sewa')->where('id',$lease->id)->update(['status'=>'dibatalkan','alasan_akhir'=>'Pembatalan sebelum tanggal mulai oleh penyewa.']);
+        DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->whereIn('status',['ditahan','direkonsiliasi','dikonversi'])->update(['status'=>'dilepas','released_at'=>now()]);
+        DB::table('pemesanan')->where('id',$b->id)->update(['status'=>'dibatalkan','versi'=>$b->versi+1,'kebijakan_pembatalan_snapshot'=>json_encode($policy),'hasil_pembatalan_snapshot'=>json_encode($result)]);
+        $this->events->record($user->id,'batalkan_sewa_terjadwal','pemesanan:'.$b->id,json_encode($result));
+        $owner=DB::table('tipe_kamar')->join('kos','kos.id','=','tipe_kamar.kos_id')->where('tipe_kamar.id',$b->tipe_kamar_id)->value('kos.pemilik_id');
+        $message='Pemesanan '.$b->kode.' dibatalkan. Biaya batal Rp '.number_format($quote['fee'],0,',','.').'; total pengembalian Rp '.number_format($quote['totalRefund'],0,',','.').', termasuk deposit penuh. Pengembalian menunggu proses operator, belum ditransfer.';
+        foreach([[$b->penyewa_id,'tenant-bookings'],[$owner,'owner-bookings']]as[$recipient,$link])$this->events->notify([$recipient],'booking:'.$b->id.':dibatalkan','Sewa terjadwal dibatalkan',$message,$link);
     }
 
     public function release(object $booking, string $status): void
@@ -128,6 +199,10 @@ class BookingService
         DB::table('tagihan')->where('pemesanan_id', $booking->id)->where('status', 'belum_lunas')->update(['status' => 'ditutup']);
         $room = DB::table('tipe_kamar')->find($booking->tipe_kamar_id);
         $kos = DB::table('kos')->find($room->kos_id);
-        $this->events->notify([$booking->penyewa_id, $kos->pemilik_id], 'booking:'.$booking->id.':'.$status, 'Status pemesanan', 'Pemesanan '.$booking->kode.' '.$status.'.', 'tenant-bookings');
+        $title = $status === 'dibatalkan' ? 'Pemesanan dibatalkan' : 'Pemesanan kedaluwarsa';
+        $message = 'Pemesanan '.$booking->kode.' '.$status.'. Reservasi dilepas dan tagihan yang belum lunas ditutup.';
+        foreach ([[$booking->penyewa_id, 'tenant-bookings'], [$kos->pemilik_id, 'owner-bookings']] as [$recipient, $link]) {
+            $this->events->notify([$recipient], 'booking:'.$booking->id.':'.$status, $title, $message, $link);
+        }
     }
 }

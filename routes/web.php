@@ -24,6 +24,7 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
     Route::post('/api/profile/password',[AuthController::class,'password']);
     Route::post('/api/profile/contact',[AuthController::class,'verifyCode']);
     Route::post('/api/bookings',[MarketplaceController::class,'createBooking']);
+    Route::get('/api/bookings/{id}/cancel-preview',[MarketplaceController::class,'cancelPreview'])->whereNumber('id');
     Route::post('/api/kos',[MarketplaceController::class,'saveKos']);
     Route::post('/api/media/photos',[MarketplaceController::class,'photo']);
     Route::post('/api/reviews',[MarketplaceController::class,'review']);
@@ -34,6 +35,7 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
         'invoices/{id}/checkout'=>'checkout','invoices/{id}/status'=>'paymentStatus',
         'kos/{id}/status'=>'kosStatus','kos/{id}/verification'=>'verifyKos','users/{id}/status'=>'userStatus',
         'bookings/{id}/exit'=>'exitRequest','bookings/{id}/exit-decision'=>'exitDecision',
+        'bookings/{id}/exit-withdraw'=>'exitWithdraw',
         'bookings/{id}/exit-physical'=>'exitPhysical','bookings/{id}/deposit'=>'deposit',
         'bookings/{id}/deposit-transfer'=>'transfer','bookings/{id}/warning'=>'warning',
         'bookings/{id}/termination'=>'terminate','reviews/{id}/moderation'=>'moderate',

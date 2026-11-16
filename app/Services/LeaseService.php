@@ -28,9 +28,29 @@ class LeaseService
             if ($s->status!=='aktif') BookingService::reject('Pengajuan keluar hanya untuk sewa aktif.');
             if (DB::table('pengajuan_keluar')->where('sewa_id',$s->id)->whereIn('status',['menunggu','disetujui'])->exists()) BookingService::reject('Masih ada pengajuan keluar yang berjalan.');
             if (CarbonImmutable::parse($d['date'])->lessThan(now('Asia/Jakarta')->startOfDay()->addDays(30)) && !($d['requestException']??false)) BookingService::reject('Pemberitahuan keluar minimal 30 hari. Ajukan pengecualian jika tanggal lebih awal.');
-            $exit=DB::table('pengajuan_keluar')->insertGetId(['sewa_id'=>$s->id,'tanggal_pengajuan'=>now(),'tanggal_usulan'=>$d['date'],'alasan'=>$d['reason'],'status'=>'menunggu','pengecualian_h30'=>false]);
+            $exit=DB::table('pengajuan_keluar')->insertGetId(['sewa_id'=>$s->id,'tanggal_pengajuan'=>now(),'tanggal_usulan'=>$d['date'],'alasan'=>$d['reason'],'status'=>'menunggu','pengecualian_diminta'=>(bool)($d['requestException']??false),'pengecualian_h30'=>false]);
             $this->events->record($user->id,'ajukan_keluar','pengajuan_keluar:'.$exit,$d['reason']);
-            $this->events->notify([$k->pemilik_id],'exit:'.$exit.':requested','Pengajuan keluar kos','Penyewa mengusulkan keluar pada '.$d['date'].'. Reservasi kamar tetap aktif sampai keluar fisik.','owner-tenants');
+            $this->events->notify([$k->pemilik_id],'exit:'.$exit.':requested','Pengajuan keluar kos','Penyewa mengusulkan keluar pada '.$d['date'].'. Alokasi kamar tetap berlaku sampai keluar fisik.','owner-tenants');
+        },3);
+    }
+
+    public function withdraw(Pengguna $user,int $id,int $exitId): void
+    {
+        $this->bookings->role($user,'penyewa');
+        DB::transaction(function () use ($user,$id,$exitId) {
+            $b=DB::table('pemesanan')->find($id);abort_unless($b,404);
+            DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();
+            $b=DB::table('pemesanan')->where('id',$id)->lockForUpdate()->firstOrFail();
+            abort_unless((int)$b->penyewa_id===$user->id,403);
+            $s=DB::table('sewa')->where('pemesanan_id',$b->id)->lockForUpdate()->firstOrFail();
+            $e=DB::table('pengajuan_keluar')->where('id',$exitId)->where('sewa_id',$s->id)->lockForUpdate()->first();
+            if (!$e) BookingService::reject('Pengajuan keluar tidak ditemukan pada sewa ini.');
+            if ($e->status==='ditarik') return;
+            if ($e->status!=='menunggu' || $s->status!=='aktif') BookingService::reject('Hanya pengajuan keluar yang masih menunggu pada sewa aktif yang dapat ditarik.');
+            DB::table('pengajuan_keluar')->where('id',$e->id)->update(['status'=>'ditarik']);
+            $owner=DB::table('tipe_kamar')->join('kos','kos.id','=','tipe_kamar.kos_id')->where('tipe_kamar.id',$b->tipe_kamar_id)->value('kos.pemilik_id');
+            $this->events->record($user->id,'tarik_pengajuan_keluar','pengajuan_keluar:'.$e->id);
+            $this->events->notify([$owner],'exit:'.$e->id.':withdrawn','Pengajuan keluar ditarik','Penyewa menarik pengajuan keluar tanggal '.$e->tanggal_usulan.' untuk pemesanan '.$b->kode.'. Sewa tetap aktif.','owner-tenants');
         },3);
     }
 
@@ -60,8 +80,9 @@ class LeaseService
             if ($s->status==='selesai') return;
             if (!$s->tanggal_akhir_disepakati || $s->tanggal_akhir_disepakati>now('Asia/Jakarta')->toDateString() || !$d['physicalExitConfirmed']) BookingService::reject('Konfirmasi hanya setelah tanggal akhir efektif dan penghuni benar-benar keluar.');
             if ($d['actualDate']<$s->tanggal_akhir_disepakati || $d['actualDate']>now('Asia/Jakarta')->toDateString()) BookingService::reject('Tanggal keluar fisik tidak sah.');
+            $unpaid=DB::table('tagihan')->where('pemesanan_id',$b->id)->where('status','belum_lunas')->lockForUpdate()->get(['id','nominal']);
             DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>$d['actualDate']]);
-            $this->events->record($user->id,'keluar_fisik','sewa:'.$s->id);
+            $this->events->record($user->id,'keluar_fisik','sewa:'.$s->id,json_encode(['tagihan_belum_lunas'=>$unpaid->pluck('id')->map(fn($id)=>(int)$id)->all(),'total_belum_lunas'=>(int)$unpaid->sum('nominal')]));
             $this->events->notify([$b->penyewa_id],'lease:'.$s->id.':ended','Masa sewa selesai','Kamar dilepas setelah keluar fisik. Keputusan deposit dan bukti pengiriman dana dicatat terpisah.','tenant-bookings');
         },3);
     }
@@ -80,7 +101,8 @@ class LeaseService
                 'status'=>$d['refund']>0?'menunggu_transfer':'selesai_tanpa_transfer','bukti_privat'=>null,'transferred_at'=>null]);
             if($d['refund']===0)app(MoneyLedger::class)->closeDeposit($s,DB::table('pengembalian_deposit')->where('deposit_id',$deposit->id)->first());
             $this->events->record($user->id,'keputusan_deposit','deposit:'.$deposit->id,$d['reason']);
-            $this->events->notify([$b->penyewa_id],'deposit:'.$deposit->id.':decision:'.hash('sha256',json_encode($d)),'Keputusan deposit',$d['refund']>0?'Pengembalian Rp '.number_format($d['refund'],0,',','.').' menunggu transfer.':'Deposit dipotong sesuai keputusan; tidak ada transfer dana.','tenant-bookings');
+            $decisionKey=hash('sha256',json_encode(['refund'=>(int)$d['refund'],'deduction'=>(int)$d['deduction'],'reason'=>(string)$d['reason']]));
+            $this->events->notify([$b->penyewa_id],'deposit:'.$deposit->id.':decision:'.$decisionKey,'Keputusan deposit',$d['refund']>0?'Pengembalian Rp '.number_format($d['refund'],0,',','.').' menunggu transfer.':'Deposit dipotong sesuai keputusan; tidak ada transfer dana.','tenant-bookings');
         },3);
     }
 
@@ -96,7 +118,9 @@ class LeaseService
             DB::table('pengembalian_deposit')->where('id',$refund->id)->update(['status'=>$d['result'],'bukti_privat'=>json_encode(['path'=>$path,'reference'=>$d['reference']??null,'reason'=>$d['reason']??null]),'transferred_at'=>$d['result']==='berhasil'?now():null]);
             if($d['result']==='berhasil')app(MoneyLedger::class)->closeDeposit($s,$refund);
             $this->events->record($user->id,'hasil_transfer_deposit','pengembalian:'.$refund->id,$d['result']);
-            $this->events->notify([$b->penyewa_id],'deposit:'.$deposit->id.':'.$d['result'].':'.($d['reference']??'retry'),'Hasil pengembalian deposit','Transfer deposit '.$d['result'].'.','tenant-bookings');
+            $resultKey=$d['result']==='berhasil'?$d['reference']:hash('sha256',json_encode([(string)($d['reference']??''),(string)$d['reason']]));
+            $message=$d['result']==='berhasil'?'Transfer deposit berhasil. Referensi: '.$d['reference'].'.':'Transfer deposit gagal: '.$d['reason'];
+            $this->events->notify([$b->penyewa_id],'deposit:'.$deposit->id.':'.$d['result'].':'.$resultKey,'Hasil pengembalian deposit',$message,'tenant-bookings');
         },3);
     }
 
@@ -111,8 +135,9 @@ class LeaseService
                 DB::table('sewa')->where('id',$s->id)->update(['tanggal_akhir_disepakati'=>$termination['date'],'alasan_akhir'=>$termination['reason']]);
             }
             $this->events->record($user->id,$termination?'jadwal_pemutusan':'peringatan_tunggakan','sewa:'.$s->id,$termination['reason']??null);
-            $this->events->notify([$b->penyewa_id],'arrears:'.$s->id.':'.now('Asia/Jakarta')->toDateString().':'.($termination?'terminate':'warn'),
-                $termination?'Jadwal akhir sewa':'Peringatan tunggakan',$termination?'Sewa dijadwalkan berakhir '.$termination['date'].'. Kamar tetap dialokasikan sampai keluar fisik.':'Tagihan '.$due->periode.' melewati jatuh tempo. Silakan lunasi tagihan.','tenant-payments');
+            $event=$termination?'terminate:'.hash('sha256',json_encode([$termination['date'],$termination['reason']])):'warn';
+            $this->events->notify([$b->penyewa_id],'arrears:'.$s->id.':'.now('Asia/Jakarta')->toDateString().':'.$event,
+                $termination?'Jadwal akhir sewa':'Peringatan tunggakan',$termination?'Sewa dijadwalkan berakhir '.$termination['date'].'. Alasan: '.$termination['reason'].'. Kamar tetap dialokasikan sampai keluar fisik.':'Tagihan '.$due->periode.' melewati jatuh tempo. Silakan lunasi tagihan.','tenant-payments');
         },3);
     }
 }

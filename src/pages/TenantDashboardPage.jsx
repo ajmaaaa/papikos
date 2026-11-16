@@ -1,7 +1,8 @@
 import KosCard from '../components/listing/KosCard';
 import ComplaintThread from '../components/common/ComplaintThread';
-import { rupiah, localDate } from '../lib/domain';
-import React, { useState } from 'react';
+import { rupiah, localDate, jakartaToday } from '../lib/domain';
+import CancellationSummary from '../components/booking/CancellationSummary';
+import React from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
 import {
@@ -31,10 +32,12 @@ export default function TenantDashboardPage() {
     disputes,
     openModal,
     cancelBooking,
+    withdrawMoveOut,
+    busy,
     navigate,
+    tenantTab: activeTab,
+    setTenantTab: setActiveTab,
   } = useApp();
-
-  const [activeTab, setActiveTab] = useState('bookings'); // 'bookings' | 'payments' | 'disputes'
 
   if (!currentUser || currentUser.role !== 'tenant') {
     return (
@@ -297,6 +300,7 @@ export default function TenantDashboardPage() {
                   </div>
 
                   {/* Aksi & Status Penjelasan */}
+                  {b.cancellationResult && <div className="mx-5 my-3"><CancellationSummary result={b.cancellationResult} /></div>}
                   <div className="p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="text-xs text-[#3F3F46] leading-relaxed max-w-xl">
                       {b.status === 'confirmed_waiting_payment' && (
@@ -314,10 +318,14 @@ export default function TenantDashboardPage() {
                           Pengajuan keluar kos ({b.moveOutDate}) sedang ditinjau pemilik untuk pemeriksaan fisik kamar & pencairan sisa deposit.
                         </span>
                       )}
+                      {b.exitStatus === 'ditarik' && <p>Pengajuan keluar telah ditarik. Sewa tetap berjalan.</p>}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {/* Bayar Sekarang */}
+                      {(b.status === 'pending' || (b.status === 'scheduled' && b.startDate > jakartaToday())) && <Button variant="secondary" size="sm" onClick={() => cancelBooking(b.id)}>
+                        {b.status === 'scheduled' ? 'Batalkan sewa terjadwal' : 'Batalkan pengajuan'}
+                      </Button>}
                       {b.status === 'confirmed_waiting_payment' && (
                         <>
                           <Button
@@ -339,6 +347,11 @@ export default function TenantDashboardPage() {
                       )}
 
                       {/* Ajukan Keluar */}
+                      {b.leaseStatus === 'aktif' && b.exitStatus === 'menunggu' && (
+                        <Button variant="secondary" size="sm" disabled={busy} onClick={() => withdrawMoveOut(b.id, b.exitRequestId)}>
+                          Tarik Pengajuan Keluar
+                        </Button>
+                      )}
                       {b.leaseStatus === 'aktif' && !['menunggu', 'disetujui'].includes(b.exitStatus) && (
                         <Button
                           variant="secondary"
