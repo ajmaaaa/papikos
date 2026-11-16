@@ -103,7 +103,9 @@ def main():
  pages=[page.extract_text() for page in PdfReader(WORK/'LAPORAN_PAPIKOS.pdf').pages]
  for code in headings:
   title=('Sequence Diagram ' if code.startswith('SQ') else 'Activity Diagram ')+code
-  if not any(re.search(r'(?m)^'+code+r' ',text) and title in text for text in pages):
+  # Older PlantUML titles say "Sequence Diagram SQ01 - ..."; rebuilt diagrams say "SQ01 — ...".
+  short=code+' — '
+  if not any(re.search(r'(?m)^'+code+r' ',text) and (title in text or short in text) for text in pages):
    raise ValueError('Heading separated from diagram: '+code)
  if len(headings)!=50: raise ValueError('Expected 50 SQ/AD headings.')
  document(md,WORK/'LAPORAN_PAPIKOS.docx')

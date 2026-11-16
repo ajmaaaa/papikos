@@ -57,7 +57,8 @@ CREATE TABLE pemesanan (
  deposit_snapshot INTEGER NOT NULL CHECK(deposit_snapshot >= 0),
  komisi_basis_poin INTEGER NOT NULL CHECK(komisi_basis_poin BETWEEN 0 AND 10000),
  status TEXT NOT NULL CHECK(status IN ('menunggu_konfirmasi','dikonfirmasi','pembatalan_diproses','ditolak','dibatalkan','kedaluwarsa','terbayar')),
- tenggat_konfirmasi TEXT NOT NULL, tenggat_bayar TEXT, alasan TEXT, versi INTEGER NOT NULL DEFAULT 1
+ tenggat_konfirmasi TEXT NOT NULL, tenggat_bayar TEXT, alasan TEXT, versi INTEGER NOT NULL DEFAULT 1,
+ kebijakan_pembatalan_snapshot TEXT, hasil_pembatalan_snapshot TEXT
 );
 CREATE TABLE reservasi_kamar (
  id INTEGER PRIMARY KEY, pemesanan_id INTEGER NOT NULL UNIQUE REFERENCES pemesanan(id),
@@ -66,7 +67,7 @@ CREATE TABLE reservasi_kamar (
 );
 CREATE TABLE sewa (
  id INTEGER PRIMARY KEY, pemesanan_id INTEGER NOT NULL UNIQUE REFERENCES pemesanan(id),
- status TEXT NOT NULL CHECK(status IN ('terjadwal','aktif','selesai')),
+ status TEXT NOT NULL CHECK(status IN ('terjadwal','aktif','selesai','dibatalkan')),
  tanggal_mulai TEXT NOT NULL, tanggal_akhir_disepakati TEXT, tanggal_keluar_aktual TEXT,
  alasan_akhir TEXT, ambang_tunggakan_hari INTEGER NOT NULL CHECK(ambang_tunggakan_hari >= 0),
  CHECK(status <> 'selesai' OR tanggal_keluar_aktual IS NOT NULL)
@@ -76,6 +77,7 @@ CREATE TABLE pengajuan_keluar (
  tanggal_pengajuan TEXT NOT NULL, tanggal_usulan TEXT NOT NULL, alasan TEXT NOT NULL,
  status TEXT NOT NULL CHECK(status IN ('menunggu','disetujui','ditolak','ditarik')),
  pengecualian_h30 INTEGER NOT NULL DEFAULT 0 CHECK(pengecualian_h30 IN (0,1)),
+ pengecualian_diminta INTEGER NOT NULL DEFAULT 0 CHECK(pengecualian_diminta IN (0,1)),
  tanggal_efektif TEXT, catatan_pemilik TEXT
 );
 CREATE UNIQUE INDEX satu_pengajuan_keluar_berjalan ON pengajuan_keluar(sewa_id)
