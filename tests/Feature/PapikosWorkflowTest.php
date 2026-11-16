@@ -454,7 +454,7 @@ class PapikosWorkflowTest extends TestCase
         $exit=DB::table('pengajuan_keluar')->first();
         $this->postJson('/api/bookings/'.$b->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
         $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
-        DB::table('sewa')->where('pemesanan_id',$b2->id)->update(['status'=>'selesai']);
+        DB::table('sewa')->where('pemesanan_id',$b2->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
         $this->postJson('/api/bookings/'.$b2->id.'/exit-withdraw',['exitId'=>$exit->id])->assertUnprocessable();
         $this->assertDatabaseHas('pengajuan_keluar',['id'=>$exit->id,'status'=>'menunggu']);
     }
@@ -478,7 +478,7 @@ class PapikosWorkflowTest extends TestCase
     public function test_notification_deposit_decision_uses_a_canonical_event_key():void
     {
         $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,,$s]=$this->paid($t,$o,$r);
-        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai']);
+        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
         app(LeaseService::class)->deposit($o,$b->id,['refund'=>150000,'deduction'=>50000,'reason'=>'Perbaikan kerusakan']);
         app(LeaseService::class)->deposit($o,$b->id,['reason'=>'Perbaikan kerusakan','deduction'=>50000,'refund'=>150000]);
         app(LeaseService::class)->deposit($o,$b->id,['refund'=>'150000','deduction'=>'50000','reason'=>'Perbaikan kerusakan']);
@@ -495,7 +495,7 @@ class PapikosWorkflowTest extends TestCase
         $second=['date'=>now('Asia/Jakarta')->addDays(2)->toDateString(),'reason'=>'Memberi tambahan waktu'];
         app(LeaseService::class)->warning($o,$b->id,$first);app(LeaseService::class)->warning($o,$b->id,$first);app(LeaseService::class)->warning($o,$b->id,$second);
         $this->assertSame(2,DB::table('outbox')->where('event_key','like','arrears:'.$s->id.':%:terminate%')->count());
-        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai']);
+        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
         app(LeaseService::class)->deposit($o,$b->id,['refund'=>200000,'deduction'=>0,'reason'=>'']);
         foreach(['Bank tidak tersedia','Bank tidak tersedia','Rekening penerima tidak valid']as$reason){app(LeaseService::class)->transfer($o,$b->id,['result'=>'gagal','reason'=>$reason],null);}
         $id=DB::table('deposit')->where('sewa_id',$s->id)->value('id');
@@ -688,7 +688,8 @@ class PapikosWorkflowTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-02-01 04:00:00','UTC'));
         $connection=DB::connection();$original=$connection->getEventDispatcher();$events=clone $original;$ran=false;$connection->setEventDispatcher($events);
         $events->listen(\Illuminate\Database\Events\QueryExecuted::class,function($query)use(&$ran,$o,$b){
-            if($ran||!str_starts_with($query->sql,'select * from "sewa"')||!str_contains($query->sql,'status'))return;
+            $sql=strtolower(str_replace(['`','"'],'',$query->sql));
+            if($ran||!str_starts_with($sql,'select * from sewa')||!str_contains($sql,'status'))return;
             $ran=true;app(LeaseService::class)->confirm($o,$b->id,['actualDate'=>'2026-02-01','physicalExitConfirmed'=>true]);
         });
         try{app(MaintenanceService::class)->run();$this->assertTrue($ran);}finally{$connection->setEventDispatcher($original);}
