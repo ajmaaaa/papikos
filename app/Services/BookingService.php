@@ -154,16 +154,50 @@ class BookingService
         $attempt=$receipt?DB::table('percobaan_pembayaran')->where('id',$receipt->percobaan_id)->lockForUpdate()->first():null;
         if(!$attempt||!in_array($attempt->status,['settlement','capture'])||(int)$bill->nominal!==(int)$b->harga_snapshot+(int)$b->deposit_snapshot)self::reject('Bukti pembayaran awal tidak sah untuk pembatalan.');
         if(DB::table('kasus_refund')->where('percobaan_id',$attempt->id)->where('status','<>','ditolak')->lockForUpdate()->exists())self::reject('Pembayaran ini sudah memiliki kasus refund. Hubungi pengelola untuk peninjauan.');
+        $deposit=DB::table('deposit')->where('sewa_id',$lease->id)->lockForUpdate()->first();
+        if((int)$b->deposit_snapshot>0){
+            if(!$deposit||(int)$deposit->nominal_diterima!==(int)$b->deposit_snapshot)self::reject('Deposit awal tidak sesuai dengan pembayaran. Hubungi pengelola.');
+            if(DB::table('pengembalian_deposit')->where('deposit_id',$deposit->id)->lockForUpdate()->exists())self::reject('Deposit sudah diproses. Pembatalan tidak dapat mengembalikan deposit dua kali.');
+        }
+        if($this->ledgerBalance((int)$attempt->id,'deposit_titipan')!==(int)$b->deposit_snapshot)self::reject('Saldo deposit tidak sesuai. Hubungi pengelola.');
         try{
             $policy=$b->kebijakan_pembatalan_snapshot?json_decode($b->kebijakan_pembatalan_snapshot,true,512,JSON_THROW_ON_ERROR):config('papikos.scheduled_cancellation');
             if(!is_array($policy))throw new \InvalidArgumentException('Snapshot kebijakan pembatalan tidak sah.');
             $quote=ScheduledCancellationCalculator::calculate(CarbonImmutable::now('UTC'),$lease->tanggal_mulai,CarbonImmutable::parse($bill->paid_at,'UTC'),(int)$b->harga_snapshot,(int)$b->deposit_snapshot,$policy);
         }catch(\InvalidArgumentException|\JsonException $e){self::reject($e->getMessage());}
-        // REVIEW MEYKY: commission is a proposed allocation only; this service never posts ledger entries.
         $quote+=['paid'=>true,'commissionOnFee'=>(bool)($policy['commission_on_fee']??false),'commissionBps'=>(int)$b->komisi_basis_poin];
         $quote['commissionAmount']=$quote['commissionOnFee']?intdiv($quote['fee']*(int)$b->komisi_basis_poin+5000,10000):0;
         $quote['quoteToken']=hash('sha256',json_encode([$b->id,(int)$b->versi,$policy,$quote]));
         return compact('lease','bill','attempt','policy','quote');
+    }
+
+    private function ledgerBalance(int $attemptId,string $account):int
+    {
+        $q=DB::table('buku_besar')->where('percobaan_id',$attemptId)->where('akun',$account);
+        return (int)(clone$q)->sum('kredit')-(int)(clone$q)->sum('debit');
+    }
+
+    private function allocateScheduledCancellation(object $attempt,array $quote):int
+    {
+        $commissionKeep=(int)$quote['commissionAmount'];
+        $ownerKeep=(int)$quote['fee']-$commissionKeep;
+        $paidOut=(int)DB::table('pencairan')->where('percobaan_id',$attempt->id)->where('status','berhasil')->sum('nominal');
+        $targets=['utang_pemilik'=>max(0,$ownerKeep-$paidOut),'komisi'=>$commissionKeep,'deposit_titipan'=>0];
+        $rows=[];
+        foreach($targets as$account=>$target){
+            $delta=$this->ledgerBalance((int)$attempt->id,$account)-$target;
+            if($delta>0)$rows[]=[$account,$delta,0];
+            elseif($delta<0)$rows[]=[$account,0,-$delta];
+        }
+        $net=0;foreach($rows as[$account,$debit,$credit])$net+=$debit-$credit;
+        $refund=(int)$quote['totalRefund'];
+        $difference=$refund-$net;
+        if($difference>0)$rows[]=['koreksi',$difference,0];
+        elseif($difference<0)$rows[]=['koreksi',0,-$difference];
+        if($refund>0)$rows[]=['refund_dibayar',0,$refund];
+        // Same key as full refunds so FinanceController never allocates the same receipt twice.
+        app(MoneyLedger::class)->post((int)$attempt->id,'refund-allocation:'.$attempt->order_id,$rows);
+        return max(0,$difference);
     }
 
     private function cancelScheduled(Pengguna $user,object $b,?string $quoteToken):void
@@ -172,9 +206,6 @@ class BookingService
         if($quoteToken!==null&&!hash_equals($quote['quoteToken'],$quoteToken))self::reject('Pratinjau biaya berubah. Muat ulang pratinjau sebelum membatalkan.');
         $refundId=null;
         if($quote['totalRefund']>0){
-            // REVIEW MEYKY: partial refunds need allocation of owner liability, commission and deposit.
-            // Existing FinanceController only allocates full refunds. No transfer or ledger reversal happens here.
-            // Review already-paid owner payouts and ensure deposit is not refunded a second time.
             $reference='CANCEL:'.$b->id;
             DB::table('kasus_refund')->insertOrIgnore(['percobaan_id'=>$attempt->id,'reference'=>$reference,'nominal'=>$quote['totalRefund'],'status'=>'ditinjau',
                 'alasan'=>'Pembatalan sewa terjadwal '.$b->kode.'. Biaya batal Rp '.number_format($quote['fee'],0,',','.').'; deposit kembali penuh Rp '.number_format($quote['depositRefund'],0,',','.').'. Menunggu peninjauan dan proses operator.']);
@@ -182,7 +213,8 @@ class BookingService
             if((int)$case->percobaan_id!==(int)$attempt->id||(int)$case->nominal!==$quote['totalRefund'])self::reject('Kasus refund tidak sesuai dengan pembatalan ini.');
             $refundId=(int)$case->id;
         }
-        $result=$quote+['refundCaseId'=>$refundId,'cancelledAt'=>CarbonImmutable::now('UTC')->toIso8601String()];
+        $recovery=$this->allocateScheduledCancellation($attempt,$quote);
+        $result=$quote+['refundCaseId'=>$refundId,'ledgerAllocated'=>true,'recoveryAmount'=>$recovery,'cancelledAt'=>CarbonImmutable::now('UTC')->toIso8601String()];
         DB::table('sewa')->where('id',$lease->id)->update(['status'=>'dibatalkan','alasan_akhir'=>'Pembatalan sebelum tanggal mulai oleh penyewa.']);
         DB::table('reservasi_kamar')->where('pemesanan_id',$b->id)->whereIn('status',['ditahan','direkonsiliasi','dikonversi'])->update(['status'=>'dilepas','released_at'=>now()]);
         DB::table('pemesanan')->where('id',$b->id)->update(['status'=>'dibatalkan','versi'=>$b->versi+1,'kebijakan_pembatalan_snapshot'=>json_encode($policy),'hasil_pembatalan_snapshot'=>json_encode($result)]);

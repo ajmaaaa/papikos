@@ -14,7 +14,7 @@ return [
             ['min_days' => (int) env('PAPIKOS_CANCELLATION_MID_MIN_DAYS', 3), 'fee_bps' => (int) env('PAPIKOS_CANCELLATION_MID_FEE_BPS', 1000)],
             ['min_days' => 1, 'fee_bps' => (int) env('PAPIKOS_CANCELLATION_LATE_FEE_BPS', 2500)],
         ],
-        // REVIEW MEYKY: this flag records the proposed commission; ledger allocation needs finance review.
+        // true: platform takes its normal commission from the cancellation fee; false: owner keeps it whole.
         'commission_on_fee' => (bool) env('PAPIKOS_CANCELLATION_COMMISSION_ON_FEE', false),
     ],
     'identity' => [

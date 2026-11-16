@@ -90,7 +90,9 @@ class StatePresenter
             $rent=(int)($parts->firstWhere('jenis','sewa')?->nominal??0);$dep=(int)($parts->firstWhere('jenis','deposit')?->nominal??0);
             $invoices[]=['id'=>(string)$bill->id,'bookingId'=>(string)$b->id,'kind'=>$bill->jenis,'period'=>$bill->periode,'amount'=>(int)$bill->nominal,'rent'=>$rent,'deposit'=>$dep,'status'=>$bill->status,'dueAt'=>$this->iso($bill->due_at),'paidAt'=>$this->iso($bill->paid_at)];
             if (!$a) continue;
-            $entries=$ledger->get($a->percobaan_id,collect());$fee=(int)$entries->where('akun','komisi')->sum('kredit');$entitlement=(int)$entries->where('akun','utang_pemilik')->sum('kredit');
+            $entries=$ledger->get($a->percobaan_id,collect());$fee=(int)$entries->where('akun','komisi')->sum('kredit')-(int)$entries->where('akun','komisi')->sum('debit');
+            $payoutDebit=(int)$entries->where('akun','utang_pemilik')->filter(fn($e)=>str_starts_with((string)$e->event_key,'payout:'))->sum('debit');
+            $entitlement=(int)$entries->where('akun','utang_pemilik')->sum('kredit')-((int)$entries->where('akun','utang_pemilik')->sum('debit')-$payoutDebit);
             $transactions[]=['id'=>(string)$a->id,'invoiceId'=>(string)$bill->id,'invoiceNumber'=>$a->nomor,'bookingId'=>(string)$b->id,'tenantId'=>(string)$b->penyewa_id,'ownerId'=>(string)$b->pemilik_id,'kosId'=>(string)$b->kos_id,
                 'monthPeriod'=>$bill->periode.($bill->jenis==='awal'?' Tagihan awal':' Sewa bulanan'),'subtotalRent'=>$rent,'depositAmount'=>$dep,'platformFeeRate'=>$b->komisi_basis_poin/10000,'platformFee'=>$fee,
                 'ownerNetPayout'=>$entitlement,'ownerNetEntitlement'=>$entitlement,'paidOut'=>(int)$payouts->where('percobaan_id',$a->percobaan_id)->where('status','berhasil')->sum('nominal'),

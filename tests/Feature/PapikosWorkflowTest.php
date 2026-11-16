@@ -702,11 +702,20 @@ class PapikosWorkflowTest extends TestCase
         app(BookingService::class)->respond($owner,$b->id,'accept','',1);$a=$this->attempt($b);app(PaymentService::class)->apply($a->id,$this->gatewayStatus($a));
         return [DB::table('pemesanan')->find($b->id),$a,DB::table('sewa')->where('pemesanan_id',$b->id)->first()];
     }
+    private function ledgerNet(int $attemptId,string $account):int
+    {
+        $q=DB::table('buku_besar')->where('percobaan_id',$attemptId)->where('akun',$account);
+        return (int)(clone$q)->sum('kredit')-(int)(clone$q)->sum('debit');
+    }
+    private function assertLedgerBalanced():void
+    {
+        $this->assertSame((int)DB::table('buku_besar')->sum('debit'),(int)DB::table('buku_besar')->sum('kredit'));
+    }
     public function test_scheduled_cancellation_creates_one_partial_refund_case_and_releases_capacity():void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
         $o=$this->user('pemilik');$t=$this->user();$r=$this->room($o);[$b,$a,$s]=$this->scheduledPaid($t,$o,$r);
-        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));$ledger=DB::table('buku_besar')->get()->toJson();$this->signIn($t);
+        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));$this->signIn($t);
         $preview=$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertOk()->json();
         $this->assertSame(250000,$preview['fee']);$this->assertSame(200000,$preview['depositRefund']);$this->assertSame(950000,$preview['totalRefund']);
         $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertOk();
@@ -715,7 +724,10 @@ class PapikosWorkflowTest extends TestCase
         $this->assertDatabaseHas('reservasi_kamar',['pemesanan_id'=>$b->id,'status'=>'dilepas']);
         $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>950000,'status'=>'ditinjau','reference'=>'CANCEL:'.$b->id]);
         $this->assertDatabaseCount('kasus_refund',1);$this->assertDatabaseCount('pengembalian_deposit',0);
-        $this->assertDatabaseHas('deposit',['sewa_id'=>$s->id,'nominal_diterima'=>200000]);$this->assertSame($ledger,DB::table('buku_besar')->get()->toJson());
+        $this->assertDatabaseHas('deposit',['sewa_id'=>$s->id,'nominal_diterima'=>200000]);
+        $this->assertSame(250000,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'komisi'));
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'deposit_titipan'));$this->assertSame(950000,$this->ledgerNet((int)$a->id,'refund_dibayar'));
+        $this->assertLedgerBalanced();
         $this->assertRoomAllocation($r,0,0,1);$this->assertCancellationNotifications($b,$t,$o,'dibatalkan');
         $this->assertSame(1,DB::table('audit_log')->where('aksi','batalkan_sewa_terjadwal')->count());
         $this->getJson('/api/bootstrap')->assertJsonPath('bookings.0.status','cancelled')->assertJsonPath('bookings.0.cancellationResult.fee',250000);
@@ -773,15 +785,54 @@ class PapikosWorkflowTest extends TestCase
         $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();$this->assertTrue($ran);
         $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'aktif']);$this->assertDatabaseCount('kasus_refund',0);
     }
-    public function test_scheduled_cancellation_cooling_off_returns_full_rent_and_deposit_without_posting_ledger():void
+    public function test_scheduled_cancellation_cooling_off_allocates_full_refund_once():void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
         $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-03');
-        $this->travelTo(CarbonImmutable::parse('2026-10-02 04:00:00','UTC'));$ledger=DB::table('buku_besar')->get()->toJson();
+        $this->travelTo(CarbonImmutable::parse('2026-10-02 04:00:00','UTC'));
         app(BookingService::class)->cancel($t,$b->id);
         $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
-        $this->assertSame(0,$result['fee']);$this->assertSame(200000,$result['depositRefund']);$this->assertSame(1200000,$result['totalRefund']);$this->assertSame(0,$result['commissionAmount']);
-        $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>1200000]);$this->assertSame($ledger,DB::table('buku_besar')->get()->toJson());
+        $this->assertSame(0,$result['fee']);$this->assertSame(200000,$result['depositRefund']);$this->assertSame(1200000,$result['totalRefund']);$this->assertSame(0,$result['commissionAmount']);$this->assertTrue($result['ledgerAllocated']);
+        $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>1200000]);
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'komisi'));
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'deposit_titipan'));$this->assertSame(1200000,$this->ledgerNet((int)$a->id,'refund_dibayar'));
+        $this->assertLedgerBalanced();
+        $case=DB::table('kasus_refund')->where('percobaan_id',$a->id)->first();$admin=$this->user('admin');$this->signIn($admin);
+        $this->post('/api/refunds/'.$case->id.'/decision',['status'=>'disetujui','reason'=>'Setujui pengembalian penuh'],['Accept'=>'application/json'])->assertOk();
+        $this->post('/api/refunds/'.$case->id.'/decision',['status'=>'diproses','reason'=>'Sedang diproses'],['Accept'=>'application/json'])->assertOk();
+        $this->post('/api/refunds/'.$case->id.'/decision',['status'=>'berhasil','reason'=>'Dana sudah dikembalikan','reference'=>'REF-COOL','proof'=>UploadedFile::fake()->image('refund.jpg')],['Accept'=>'application/json'])->assertOk();
+        $this->assertDatabaseHas('kasus_refund',['id'=>$case->id,'status'=>'berhasil']);
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'komisi'));
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'deposit_titipan'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'refund_dibayar'));
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'kas_gateway'));$this->assertLedgerBalanced();
+        $this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>1,'reference'=>'AFTER-COOL','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertUnprocessable();
+    }
+    public function test_scheduled_cancellation_commission_on_fee_keeps_platform_share():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        config(['papikos.scheduled_cancellation.commission_on_fee'=>true]);
+        $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-10');
+        $this->travelTo(CarbonImmutable::parse('2026-10-07 16:59:59','UTC'));
+        app(BookingService::class)->cancel($t,$b->id);
+        $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
+        $this->assertSame(100000,$result['fee']);$this->assertSame(5000,$result['commissionAmount']);$this->assertSame(1100000,$result['totalRefund']);
+        $this->assertSame(95000,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(5000,$this->ledgerNet((int)$a->id,'komisi'));
+        $this->assertSame(1100000,$this->ledgerNet((int)$a->id,'refund_dibayar'));$this->assertLedgerBalanced();
+    }
+    public function test_scheduled_cancellation_records_owner_overpayment_as_recovery():void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-10');
+        $admin=$this->user('admin');$this->signIn($admin);
+        $this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>950000,'reference'=>'BANKREF','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertOk();
+        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));
+        app(BookingService::class)->cancel($t,$b->id);
+        $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
+        $this->assertSame(250000,$result['fee']);$this->assertSame(700000,$result['recoveryAmount']);
+        $this->assertSame(0,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'komisi'));
+        $this->assertSame(-700000,$this->ledgerNet((int)$a->id,'koreksi'));$this->assertSame(950000,$this->ledgerNet((int)$a->id,'refund_dibayar'));
+        $this->assertLedgerBalanced();
+        $this->signIn($admin);$this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>1,'reference'=>'SECOND','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertUnprocessable();
     }
     public function test_scheduled_cancellation_invalid_payment_or_refund_conflict_leaves_allocation_untouched():void
     {

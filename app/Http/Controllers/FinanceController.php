@@ -39,9 +39,8 @@ class FinanceController extends Controller
         try{DB::transaction(function()use($r,$d,$path,$events){
             $a=DB::table('percobaan_pembayaran')->where('id',$d['attemptId'])->lockForUpdate()->firstOrFail();$bill=DB::table('tagihan')->find($a->tagihan_id);
             if($bill->status!=='lunas'||!in_array($a->status,['settlement','capture'])||DB::table('kasus_refund')->where('percobaan_id',$a->id)->whereNotIn('status',['ditolak','berhasil'])->exists())BookingService::reject('Dana tidak layak dicairkan karena status pembayaran atau kasus refund.');
-            $net=(int)DB::table('buku_besar')->where('percobaan_id',$a->id)->where('akun','utang_pemilik')->sum('kredit');
-            $allocated=(int)DB::table('pencairan')->where('percobaan_id',$a->id)->whereIn('status',['menunggu','diproses','berhasil'])->sum('nominal');
-            if($d['amount']>$net-$allocated)BookingService::reject('Pencairan melebihi hak sewa yang belum dicairkan. Deposit tidak termasuk hak pemilik.');
+            $net=(int)DB::table('buku_besar')->where('percobaan_id',$a->id)->where('akun','utang_pemilik')->sum('kredit')-(int)DB::table('buku_besar')->where('percobaan_id',$a->id)->where('akun','utang_pemilik')->sum('debit');
+            if($d['amount']>$net)BookingService::reject('Pencairan melebihi hak sewa yang belum dicairkan. Deposit tidak termasuk hak pemilik.');
             $owner=DB::table('pemesanan')->join('tipe_kamar','tipe_kamar.id','=','pemesanan.tipe_kamar_id')->join('kos','kos.id','=','tipe_kamar.kos_id')->where('pemesanan.id',$bill->pemesanan_id)->value('kos.pemilik_id');
             $id=DB::table('pencairan')->insertGetId(['pemilik_id'=>$owner,'percobaan_id'=>$a->id,'nominal'=>$d['amount'],'reference'=>$d['reference'],'status'=>'berhasil','paid_at'=>now(),'bukti_privat'=>$path]);
             DB::table('buku_besar')->insert([['percobaan_id'=>$a->id,'event_key'=>'payout:'.$id,'akun'=>'utang_pemilik','debit'=>$d['amount'],'kredit'=>0],['percobaan_id'=>$a->id,'event_key'=>'payout:'.$id,'akun'=>'kas_gateway','debit'=>0,'kredit'=>$d['amount']]]);
