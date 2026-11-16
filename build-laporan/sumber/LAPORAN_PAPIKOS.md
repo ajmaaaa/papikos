@@ -423,7 +423,7 @@ Aktor: Admin.
 
 Prasyarat: Ada kos dengan status menunggu verifikasi.
 
-Hasil: Disetujui menjadi terverifikasi; ditolak tetap tidak tayang dan menyimpan alasan.
+Hasil: Disetujui menjadi terverifikasi dan langsung tayang; admin meninjau data, lokasi (koordinat), tipe kamar (harga, deposit, kapasitas), dan foto sebelum memutuskan; ditolak tetap tidak tayang dan menyimpan alasan.
 
 - Penolakan wajib beralasan; keputusan berulang atau versi data telah berubah tidak menimpa keputusan terbaru.
 
