@@ -1,0 +1,48 @@
+<?php
+use App\Http\Controllers\{AuthController,MarketplaceController,FinanceController};
+use Illuminate\Support\Facades\Route;
+Route::get('/api/bootstrap',[MarketplaceController::class,'state'])->middleware('throttle:120,1');
+Route::get('/api/auth/captcha',[AuthController::class,'captcha'])->middleware('throttle:60,1');
+Route::post('/api/auth/login',[AuthController::class,'login'])->middleware('throttle:30,1');
+Route::post('/api/auth/register',[AuthController::class,'register'])->middleware('throttle:10,10');
+Route::post('/api/auth/otp',[AuthController::class,'verifyCode'])->middleware('throttle:20,5');
+Route::post('/api/auth/otp/resend',[AuthController::class,'resend'])->middleware('throttle:2,1');
+Route::post('/api/auth/forgot-password',[AuthController::class,'forgot'])->middleware('throttle:5,15');
+Route::post('/api/auth/reset-password',[AuthController::class,'reset'])->middleware('throttle:10,15');
+Route::post('/api/payments/midtrans/webhook',[MarketplaceController::class,'webhook'])->middleware('throttle:300,1');
+Route::middleware(['active','throttle:120,1'])->group(function(){
+    Route::get('/api/reports',[FinanceController::class,'report']);
+    Route::post('/api/payouts',[FinanceController::class,'payout']);
+    Route::post('/api/refunds/{id}/decision',[FinanceController::class,'refundDecision'])->whereNumber('id');
+    Route::get('/api/deposit-evidence/{id}',[FinanceController::class,'depositEvidence'])->whereNumber('id');
+    Route::get('/api/payout-evidence/{id}',[FinanceController::class,'payoutEvidence'])->whereNumber('id');
+    Route::post('/api/auth/logout',[AuthController::class,'logout']);
+    Route::post('/api/profile/complete',[AuthController::class,'complete'])->middleware('throttle:5,10,complete-profile');
+    Route::put('/api/saved-kos/{id}',[MarketplaceController::class,'saveFavorite'])->whereNumber('id');
+    Route::delete('/api/saved-kos/{id}',[MarketplaceController::class,'removeFavorite'])->whereNumber('id');
+    Route::patch('/api/profile',[AuthController::class,'profile']);
+    Route::post('/api/profile/password',[AuthController::class,'password']);
+    Route::post('/api/profile/contact',[AuthController::class,'verifyCode']);
+    Route::post('/api/bookings',[MarketplaceController::class,'createBooking']);
+    Route::post('/api/kos',[MarketplaceController::class,'saveKos']);
+    Route::post('/api/media/photos',[MarketplaceController::class,'photo']);
+    Route::post('/api/reviews',[MarketplaceController::class,'review']);
+    Route::post('/api/complaints',[MarketplaceController::class,'complaint']);
+    Route::post('/api/notifications/read',[MarketplaceController::class,'notification']);
+    foreach([
+        'bookings/{id}/decision'=>'respondBooking','bookings/{id}/cancel'=>'cancelBooking',
+        'invoices/{id}/checkout'=>'checkout','invoices/{id}/status'=>'paymentStatus',
+        'kos/{id}/status'=>'kosStatus','kos/{id}/verification'=>'verifyKos','users/{id}/status'=>'userStatus',
+        'bookings/{id}/exit'=>'exitRequest','bookings/{id}/exit-decision'=>'exitDecision',
+        'bookings/{id}/exit-physical'=>'exitPhysical','bookings/{id}/deposit'=>'deposit',
+        'bookings/{id}/deposit-transfer'=>'transfer','bookings/{id}/warning'=>'warning',
+        'bookings/{id}/termination'=>'terminate','reviews/{id}/moderation'=>'moderate',
+        'complaints/{id}/reply'=>'complaintReply','complaints/{id}/decision'=>'resolve',
+        'notifications/{id}/read'=>'notification'
+    ]as$path=>$method)Route::post('/api/'.$path,[MarketplaceController::class,$method])->whereNumber('id');
+    Route::put('/api/kos/{id}',[MarketplaceController::class,'saveKos'])->whereNumber('id');
+    Route::get('/api/evidence/{id}',[MarketplaceController::class,'evidence'])->whereNumber('id');
+    Route::get('/api/receipts/{id}',[MarketplaceController::class,'receipt'])->whereNumber('id');
+});
+Route::view('/reset-password/{token}','app')->where('token','[A-Za-z0-9]{64}');
+Route::view('/{path?}','app')->where('path','(?!api(?:/|$)).*')->name('login');

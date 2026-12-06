@@ -1,0 +1,469 @@
+{
+  "users": [
+    {
+      "id": "user-admin",
+      "name": "Administrator PAPIKOS",
+      "email": "admin@papikos.id",
+      "phone": "081270001122",
+      "nik": "2172010101850001",
+      "role": "admin",
+      "isVerifiedDukcapil": true,
+      "isPhoneVerified": true,
+      "status": "active",
+      "joinedAt": "2024-01-01",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "id": "user-owner-1",
+      "name": "Haji Mansyur Al-Bintani",
+      "email": "haji.mansyur@gmail.com",
+      "phone": "081364223344",
+      "nik": "2172021508750002",
+      "role": "owner",
+      "isVerifiedDukcapil": true,
+      "isPhoneVerified": true,
+      "status": "active",
+      "joinedAt": "2024-01-15",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "id": "user-owner-2",
+      "name": "Ibu Fatimah Zahra",
+      "email": "fatimah.kost@gmail.com",
+      "phone": "081277889900",
+      "nik": "2172034405820003",
+      "role": "owner",
+      "isVerifiedDukcapil": true,
+      "isPhoneVerified": true,
+      "status": "active",
+      "joinedAt": "2024-02-10",
+      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "id": "user-tenant-1",
+      "name": "Rian Pratama",
+      "email": "rian.pratama@mhs.umrah.ac.id",
+      "phone": "082199887766",
+      "nik": "2172041203030004",
+      "role": "tenant",
+      "isVerifiedDukcapil": true,
+      "isPhoneVerified": true,
+      "status": "active",
+      "joinedAt": "2024-03-01",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80"
+    },
+    {
+      "id": "user-tenant-2",
+      "name": "Siti Nur Aisyah",
+      "email": "siti.aisyah@gmail.com",
+      "phone": "085211223344",
+      "nik": "2172015509020005",
+      "role": "tenant",
+      "isVerifiedDukcapil": true,
+      "isPhoneVerified": true,
+      "status": "active",
+      "joinedAt": "2024-03-12",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80"
+    }
+  ],
+  "kos": [
+    {
+      "id": "kos-1",
+      "ownerId": "user-owner-1",
+      "name": "Kos Hang Tuah Residence Putri",
+      "district": "Bukit Bestari",
+      "subdistrict": "Tanjung Ayun Sakti",
+      "address": "Jl. Hang Tuah No. 18, Dekat Simpang Dompak, Bukit Bestari",
+      "type": "Putri",
+      "description": "Kos putri eksklusif, aman, dan nyaman di kawasan strategis Bukit Bestari. Sangat dekat dengan akses Jembatan Dompak menuju Kampus UMRAH Dompak. Dilengkapi keamanan CCTV 24 jam, akses pintu gerbang kartu, parkir motor beratap, dan lingkungan yang asri serta tenang untuk belajar.",
+      "rules": [
+        "Khusus mahasiswi / karyawati muslimah",
+        "Jam malam gerbang ditutup pukul 22.30 WIB",
+        "Tamu pria dilarang masuk ke dalam kamar, hanya di ruang tamu bersama",
+        "Dilarang merokok, minuman keras, dan membawa hewan peliharaan",
+        "Menjaga kebersihan dapur dan fasilitas bersama"
+      ],
+      "contactPhone": "081364223344",
+      "lat": 0.89848,
+      "lng": 104.46912,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.8,
+      "reviewCount": 32,
+      "images": [
+        "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-1a",
+          "name": "Kamar Standard AC (3x4m)",
+          "pricePerMonth": 850000,
+          "depositAmount": 300000,
+          "totalRooms": 8,
+          "occupiedRooms": 6,
+          "facilities": [
+            "AC",
+            "Kamar Mandi Dalam",
+            "WiFi Cepat",
+            "Kasur Springbed",
+            "Lemari Pakaian",
+            "Meja Belajar"
+          ]
+        },
+        {
+          "id": "rt-1b",
+          "name": "Kamar Non-AC Kipas Angin (3x3.5m)",
+          "pricePerMonth": 650000,
+          "depositAmount": 250000,
+          "totalRooms": 4,
+          "occupiedRooms": 3,
+          "facilities": [
+            "Kipas Angin Dinding",
+            "Kamar Mandi Luar",
+            "WiFi Cepat",
+            "Kasur Busa",
+            "Lemari Pakaian",
+            "Meja Belajar"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "WiFi Gratis 100 Mbps",
+        "Parkir Motor Luas",
+        "Dapur Bersama Lengkap",
+        "Kulkas Bersama",
+        "CCTV 24 Jam",
+        "Ruang Tamu",
+        "Jemuran Beratap",
+        "Air PDAM Bersih Lancar"
+      ]
+    },
+    {
+      "id": "kos-2",
+      "ownerId": "user-owner-1",
+      "name": "Kos Melati Dompak Asri",
+      "district": "Bukit Bestari",
+      "subdistrict": "Dompak",
+      "address": "Jl. Pemuda Dompak No. 45, Bukit Bestari, Tanjungpinang",
+      "type": "Campur",
+      "description": "Kos hunian terpadu lokasi sangat dekat dengan Bundaran Dompak dan Kampus UMRAH Dompak. Kamar luas dengan ventilasi segar, lingkungan tenang tidak bising dari jalan raya. Cocok untuk mahasiswa maupun pegawai kantor Pemprov Kepri.",
+      "rules": [
+        "Menjaga ketenangan di atas pukul 22.00 WIB",
+        "Tamu lawan jenis hanya diperkenankan di ruang penerima tamu",
+        "Pembayaran sewa tepat waktu setiap tanggal jatuh tempo",
+        "Tidak diperkenankan membawa alat musik berisik"
+      ],
+      "contactPhone": "081364223344",
+      "lat": 0.869,
+      "lng": 104.478,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.6,
+      "reviewCount": 18,
+      "images": [
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1540518614846-7ede433c4ef7?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-2a",
+          "name": "Kamar Deluxe (3.5x4.5m)",
+          "pricePerMonth": 950000,
+          "depositAmount": 350000,
+          "totalRooms": 6,
+          "occupiedRooms": 4,
+          "facilities": [
+            "AC",
+            "Kamar Mandi Dalam",
+            "Kloset Duduk",
+            "WiFi",
+            "Kasur Springbed",
+            "Meja & Kursi Kerja"
+          ]
+        },
+        {
+          "id": "rt-2b",
+          "name": "Kamar Reguler (3x3m)",
+          "pricePerMonth": 750000,
+          "depositAmount": 250000,
+          "totalRooms": 6,
+          "occupiedRooms": 5,
+          "facilities": [
+            "Kipas Angin",
+            "Kamar Mandi Dalam",
+            "WiFi",
+            "Kasur",
+            "Lemari"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "Parkir Motor & Mobil",
+        "WiFi",
+        "Dapur Bersama",
+        "Dispenser Air Minum",
+        "Listrik Token Mandiri"
+      ]
+    },
+    {
+      "id": "kos-3",
+      "ownerId": "user-owner-2",
+      "name": "Kos Gurindam Sejahtera Putra",
+      "district": "Tanjungpinang Timur",
+      "subdistrict": "Batu IX",
+      "address": "Jl. R.H. Fisabilillah Gang Gurindam 3, Batu 8 Atas, Tanjungpinang Timur",
+      "type": "Putra",
+      "description": "Kos putra strategis di pusat kota Batu 8, hanya 3 menit dari RSUD Raja Ahmad Tabib, TCC Mall, dan STIE Pembangunan. Fasilitas lengkap serba ada, lingkungan bersih dan aman dengan gerbang terkunci otomatis.",
+      "rules": [
+        "Khusus putra (mahasiswa atau pekerja kantoran)",
+        "Tamu wanita dilarang masuk ke area dalam kos",
+        "Dilarang berbuat gaduh dan menyalakan knalpot brong",
+        "Parkir kendaraan tertata rapi pada tempatnya"
+      ],
+      "contactPhone": "081277889900",
+      "lat": 0.915,
+      "lng": 104.488,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.9,
+      "reviewCount": 41,
+      "images": [
+        "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-3a",
+          "name": "Kamar Superior AC (3x4m)",
+          "pricePerMonth": 950000,
+          "depositAmount": 300000,
+          "totalRooms": 10,
+          "occupiedRooms": 7,
+          "facilities": [
+            "AC Daikin",
+            "Kamar Mandi Dalam",
+            "Kloset Duduk & Shower",
+            "WiFi Fiber 100Mbps",
+            "Kasur Springbed 120x200",
+            "Meja Belajar Kayu"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "Parkir Motor Luas Berkanopi",
+        "WiFi Unlimited",
+        "Dapur Bersama Gas Gratis",
+        "Mesin Cuci Bersama",
+        "CCTV 24 Jam",
+        "Penjaga Kos Standby"
+      ]
+    },
+    {
+      "id": "kos-4",
+      "ownerId": "user-owner-2",
+      "name": "Kos Pelangi Senggarang Putri",
+      "district": "Tanjungpinang Kota",
+      "subdistrict": "Senggarang",
+      "address": "Jl. Daeng Celak Gang Pelangi No. 12, Senggarang, Tanjungpinang Kota",
+      "type": "Putri",
+      "description": "Kos putri dekat Kampus UMRAH Senggarang dan Kantor Pengadilan Tinggi Kepri. Sangat hemat, lingkungan pedesaan pesisir yang sejuk dan tenang, suasana kekeluargaan yang ramah.",
+      "rules": [
+        "Khusus mahasiswi UMRAH Senggarang / karyawati",
+        "Jam bertamu maksimal pukul 21.00 WIB",
+        "Hemat penggunaan air dan listrik fasilitas bersama"
+      ],
+      "contactPhone": "081277889900",
+      "lat": 0.947,
+      "lng": 104.4625,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.5,
+      "reviewCount": 15,
+      "images": [
+        "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1598928636135-d146006ff4be?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1499955085172-a104c9463ece?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-4a",
+          "name": "Kamar Kamar Mandi Dalam (3x3m)",
+          "pricePerMonth": 650000,
+          "depositAmount": 200000,
+          "totalRooms": 8,
+          "occupiedRooms": 5,
+          "facilities": [
+            "Kipas Angin",
+            "Kamar Mandi Dalam",
+            "Kasur Busa Tebal",
+            "Lemari 2 Pintu",
+            "WiFi"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "WiFi Gratis",
+        "Parkir Motor Aman",
+        "Dapur Bersama",
+        "Air Sumur Bor Bening & Melimpah"
+      ]
+    },
+    {
+      "id": "kos-5",
+      "ownerId": "user-owner-1",
+      "name": "Kos Bintan Center Harmoni",
+      "district": "Tanjungpinang Timur",
+      "subdistrict": "Air Raja",
+      "address": "Komp. Bintan Center Blok D No. 22, Tanjungpinang Timur",
+      "type": "Campur",
+      "description": "Kos modern di kawasan bisnis Bintan Center. Dikelilingi kuliner, minimarket, ATM center, dan akses transportasi umum. Cocok bagi pekerja profesional maupun pebisnis.",
+      "rules": [
+        "Menjaga ketertiban umum dan norma kesusilaan",
+        "Dilarang membawa narkoba dan minuman keras",
+        "Dilarang merokok di dalam kamar ber-AC"
+      ],
+      "contactPhone": "081364223344",
+      "lat": 0.918,
+      "lng": 104.479,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.7,
+      "reviewCount": 24,
+      "images": [
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1540518614846-7ede433c4ef7?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-5a",
+          "name": "Kamar Studio Eksekutif (4x5m)",
+          "pricePerMonth": 1200000,
+          "depositAmount": 500000,
+          "totalRooms": 6,
+          "occupiedRooms": 4,
+          "facilities": [
+            "AC Inverter",
+            "Smart TV",
+            "Kamar Mandi Dalam Water Heater",
+            "Kulkas Mini Pribadi",
+            "Kasur King 160x200",
+            "WiFi dedicated 50Mbps"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "Parkir Mobil & Motor Luas",
+        "Smart Door Lock",
+        "CCTV 24 Jam",
+        "Ruang Bersama",
+        "Dispenser Air RO"
+      ]
+    },
+    {
+      "id": "kos-6",
+      "ownerId": "user-owner-2",
+      "name": "Kos Dahlia Samudera",
+      "district": "Tanjungpinang Barat",
+      "subdistrict": "Tanjungpinang Barat",
+      "address": "Jl. Samudera No. 8, Dekat Tepi Laut & Pelabuhan Sri Bintan Pura",
+      "type": "Putra",
+      "description": "Kos putra di kawasan pusat perniagaan Kota Lama dan Tepi Laut Tanjungpinang. Menikmati semilir angin laut dan sunset sore hari. Akses 3 menit ke Pelabuhan SBP.",
+      "rules": [
+        "Khusus putra",
+        "Kunci gerbang dibawa masing-masing penghuni",
+        "Dilarang membuat kegaduhan larut malam"
+      ],
+      "contactPhone": "081277889900",
+      "lat": 0.9272,
+      "lng": 104.4478,
+      "status": "verified",
+      "verificationNote": "",
+      "rating": 4.4,
+      "reviewCount": 12,
+      "images": [
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-6a",
+          "name": "Kamar Standard AC (3x3.5m)",
+          "pricePerMonth": 800000,
+          "depositAmount": 250000,
+          "totalRooms": 6,
+          "occupiedRooms": 5,
+          "facilities": [
+            "AC",
+            "Kamar Mandi Dalam",
+            "Kasur Springbed",
+            "Lemari",
+            "WiFi"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "Parkir Motor",
+        "WiFi",
+        "Balkon View Laut",
+        "Dapur Bersama"
+      ]
+    },
+    {
+      "id": "kos-7",
+      "ownerId": "user-owner-1",
+      "name": "Kos Permata Dompak Baru",
+      "district": "Bukit Bestari",
+      "subdistrict": "Sei Jang",
+      "address": "Jl. Pemuda No. 77, Sei Jang, Bukit Bestari, Tanjungpinang",
+      "type": "Campur",
+      "description": "Kos baru selesai renovasi dengan arsitektur minimalis modern. Fasilitas baru serba gres siap huni.",
+      "rules": [
+        "Wajib menjaga kebersihan lingkungan",
+        "Dilarang merokok di area tertutup"
+      ],
+      "contactPhone": "081364223344",
+      "lat": 0.895,
+      "lng": 104.468,
+      "status": "pending",
+      "verificationNote": "",
+      "rating": 0,
+      "reviewCount": 0,
+      "images": [
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=800&q=80"
+      ],
+      "roomTypes": [
+        {
+          "id": "rt-7a",
+          "name": "Kamar Studio Minimalis (3.5x4m)",
+          "pricePerMonth": 900000,
+          "depositAmount": 300000,
+          "totalRooms": 6,
+          "occupiedRooms": 0,
+          "facilities": [
+            "AC",
+            "Kamar Mandi Dalam",
+            "Kasur",
+            "Lemari",
+            "WiFi"
+          ]
+        }
+      ],
+      "generalFacilities": [
+        "Parkir Luas",
+        "WiFi",
+        "CCTV 24 Jam",
+        "Dapur"
+      ]
+    }
+  ]
+}

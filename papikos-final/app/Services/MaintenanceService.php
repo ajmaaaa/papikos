@@ -1,0 +1,48 @@
+<?php
+namespace App\Services;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+class MaintenanceService
+{
+    public function __construct(private BookingService $bookings, private PaymentService $payments, private BusinessEvents $events) {}
+    public function run(): array
+    {
+        $expired=0;$created=0;
+        $rows=DB::table('pemesanan')->where(fn($q)=>$q->where('status','menunggu_konfirmasi')->where('tenggat_konfirmasi','<',now()))->orWhere(fn($q)=>$q->whereIn('status',['dikonfirmasi','pembatalan_diproses'])->where('tenggat_bayar','<',now()))->get();
+        foreach($rows as $candidate){
+            $a=DB::table('percobaan_pembayaran')->join('tagihan','tagihan.id','=','percobaan_pembayaran.tagihan_id')->where('tagihan.pemesanan_id',$candidate->id)->whereIn('percobaan_pembayaran.status',['dibuat','tidak_pasti','pending'])->select('percobaan_pembayaran.*')->first();
+            if($a&&($a->needs_reconciliation||$a->snap_token||$a->status!=='dibuat')){$this->payments->reconcile($a->id,true);continue;}
+            DB::transaction(function()use($candidate,&$expired){
+                DB::table('tipe_kamar')->where('id',$candidate->tipe_kamar_id)->lockForUpdate()->firstOrFail();$b=DB::table('pemesanan')->where('id',$candidate->id)->lockForUpdate()->firstOrFail();
+                if(!in_array($b->status,['menunggu_konfirmasi','dikonfirmasi','pembatalan_diproses']))return;
+                $ids=DB::table('tagihan')->where('pemesanan_id',$b->id)->lockForUpdate()->pluck('id');if(DB::table('kuitansi')->whereIn('tagihan_id',$ids)->exists())return;
+                $active=DB::table('percobaan_pembayaran')->whereIn('tagihan_id',$ids)->whereIn('status',['dibuat','tidak_pasti','pending'])->lockForUpdate()->get();
+                if($active->contains(fn($p)=>$p->needs_reconciliation||$p->snap_token||$p->status!=='dibuat'))return;
+                foreach($active as $p)DB::table('percobaan_pembayaran')->where('id',$p->id)->update(['status'=>'cancel','needs_reconciliation'=>false]);
+                $this->bookings->release($b,$b->status==='pembatalan_diproses'?'dibatalkan':'kedaluwarsa');$expired++;
+            },3);
+        }
+        foreach(DB::table('percobaan_pembayaran')->where('needs_reconciliation',true)->pluck('id')as$id)$this->payments->reconcile($id);
+        $today=CarbonImmutable::now('Asia/Jakarta')->startOfDay();
+        foreach(DB::table('sewa')->whereIn('status',['terjadwal','aktif'])->get()as$lease){
+            DB::transaction(function()use($lease,$today,&$created){
+                $b=DB::table('pemesanan')->find($lease->pemesanan_id);DB::table('tipe_kamar')->where('id',$b->tipe_kamar_id)->lockForUpdate()->firstOrFail();$s=DB::table('sewa')->where('id',$lease->id)->lockForUpdate()->firstOrFail();
+                if($s->status==='selesai')return;$start=CarbonImmutable::parse($s->tanggal_mulai,'Asia/Jakarta');if($start->greaterThan($today))return;
+                if($s->status==='terjadwal')DB::table('sewa')->where('id',$s->id)->update(['status'=>'aktif']);
+                for($cycle=1;$cycle<1200;$cycle++){
+                    $date=$start->addMonthsNoOverflow($cycle);if($date->greaterThan($today)||($s->tanggal_akhir_disepakati&&$date->toDateString()>=$s->tanggal_akhir_disepakati))break;
+                    $period=$date->format('Y-m');if(DB::table('tagihan')->where('pemesanan_id',$b->id)->where('jenis','bulanan')->where('periode',$period)->exists())continue;
+                    $id=DB::table('tagihan')->insertGetId(['pemesanan_id'=>$b->id,'sewa_id'=>$s->id,'jenis'=>'bulanan','periode'=>$period,'nominal'=>$b->harga_snapshot,'status'=>'belum_lunas','due_at'=>$date->endOfDay()->utc()]);
+                    DB::table('rincian_tagihan')->insert(['tagihan_id'=>$id,'jenis'=>'sewa','nominal'=>$b->harga_snapshot]);$this->events->notify([$b->penyewa_id],'invoice:'.$id.':created','Tagihan sewa bulanan','Tagihan '.$period.' tersedia tanpa deposit berulang.','tenant-payments');$created++;
+                }
+            },3);
+        }
+        foreach(DB::table('tagihan')->where('status','belum_lunas')->get()as$bill){
+            $days=(int)$today->diffInDays(CarbonImmutable::parse($bill->due_at)->timezone('Asia/Jakarta')->startOfDay(),false);if(!in_array($days,[3,1,0,-1,-7,-30]))continue;
+            $b=DB::table('pemesanan')->find($bill->pemesanan_id);DB::transaction(fn()=>$this->events->notify([$b->penyewa_id],'invoice:'.$bill->id.':reminder:'.$days,$days<0?'Tagihan terlambat':'Pengingat pembayaran','Tagihan '.$bill->periode.' jatuh tempo '.$bill->due_at.'.','tenant-payments'));
+        }
+        return compact('expired','created');
+    }
+}

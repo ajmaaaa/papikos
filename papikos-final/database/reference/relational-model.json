@@ -1,0 +1,2303 @@
+[
+  {
+    "table": "audit_log",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pelaku_id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "aksi",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "objek",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "alasan",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "created_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pelaku_id",
+        "target_column": "id",
+        "nullable": true
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "bukti_pengaduan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pengaduan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "storage_key_privat",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "jenis",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "ukuran_byte",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengaduan",
+        "column": "pengaduan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "buku_besar",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "percobaan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "event_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "akun",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "debit",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "kredit",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "percobaan_pembayaran",
+        "column": "percobaan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "event_key",
+          "akun"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "deposit",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "sewa_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "nominal_diterima",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "sewa",
+        "column": "sewa_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "sewa_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "event_pembayaran",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "percobaan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "dedupe_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "status_gateway",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "received_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "applied_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "valid_signature",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "percobaan_pembayaran",
+        "column": "percobaan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "dedupe_key"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "foto_kos",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "kos_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "tipe_kamar_id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "url",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "urutan",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "tipe_kamar",
+        "column": "tipe_kamar_id",
+        "target_column": "id",
+        "nullable": true
+      },
+      {
+        "target": "kos",
+        "column": "kos_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "kasus_refund",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "percobaan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "alasan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "nominal",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "reference",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "percobaan_pembayaran",
+        "column": "percobaan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "reference"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "kos",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemilik_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "nama",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "alamat",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "kecamatan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "tipe",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "deskripsi",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "peraturan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "kontak",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 9,
+        "name": "lat",
+        "type": "REAL",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 10,
+        "name": "lng",
+        "type": "REAL",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 11,
+        "name": "verifikasi",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 12,
+        "name": "terlihat",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      },
+      {
+        "id": 13,
+        "name": "alasan_verifikasi",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 14,
+        "name": "versi",
+        "type": "INTEGER",
+        "required": true,
+        "default": "1",
+        "pk": false
+      },
+      {
+        "id": 15,
+        "name": "archived_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pemilik_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "kuitansi",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "tagihan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "percobaan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "nomor",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "issued_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "percobaan_pembayaran",
+        "column": "percobaan_id",
+        "target_column": "id",
+        "nullable": false
+      },
+      {
+        "target": "tagihan",
+        "column": "tagihan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "nomor"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "tagihan_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "notifikasi",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "penerima_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "event_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "pesan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "tautan_objek",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "sent_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "read_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "penerima_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "penerima_id",
+          "event_key"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "outbox",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "event_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "jenis",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "payload_json",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "created_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "processed_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "attempts",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      }
+    ],
+    "fks": [],
+    "unique": [
+      {
+        "columns": [
+          "event_key"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "pemesanan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "penyewa_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "tipe_kamar_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "kode",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "tanggal_mulai",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "harga_snapshot",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "deposit_snapshot",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "komisi_basis_poin",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 9,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 10,
+        "name": "tenggat_konfirmasi",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 11,
+        "name": "tenggat_bayar",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 12,
+        "name": "alasan",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 13,
+        "name": "versi",
+        "type": "INTEGER",
+        "required": true,
+        "default": "1",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "tipe_kamar",
+        "column": "tipe_kamar_id",
+        "target_column": "id",
+        "nullable": false
+      },
+      {
+        "target": "pengguna",
+        "column": "penyewa_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "idempotency_key"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "kode"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "pencairan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemilik_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "percobaan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "nominal",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "reference",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "paid_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "percobaan_pembayaran",
+        "column": "percobaan_id",
+        "target_column": "id",
+        "nullable": false
+      },
+      {
+        "target": "pengguna",
+        "column": "pemilik_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "reference"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "pengaduan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemesanan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "pengaju_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "keterangan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "catatan_hasil",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "versi",
+        "type": "INTEGER",
+        "required": true,
+        "default": "1",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pengaju_id",
+        "target_column": "id",
+        "nullable": false
+      },
+      {
+        "target": "pemesanan",
+        "column": "pemesanan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "pengajuan_keluar",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "sewa_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "tanggal_pengajuan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "tanggal_usulan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "alasan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "pengecualian_h30",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "tanggal_efektif",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "catatan_pemilik",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "sewa",
+        "column": "sewa_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "sewa_id"
+        ],
+        "partial": true
+      }
+    ]
+  },
+  {
+    "table": "pengembalian_deposit",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "deposit_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "nominal_kembali",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "nominal_potongan",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "alasan_potongan",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "bukti_privat",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "transferred_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "deposit",
+        "column": "deposit_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "deposit_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "pengguna",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "nama",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "email",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "hp",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "password_hash",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "peran",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "nik_ciphertext",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "nik_lookup_hash",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 9,
+        "name": "created_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [],
+    "unique": [
+      {
+        "columns": [
+          "nik_lookup_hash"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "hp"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "email"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "pengiriman_notifikasi",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "notifikasi_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "kanal",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "attempts",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "notifikasi",
+        "column": "notifikasi_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "notifikasi_id",
+          "kanal"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "percobaan_pembayaran",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "tagihan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "order_id",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "nominal",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "gateway_transaction_id",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "snap_token",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "expires_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 9,
+        "name": "needs_reconciliation",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "tagihan",
+        "column": "tagihan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "tagihan_id"
+        ],
+        "partial": true
+      },
+      {
+        "columns": [
+          "gateway_transaction_id"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "idempotency_key"
+        ],
+        "partial": false
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "reservasi_kamar",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemesanan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "expires_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "released_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pemesanan",
+        "column": "pemesanan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "pemesanan_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "rincian_tagihan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "tagihan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "jenis",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "nominal",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "tagihan",
+        "column": "tagihan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "tagihan_id",
+          "jenis"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "sesi",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pengguna_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "token_hash",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "expires_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "revoked_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pengguna_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "token_hash"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "sewa",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemesanan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "tanggal_mulai",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "tanggal_akhir_disepakati",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "tanggal_keluar_aktual",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "alasan_akhir",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "ambang_tunggakan_hari",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pemesanan",
+        "column": "pemesanan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "pemesanan_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "tagihan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pemesanan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "sewa_id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "jenis",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "periode",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "nominal",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "due_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 8,
+        "name": "paid_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "sewa",
+        "column": "sewa_id",
+        "target_column": "id",
+        "nullable": true
+      },
+      {
+        "target": "pemesanan",
+        "column": "pemesanan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "pemesanan_id",
+          "jenis",
+          "periode"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "tindak_lanjut_pengaduan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pengaduan_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "pelaku_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "catatan",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "created_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pelaku_id",
+        "target_column": "id",
+        "nullable": false
+      },
+      {
+        "target": "pengaduan",
+        "column": "pengaduan_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  },
+  {
+    "table": "tipe_kamar",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "kos_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "nama",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "fasilitas_json",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "kapasitas",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "harga_bulanan",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "deposit",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      },
+      {
+        "id": 7,
+        "name": "archived_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "kos",
+        "column": "kos_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "kos_id",
+          "nama"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "token_akun",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pengguna_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "jenis",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "token_hash",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "expires_at",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "used_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "attempts",
+        "type": "INTEGER",
+        "required": true,
+        "default": "0",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pengguna_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "token_hash"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "ulasan",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "sewa_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "rating",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "teks",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "alasan_moderasi",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "versi",
+        "type": "INTEGER",
+        "required": true,
+        "default": "1",
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "sewa",
+        "column": "sewa_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": [
+      {
+        "columns": [
+          "sewa_id"
+        ],
+        "partial": false
+      }
+    ]
+  },
+  {
+    "table": "verifikasi_identitas",
+    "columns": [
+      {
+        "id": 0,
+        "name": "id",
+        "type": "INTEGER",
+        "required": false,
+        "default": null,
+        "pk": true
+      },
+      {
+        "id": 1,
+        "name": "pengguna_id",
+        "type": "INTEGER",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 2,
+        "name": "provider",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 3,
+        "name": "mode",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 4,
+        "name": "status",
+        "type": "TEXT",
+        "required": true,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 5,
+        "name": "reference",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      },
+      {
+        "id": 6,
+        "name": "verified_at",
+        "type": "TEXT",
+        "required": false,
+        "default": null,
+        "pk": false
+      }
+    ],
+    "fks": [
+      {
+        "target": "pengguna",
+        "column": "pengguna_id",
+        "target_column": "id",
+        "nullable": false
+      }
+    ],
+    "unique": []
+  }
+]
