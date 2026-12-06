@@ -1,6 +1,17 @@
 # Arsip Proposal dan Sumber Diagram PAPIKOS
 
-Folder ini menyimpan dokumen proposal/perancangan versi sebelumnya beserta **kode sumber diagramnya**. Isinya disalin dari folder kerja lokal `docs/` (yang tidak dilacak Git) tanpa diubah. Laporan dan diagram yang berlaku saat ini tetap berada di [`build-laporan/`](../build-laporan/) dan [`laporan/`](../laporan/).
+> **Kode proposal terbaru tidak ada di folder ini.** Versi terbaru (6 Desember 2026) ada di [`build-laporan/`](../build-laporan/):
+>
+> | Berkas | Isi |
+> |---|---|
+> | [`build-laporan/sumber/LAPORAN_PAPIKOS.md`](../build-laporan/sumber/LAPORAN_PAPIKOS.md) | Teks proposal/laporan (Markdown) |
+> | [`build-laporan/sumber/uml/`](../build-laporan/sumber/uml/) | Kode 52 diagram (UCD, SQ, AD, RAT) dalam format SVG yang diedit langsung |
+> | [`build-laporan/sumber/laporan.css`](../build-laporan/sumber/laporan.css) | Gaya halaman (Times New Roman 12 pt, A4) |
+> | [`build-laporan/build.py`](../build-laporan/build.py), `markdown_html.py`, `render.mjs` | Pembangun PDF dan DOCX; cara pakai di [`build-laporan/README.md`](../build-laporan/README.md) |
+>
+> Hasil build ada di [`laporan/LAPORAN_PAPIKOS.pdf`](../laporan/LAPORAN_PAPIKOS.pdf) dan `.docx`. Untuk memperbaiki diagram, edit SVG di `build-laporan/sumber/uml/`; daftar diagram yang perlu disesuaikan ada di [`CATATAN_PERUBAHAN.md`](../CATATAN_PERUBAHAN.md) bagian 4.
+
+Folder ini hanya **arsip** dokumen proposal/perancangan versi sebelumnya (revisi terakhir 12 Oktober 2026) beserta kode sumber diagramnya dalam PlantUML (`.puml`) dan draw.io. Isinya disalin dari folder kerja lokal `docs/` (yang tidak dilacak Git) tanpa diubah.
 
 ## Isi
 

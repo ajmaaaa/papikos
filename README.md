@@ -50,7 +50,7 @@ Pemilik dapat mengajukan banding penurunan dari **Kos Saya**, dengan sanggahan d
 
 Penyewa dapat menulis satu ulasan per sewa yang sudah selesai. Di **Moderasi Ulasan**, admin dapat menyembunyikan atau memulihkan ulasan dengan alasan. Rating publik hanya menghitung ulasan yang ditayangkan.
 
-Lihat [PRD](PRD.md) untuk kebutuhan sistem dan [sumber laporan](build-laporan/sumber/LAPORAN_PAPIKOS.md) untuk skenario dan diagram.
+Lihat [PRD](PRD.md) untuk kebutuhan sistem dan [sumber laporan](build-laporan/sumber/LAPORAN_PAPIKOS.md) untuk skenario dan diagram. Kode proposal terbaru (teks Markdown dan 52 diagram SVG) ada di [build-laporan/sumber/](build-laporan/sumber/); versi proposal sebelumnya beserta kode PlantUML-nya diarsipkan di [proposal/](proposal/README.md).
 
 ## Layanan eksternal
 
