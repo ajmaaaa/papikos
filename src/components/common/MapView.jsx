@@ -160,7 +160,7 @@ export default function MapView({
         Infinity
       );
       const priceText =
-        minPrice < 1000000
+        !Number.isFinite(minPrice) ? 'Belum ada tarif' : minPrice < 1000000
           ? `${Math.round(minPrice / 1000)}rb`
           : `${(minPrice / 1000000).toFixed(1).replace('.0', '')}jt`;
 
@@ -173,7 +173,7 @@ export default function MapView({
         className: 'kos-price-pin',
         html: `
           <div style="background:#0F766E;color:#FFFFFF;font-weight:700;font-size:12px;padding:4px 9px;border-radius:14px;box-shadow:0 2px 8px rgba(15,118,110,0.4);border:1.5px solid #FFFFFF;white-space:nowrap;cursor:pointer;display:inline-block;transition:transform 0.15s ease;">
-            Rp ${priceText}
+            ${Number.isFinite(minPrice) ? `Rp ${priceText}` : priceText}
           </div>
         `,
         iconSize: [64, 26],
@@ -187,9 +187,9 @@ export default function MapView({
       popupHtml.style.width = '200px';
       popupHtml.style.fontFamily = 'Inter, sans-serif';
       popupHtml.innerHTML = `
-        <div style="border-radius:8px;overflow:hidden;margin-bottom:8px;">
+        ${kos.images[0] ? `<div style="border-radius:8px;overflow:hidden;margin-bottom:8px;">
           <img src="${escapeHtml(kos.images[0])}" alt="${escapeHtml(kos.name)}" style="width:100%;height:100px;object-fit:cover;display:block;" />
-        </div>
+        </div>` : ''}
         <div style="font-weight:700;font-size:13px;color:#18181B;line-height:1.2;margin-bottom:4px;">
           ${escapeHtml(kos.name)}
         </div>
@@ -197,7 +197,7 @@ export default function MapView({
           ${escapeHtml(kos.district)} ${Number.isFinite(distKm) ? `· ${distKm.toFixed(1)} km ke ${escapeHtml(activeLandmark.name.replace('Kampus ', ''))}` : ''}
         </div>
         <div style="font-weight:700;font-size:13px;color:#0F766E;margin-bottom:8px;">
-          Rp ${minPrice.toLocaleString('id-ID')} <span style="font-size:10px;font-weight:normal;color:#71717A;">/ bln</span>
+          ${Number.isFinite(minPrice) ? `Rp ${minPrice.toLocaleString('id-ID')} <span style="font-size:10px;font-weight:normal;color:#71717A;">/ bln</span>` : priceText}
         </div>
         <button id="btn-kos-detail-${kos.id}" style="width:100%;background:#0F766E;color:#FFFFFF;border:none;padding:6px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">
           Lihat Detail Unit

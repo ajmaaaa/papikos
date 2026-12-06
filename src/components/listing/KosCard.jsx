@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { Star, MapPin, Bookmark } from 'lucide-react';
 import { calculateDistance } from '../../data/landmarks';
+import ListingPhoto from './ListingPhoto';
 
 export default function KosCard({ kos }) {
   const { navigate, selectedLandmark, savedKosIds, toggleSavedKos } = useApp();
@@ -33,8 +34,8 @@ export default function KosCard({ kos }) {
     >
       {/* Property Photo with Aspect Ratio */}
       <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#eef2ef]">
-        <img
-          src={kos.images[0] || 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80'}
+        <ListingPhoto
+          src={kos.images[0]}
           alt={kos.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
@@ -88,16 +89,15 @@ export default function KosCard({ kos }) {
 
         {/* Pricing & Room Availability (Whitespace Separation, No Divider Line - Checklist #6) */}
         <div className="flex items-end justify-between">
-          <div>
-            <span className="text-[18px] font-black tracking-tight text-[#17332f]">
-              Rp {minPrice.toLocaleString('id-ID')}
+          {kos.roomTypes.length ? <>
+            <div>
+              <span className="text-[18px] font-black tracking-tight text-[#17332f]">Rp {minPrice.toLocaleString('id-ID')}</span>
+              <span className="text-[12px] text-[#3F3F46] ml-1">/ bulan</span>
+            </div>
+            <span className={`text-[12px] font-bold ${totalAvailable > 0 ? 'text-[#34564f]' : 'text-[#B91C1C]'}`}>
+              {totalAvailable > 0 ? `${totalAvailable} kamar tersedia` : 'Kamar tidak tersedia'}
             </span>
-            <span className="text-[12px] text-[#3F3F46] ml-1">/ bulan</span>
-          </div>
-
-          <span className={`flex items-center text-[12px] font-bold ${totalAvailable > 0 ? 'text-[#34564f]' : 'text-[#B91C1C]'}`}>
-            {totalAvailable > 0 ? `${totalAvailable} kamar tersedia` : 'Kamar penuh'}
-          </span>
+          </> : <span className="text-[12px] text-[#52525B]">Belum ada tipe kamar</span>}
         </div>
       </div>
     </div>

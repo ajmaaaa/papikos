@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Pengguna;
-use App\Services\{BookingService,BusinessEvents,IdentityGateway,LeaseService,MaintenanceService,MessageDelivery,OutboxWorker,PaymentService};
+use App\Services\{BookingService,BusinessEvents,LeaseService,MaintenanceService,MessageDelivery,OutboxWorker,PaymentService};
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,22 +17,27 @@ class PapikosWorkflowTest extends TestCase
     public function test_reset_email_failure_is_generic_and_retry_payload_is_private_and_one_time():void
     {
         $u=$this->user();$this->signIn($u);
-        $this->mock(MessageDelivery::class,function($mock){$mock->shouldReceive('email')->once()->andThrow(new \RuntimeException('Gateway unavailable'));});
-        $known=$this->postJson('/api/auth/forgot-password',['email'=>$u->email,'captcha'=>$this->captcha()])->assertOk()->json('message');
-        $unknown=$this->postJson('/api/auth/forgot-password',['email'=>'unknown@example.test','captcha'=>$this->captcha()])->assertOk()->json('message');
+        config(['papikos.email_api_key'=>'test-email-key']);
+        Http::fake(['api.resend.com/emails'=>Http::sequence()->pushStatus(503)->push(['id'=>'reset-email'])]);
+        $known=$this->postJson('/api/auth/forgot-password',['email'=>$u->email])->assertOk()->json('message');
+        $unknown=$this->postJson('/api/auth/forgot-password',['email'=>'unknown@example.test'])->assertOk()->json('message');
         $this->assertSame($known,$unknown);$job=DB::table('outbox')->where('jenis','account_email')->first();
         $this->assertStringNotContainsString($u->email,$job->payload_json);
-        $payload=json_decode(\Illuminate\Support\Facades\Crypt::decryptString($job->payload_json),true);preg_match('~/reset-password/([A-Za-z0-9]{64})~',$payload['body'],$m);
+        $payload=json_decode(\Illuminate\Support\Facades\Crypt::decryptString($job->payload_json),true);preg_match('~/reset-password/([A-Za-z0-9]{64})~',$payload['reset_url'],$m);
         $this->assertNotEmpty($m[1]);$this->assertNotSame($m[1],DB::table('token_akun')->where('jenis','reset_sandi')->value('token_hash'));
+        app(OutboxWorker::class)->run();
+        Http::assertSentCount(2);
+        $this->assertDatabaseHas('outbox',['id'=>$job->id,'attempts'=>1]);
+        $this->assertNotNull(DB::table('outbox')->where('id',$job->id)->value('processed_at'));
+        foreach (Http::recorded() as [$request]) {
+            $this->assertSame([$u->email],$request['to']);
+            $this->assertStringContainsString('href="'.e($payload['reset_url']).'"',$request['html']);
+            $this->assertStringContainsString($payload['reset_url'],$request['text']);
+        }
         $data=['email'=>$u->email,'token'=>$m[1],'password'=>'newpassword123'];$this->postJson('/api/auth/reset-password',$data)->assertOk();
         $this->assertTrue(Hash::check('newpassword123',DB::table('pengguna')->where('id',$u->id)->value('password_hash')));
         $this->assertSame(0,DB::table('sesi')->where('pengguna_id',$u->id)->whereNull('revoked_at')->count());
         $this->postJson('/api/auth/reset-password',$data)->assertUnprocessable();$this->getJson('/api/bootstrap')->assertJsonPath('currentUser',null);
-    }
-    public function test_testing_identity_cannot_activate_a_production_account():void
-    {
-        $this->app['env']='production';config(['papikos.identity.driver'=>'testing']);
-        $this->assertSame('gagal_layanan',app(IdentityGateway::class)->verify('9999000000000001','Penyewa Uji')['status']);
     }
     public function test_audit_entries_cannot_be_updated_or_deleted():void
     {
@@ -54,13 +59,9 @@ class PapikosWorkflowTest extends TestCase
         $k=DB::table('kos')->insertGetId(['pemilik_id'=>$owner->id,'nama'=>'Kos contoh','alamat'=>'Tanjungpinang','kecamatan'=>'Bukit Bestari','kelurahan'=>'Tanjung Ayun Sakti','tipe'=>'campur','deskripsi'=>'Kos untuk pengujian alur','peraturan'=>'["Jaga kebersihan"]','kontak'=>'081234567890','lat'=>.89848,'lng'=>104.46912,'verifikasi'=>'terverifikasi','terlihat'=>true,'versi'=>1,'fasilitas_umum_json'=>'["Dapur"]']);
         $id=DB::table('tipe_kamar')->insertGetId(['kos_id'=>$k,'nama'=>'Standard','fasilitas_json'=>'["AC","WiFi"]','kapasitas'=>$capacity,'harga_bulanan'=>1000000,'deposit'=>200000]);return DB::table('tipe_kamar')->find($id);
     }
-    private function captcha():string
-    {
-        $r=$this->getJson('/api/auth/captcha')->assertOk()->json();preg_match_all('/\d+/',$r['question'],$m);return (string)array_sum($m[0]);
-    }
     private function signIn(Pengguna $u):void
     {
-        Auth::logout();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123','captcha'=>$this->captcha()])->assertOk();$this->withCookie(config('session.cookie'),session()->getId());
+        Auth::logout();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123'])->assertOk();$this->withCookie(config('session.cookie'),session()->getId());
     }
     private function booking(Pengguna $tenant,object $room):object
     {
@@ -261,35 +262,76 @@ class PapikosWorkflowTest extends TestCase
 
     public function test_login_requires_real_password_and_public_state_excludes_transactions():void
     {
-        $u=$this->user();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'wrongpassword','captcha'=>$this->captcha()])->assertUnprocessable();
+        $u=$this->user();$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'wrongpassword'])->assertUnprocessable();
         $this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('currentUser',null)->assertJsonPath('bookings',[])->assertJsonPath('transactions',[]);
         $this->signIn($u);$this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('currentUser.id',(string)$u->id);$this->assertDatabaseCount('sesi',1);
     }
-    public function test_minimal_registration_save_and_completion_before_booking():void
+    public function test_registration_stays_minimal_but_new_booking_requires_a_verified_phone():void
     {
-        $this->postJson('/api/auth/register',['name'=>'Penyewa Uji','email'=>'new@example.test','role'=>'tenant','password'=>'password123','captcha'=>$this->captcha()])->assertCreated();
+        $this->postJson('/api/auth/register',['name'=>'Penyewa Uji','email'=>'new@example.test','role'=>'tenant','password'=>'password123'])->assertCreated();
         $this->assertGuest();$this->assertDatabaseCount('token_akun',0);
         $u=Pengguna::where('email','new@example.test')->firstOrFail();$this->assertNull($u->hp);$this->signIn($u);
         $owner=$this->user('pemilik');$room=$this->room($owner);
         $this->putJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->putJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',1);
         $this->postJson('/api/auth/logout')->assertOk();$this->signIn($u);
-        $this->getJson('/api/bootstrap')->assertJsonPath('savedKosIds.0',(string)$room->kos_id)->assertJsonPath('currentUser.profileComplete',false);
+        $this->getJson('/api/bootstrap')->assertJsonPath('savedKosIds.0',(string)$room->kos_id);
         $data=['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()];
-        $this->postJson('/api/bookings',$data)->assertUnprocessable();
-        $code=null;$this->mock(MessageDelivery::class,function($mock)use(&$code){$mock->shouldReceive('otp')->once()->with('081999000001',\Mockery::on(function($c)use(&$code){$code=$c;return true;}));});
-        $this->postJson('/api/profile/complete',['name'=>'Salah nama','nik'=>'9999000000000001','phone'=>'081999000001'])->assertUnprocessable();
-        $r=$this->postJson('/api/profile/complete',['name'=>'Penyewa Uji','nik'=>'9999000000000001','phone'=>'081999000001'])->assertOk();
-        $ticket=$r->json('challenges.0.ticket');$this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>$code])->assertOk();
-        $this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>$code])->assertUnprocessable();
-        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.profileComplete',true);
+        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.bookingProfileComplete',false);
+        $this->postJson('/api/bookings',$data)->assertUnprocessable()->assertJsonValidationErrors('profile');
+        $this->assertDatabaseCount('pemesanan',0);
+
+        // Imported accounts can verify a number already on file, but it cannot be used before OTP.
+        $phone='081234567890';
+        DB::table('pengguna')->where('id',$u->id)->update(['hp'=>$phone]);
+        $this->postJson('/api/bookings',$data)->assertUnprocessable()->assertJsonValidationErrors('profile');
+        config(['papikos.otp.driver'=>'http','papikos.otp.url'=>'https://otp.example.test/send','papikos.otp.key'=>'fake-otp']);
+        Http::fake(['otp.example.test/send'=>Http::response([],200)]);
+        $ticket=$this->patchJson('/api/profile',['name'=>$u->nama,'email'=>$u->email,'phone'=>$phone])->assertOk()->json('challenges.0.ticket');
+        $this->assertNotEmpty($ticket);
+        $this->patchJson('/api/profile',['name'=>$u->nama,'email'=>$u->email,'phone'=>$phone])->assertTooManyRequests();
+        Http::assertSentCount(1);
+        preg_match('/\b(\d{6})\b/',Http::recorded()->last()[0]['message'],$match);
+        $this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>'000000'])->assertUnprocessable();
+        $this->postJson('/api/bookings',$data)->assertUnprocessable()->assertJsonValidationErrors('profile');
+        $this->postJson('/api/profile/contact',['ticket'=>$ticket,'code'=>$match[1]])->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.bookingProfileComplete',true)->assertJsonPath('currentUser.avatar',null);
+        $this->assertDatabaseMissing('verifikasi_identitas',['pengguna_id'=>$u->id]);
         $this->postJson('/api/bookings',$data)->assertCreated();$this->getJson('/api/bootstrap')->assertJsonCount(1,'bookings');
         $other=$this->user();$this->signIn($other);$this->getJson('/api/bootstrap')->assertJsonPath('savedKosIds',[])->assertJsonPath('bookings',[]);
         $this->deleteJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',1);
         $this->signIn($u);$this->deleteJson('/api/saved-kos/'.$room->kos_id)->assertOk();$this->assertDatabaseCount('kos_tersimpan',0);
     }
+    public function test_profile_avatar_is_rasterized_private_and_replaced_or_removed():void
+    {
+        $user=$this->user();$other=$this->user();$this->signIn($user);
+        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.avatar',null);
+        $this->post('/api/profile/avatar',['avatar'=>UploadedFile::fake()->createWithContent('not-photo.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>')],['Accept'=>'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('avatar');
+
+        $upload=fn($file)=>$this->post('/api/profile/avatar',['avatar'=>UploadedFile::fake()->image($file,480,320)],['Accept'=>'application/json'])->assertOk();
+        $upload('first.png');
+        $old=$user->fresh()->avatar_path;
+        $url=$this->getJson('/api/bootstrap')->assertJsonMissingPath('currentUser.avatar_path')->json('currentUser.avatar');
+        $response=$this->get($url)->assertOk()->assertHeader('Content-Type','image/jpeg');
+        $this->assertStringContainsString('no-store',$response->headers->get('Cache-Control'));
+        $this->assertSame([256,256,IMAGETYPE_JPEG],array_slice(getimagesizefromstring($response->streamedContent()),0,3));
+        Storage::disk('local')->assertExists($old);
+
+        $this->signIn($other);$this->get($url)->assertNotFound();
+        $this->signIn($user);$upload('new.jpg');
+        $new=$user->fresh()->avatar_path;
+        $newUrl=$this->getJson('/api/bootstrap')->json('currentUser.avatar');
+        $this->assertNotSame($url,$newUrl);
+        Storage::disk('local')->assertMissing($old);
+        $this->get($newUrl)->assertOk();
+        $this->deleteJson('/api/profile/avatar')->assertOk();
+        Storage::disk('local')->assertMissing($new);
+        $this->get($newUrl)->assertNotFound();
+        $this->getJson('/api/bootstrap')->assertJsonPath('currentUser.avatar',null);
+    }
     public function test_public_registration_cannot_create_admin():void
     {
-        $this->postJson('/api/auth/register',['name'=>'Admin','email'=>'new@example.test','role'=>'admin','password'=>'password123','captcha'=>$this->captcha()])->assertUnprocessable();$this->assertDatabaseCount('pengguna',0);
+        $this->postJson('/api/auth/register',['name'=>'Admin','email'=>'new@example.test','role'=>'admin','password'=>'password123'])->assertUnprocessable();$this->assertDatabaseCount('pengguna',0);
     }
     public function test_password_changes_revoke_all_sessions_and_wrong_old_password_is_rejected():void
     {
@@ -299,8 +341,8 @@ class PapikosWorkflowTest extends TestCase
     }
     public function test_five_failed_password_attempts_lock_login_for_fifteen_minutes():void
     {
-        $u=$this->user();for($n=0;$n<5;$n++)$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'incorrect','captcha'=>$this->captcha()])->assertUnprocessable();
-        $this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123','captcha'=>$this->captcha()])->assertStatus(429);
+        $u=$this->user();for($n=0;$n<5;$n++)$this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'incorrect'])->assertUnprocessable();
+        $this->postJson('/api/auth/login',['identifier'=>$u->email,'password'=>'password123'])->assertStatus(429);
     }
     public function test_ownership_and_last_active_admin_are_enforced():void
     {
@@ -308,6 +350,130 @@ class PapikosWorkflowTest extends TestCase
         $this->signIn($tenant);$this->postJson('/api/bookings/'.$b->id.'/decision',['action'=>'accept','version'=>1])->assertForbidden();
         $this->signIn($admin);$this->postJson('/api/users/'.$admin->id.'/status',['reason'=>'Perubahan status'])->assertUnprocessable();$this->assertDatabaseHas('pengguna',['id'=>$admin->id,'status'=>'aktif']);
     }
+
+    public function test_admin_takedown_hides_listing_notifies_current_parties_and_preserves_housing(): void
+    {
+        $admin=$this->user('admin');$owner=$this->user('pemilik');$active=$this->user();$pending=$this->user();$expired=$this->user();
+        $room=$this->room($owner,3);$kosId=$room->kos_id;
+        [$paid,,$lease]=$this->paid($active,$owner,$room);
+        $waiting=$this->booking($pending,$room);
+        $old=$this->booking($expired,$room);
+        DB::table('pemesanan')->where('id',$old->id)->update(['status'=>'kedaluwarsa']);
+        $photo="/api/media/kos/{$owner->id}/takedown.jpg";
+        Storage::disk('local')->put("kos/{$owner->id}/takedown.jpg",'photo');
+        DB::table('foto_kos')->insert(['kos_id'=>$kosId,'url'=>$photo,'urutan'=>0]);
+        $this->get($photo)->assertOk();
+        $route="/api/kos/$kosId/moderation";$reason='Informasi iklan perlu diperiksa.';
+        $decision=['action'=>'takedown','reason'=>$reason,'version'=>1];
+        $this->signIn($owner);$this->postJson($route,$decision)->assertForbidden();
+        $this->signIn($admin);
+        $this->postJson($route,array_replace($decision,['reason'=>' ']))->assertUnprocessable();
+        $this->postJson($route,$decision)->assertOk();
+        $this->postJson($route,$decision)->assertUnprocessable();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.status','taken_down')->assertJsonPath('kostList.0.takedownReason',$reason);
+        $this->assertDatabaseHas('audit_log',['pelaku_id'=>$admin->id,'aksi'=>'turunkan_kos','objek'=>'kos:'.$kosId,'alasan'=>$reason]);
+        $prefix="kos:$kosId:moderation:2:";
+        $this->assertEqualsCanonicalizing([$owner->id,$active->id,$pending->id],DB::table('notifikasi')->where('event_key','like',$prefix.'%')->pluck('penerima_id')->all());
+        $this->assertDatabaseHas('notifikasi',['penerima_id'=>$pending->id,'event_key'=>$prefix.$pending->id,'tautan_objek'=>'tenant-bookings']);
+        app(OutboxWorker::class)->run();
+        $this->assertSame(3,DB::table('notifikasi')->where('event_key','like',$prefix.'%')->count());
+        $this->assertDatabaseHas('pemesanan',['id'=>$paid->id,'status'=>'terbayar']);
+        $this->assertDatabaseHas('pemesanan',['id'=>$waiting->id,'status'=>'menunggu_konfirmasi']);
+        $this->assertDatabaseHas('sewa',['id'=>$lease->id,'status'=>$lease->status]);
+        $this->assertDatabaseHas('tagihan',['pemesanan_id'=>$paid->id,'jenis'=>'awal','status'=>'lunas']);
+
+        $this->signIn($owner);$this->postJson("/api/kos/$kosId/status",['action'=>'visibility'])->assertUnprocessable();
+        $this->signIn($active);$this->get($photo)->assertNotFound();
+        $this->getJson('/api/bootstrap')->assertJsonFragment(['title'=>'Iklan kos diturunkan admin']);
+        $this->postJson('/api/bookings',['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()])->assertUnprocessable();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList',[]);
+
+        $this->signIn($admin);
+        $this->postJson($route,['action'=>'restore','reason'=>'Informasi sudah diperiksa.','version'=>2])->assertOk();
+        $this->assertDatabaseHas('kos',['id'=>$kosId,'terlihat'=>false,'takedown_at'=>null]);
+        $this->signIn($owner);$this->postJson("/api/kos/$kosId/status",['action'=>'visibility'])->assertOk();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->get($photo)->assertOk();
+    }
+
+    public function test_admin_can_find_owner_archives_without_republishing_them(): void
+    {
+        $admin=$this->user('admin');$owner=$this->user('pemilik');$room=$this->room($owner);$id=$room->kos_id;
+        $this->signIn($owner);$this->postJson("/api/kos/$id/status",['action'=>'archive'])->assertOk();
+        $this->signIn($admin);
+        $response=$this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.status','archived')->assertJsonPath('kostList.0.id',(string)$id);
+        $this->assertNotNull($response->json('kostList.0.archivedAt'));
+        $this->postJson("/api/kos/$id/moderation",['action'=>'restore','reason'=>'Dipulihkan oleh admin.','version'=>2])->assertUnprocessable();
+    }
+
+    public function test_listing_appeal_is_private_and_rejection_then_approval_follows_the_current_takedown(): void
+    {
+        $admin=$this->user('admin');$owner=$this->user('pemilik');$other=$this->user('pemilik');$tenant=$this->user();
+        $room=$this->room($owner);$id=$room->kos_id;
+        $fileRoute="/api/kos/$id/appeals";$moderateRoute="/api/kos/$id/moderation";
+        $reason='Fasilitas sudah diperbaiki dan foto iklan sudah sesuai.';
+        $takedownReason='Perlu bukti kelayakan fasilitas.';
+        $this->signIn($owner);
+        $this->postJson($fileRoute,['version'=>1,'reason'=>$reason])->assertUnprocessable();
+        $this->signIn($admin);
+        $this->postJson($moderateRoute,['action'=>'takedown','version'=>1,'reason'=>$takedownReason])->assertOk();
+        $this->signIn($tenant);
+        $this->postJson($fileRoute,['version'=>2,'reason'=>$reason])->assertForbidden();
+        $this->signIn($other);
+        $this->postJson($fileRoute,['version'=>2,'reason'=>$reason])->assertForbidden();
+        $this->signIn($owner);
+        $this->postJson($fileRoute,['version'=>1,'reason'=>$reason])->assertUnprocessable();
+        $this->postJson($fileRoute,['version'=>2,'reason'=>'Terlalu singkat'])->assertUnprocessable();
+        $this->post($fileRoute,['version'=>2,'reason'=>$reason,'evidence'=>UploadedFile::fake()->create('bukti.png',2049,'image/png')],['Accept'=>'application/json'])->assertUnprocessable();
+        $appeal=$this->post($fileRoute,['version'=>2,'reason'=>$reason,'evidence'=>UploadedFile::fake()->image('bukti.png')],['Accept'=>'application/json'])
+            ->assertCreated()->json('id');
+        $path=DB::table('banding_kos')->where('id',$appeal)->value('bukti_privat');
+        Storage::disk('local')->assertExists($path);
+        $this->assertFileDoesNotExist(public_path('storage/'.$path));
+        $evidence="/api/listing-appeals/$appeal/evidence";$decision="/api/listing-appeals/$appeal/decision";
+        $this->postJson($fileRoute,['version'=>2,'reason'=>$reason])->assertUnprocessable();
+        $this->get($evidence)->assertOk();
+        $this->postJson($decision,['status'=>'approved','note'=>'Alasan sudah cukup.'])->assertForbidden();
+        $this->signIn($other);
+        $this->get($evidence)->assertNotFound();
+        $this->getJson('/api/bootstrap')->assertJsonPath('listingAppeals',[]);
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('listingAppeals',[])->assertJsonPath('kostList',[]);
+        $this->getJson($evidence)->assertUnauthorized();
+
+        $this->signIn($admin);
+        $this->get($evidence)->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('listingAppeals.0.takedownReason',$takedownReason)
+            ->assertJsonPath('listingAppeals.0.reason',$reason)->assertJsonFragment(['link'=>'admin-listing-appeals']);
+        $this->postJson($moderateRoute,['action'=>'restore','version'=>2,'reason'=>'Diperiksa admin.'])->assertUnprocessable();
+        $this->postJson($decision,['status'=>'rejected','note'=>' '])->assertUnprocessable();
+        $this->postJson($decision,['status'=>'rejected','note'=>'Bukti belum menunjukkan fasilitas yang dimaksud.'])->assertOk();
+        $this->postJson($decision,['status'=>'approved','note'=>'Alasan sudah cukup.'])->assertUnprocessable();
+        $this->assertDatabaseHas('kos',['id'=>$id,'terlihat'=>false,'versi'=>2]);
+        $this->signIn($owner);
+        $this->getJson('/api/bootstrap')->assertJsonPath('listingAppeals.0.status','rejected')
+            ->assertJsonPath('listingAppeals.0.decisionNote','Bukti belum menunjukkan fasilitas yang dimaksud.')
+            ->assertJsonFragment(['title'=>'Banding kos ditolak']);
+        $retry=$this->postJson($fileRoute,['version'=>2,'reason'=>'Foto dan rincian fasilitas sudah diperiksa ulang.'])->assertCreated()->json('id');
+        $this->signIn($admin);
+        $this->postJson("/api/listing-appeals/$retry/decision",['status'=>'approved','note'=>'Perbaikan sesuai hasil pemeriksaan.'])->assertOk();
+        $this->assertDatabaseHas('banding_kos',['id'=>$retry,'peninjau_id'=>$admin->id,'status'=>'approved']);
+        $this->assertDatabaseHas('kos',['id'=>$id,'terlihat'=>false,'takedown_at'=>null,'versi'=>3]);
+        $this->signIn($owner);
+        $this->getJson('/api/bootstrap')->assertJsonPath('listingAppeals.0.status','approved')
+            ->assertJsonPath('listingAppeals.0.evidenceUrl',null)->assertJsonFragment(['title'=>'Banding kos disetujui']);
+        $this->postJson("/api/kos/$id/status",['action'=>'visibility'])->assertOk();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.id',(string)$id);
+
+        $this->signIn($admin);
+        $this->postJson($moderateRoute,['action'=>'takedown','version'=>4,'reason'=>'Perlu pemeriksaan iklan baru.'])->assertOk();
+        $this->signIn($owner);
+        $this->postJson($fileRoute,['version'=>2,'reason'=>$reason])->assertUnprocessable();
+        $this->postJson($fileRoute,['version'=>5,'reason'=>$reason])->assertCreated();
+    }
+
     public function test_booking_replays_are_idempotent_and_confirmation_locks_last_capacity():void
     {
         $o=$this->user('pemilik');$t=$this->user();$room=$this->room($o);$data=['roomTypeId'=>$room->id,'startDate'=>now('Asia/Jakarta')->toDateString(),'requestKey'=>(string)Str::uuid()];
@@ -504,11 +670,19 @@ class PapikosWorkflowTest extends TestCase
     public function test_notification_event_key_is_idempotent_through_outbox_and_worker_replay():void
     {
         $t=$this->user();$o=$this->user('pemilik');$events=app(BusinessEvents::class);
-        $events->notify([$t->id,$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru','Contoh pengajuan','owner-bookings');
-        $events->notify([$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru','Contoh pengajuan','owner-bookings');
+        $body='Harga baru <b>Rp 500.000</b>.';
+        $events->notify([$t->id,$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru',$body,'owner-bookings');
+        $events->notify([$t->id,$o->id],'booking:999:created','Pengajuan pemesanan baru',$body,'owner-bookings');
         $this->assertDatabaseCount('outbox',2);
-        $this->mock(MessageDelivery::class,fn($m)=>$m->shouldReceive('email')->twice()->andReturnNull());
+        config(['papikos.email_api_key'=>'test-email-key']);
+        Http::fake(['api.resend.com/emails'=>Http::response(['id'=>'notification-email'])]);
         app(OutboxWorker::class)->run();DB::table('outbox')->update(['processed_at'=>null]);app(OutboxWorker::class)->run();
+        Http::assertSentCount(2);
+        foreach (Http::recorded() as [$request]) {
+            $this->assertSame($body,$request['text']);
+            $this->assertStringContainsString(e($body),$request['html']);
+            $this->assertStringNotContainsString($body,$request['html']);
+        }
         $this->assertDatabaseCount('notifikasi',2);$this->assertDatabaseCount('pengiriman_notifikasi',2);
         foreach([$t,$o]as$user){$this->assertSame(1,DB::table('notifikasi')->where('event_key','booking:999:created:'.$user->id)->count());}
     }
@@ -718,6 +892,9 @@ class PapikosWorkflowTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));$this->signIn($t);
         $preview=$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertOk()->json();
         $this->assertSame(250000,$preview['fee']);$this->assertSame(200000,$preview['depositRefund']);$this->assertSame(950000,$preview['totalRefund']);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();
+        $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'terjadwal']);
+        $this->assertDatabaseCount('kasus_refund',0);
         $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertOk();
         $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertOk();
         $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'dibatalkan']);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'dibatalkan']);
@@ -744,7 +921,8 @@ class PapikosWorkflowTest extends TestCase
         DB::table('pemesanan')->where('id',$legacy->id)->update(['kebijakan_pembatalan_snapshot'=>null]);
         config(['papikos.scheduled_cancellation.tiers'=>[['min_days'=>1,'fee_bps'=>5000]]]);
         $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));
-        app(BookingService::class)->cancel($t,$b->id);app(BookingService::class)->cancel($t,$legacy->id);
+        $bookings=app(BookingService::class);
+        foreach ([$b,$legacy] as $booking) $bookings->cancel($t,$booking->id,$bookings->cancellationPreview($t,$booking->id)['quoteToken']);
         $result=fn($id)=>json_decode(DB::table('pemesanan')->where('id',$id)->value('hasil_pembatalan_snapshot'),true);
         $this->assertSame(250000,$result($b->id)['fee']);$this->assertSame(500000,$result($legacy->id)['fee']);
     }
@@ -759,6 +937,9 @@ class PapikosWorkflowTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-10-07 17:00:00','UTC'));
         $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$preview['quoteToken']])->assertUnprocessable();
         $this->assertDatabaseCount('kasus_refund',0);$this->assertDatabaseHas('pemesanan',['id'=>$b->id,'status'=>'terbayar']);
+        $latest=$this->getJson('/api/bookings/'.$b->id.'/cancel-preview')->assertOk()->json();
+        $this->assertSame(250000,$latest['fee']);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$latest['quoteToken']])->assertOk();
     }
     public function test_scheduled_cancellation_is_owned_and_limited_to_before_the_start_date():void
     {
@@ -776,13 +957,14 @@ class PapikosWorkflowTest extends TestCase
         $o=$this->user('pemilik');$t=$this->user();[$b,,$s]=$this->scheduledPaid($t,$o,$this->room($o));
         $this->travelTo(CarbonImmutable::parse('2026-10-09 16:59:59','UTC'));
         $this->signIn($t);
+        $quote=app(BookingService::class)->cancellationPreview($t,$b->id);
         $ran=false;
         // Commit the scheduler's work before the cancellation savepoint opens, so rejection cannot roll it back.
         DB::connection()->beforeStartingTransaction(function()use(&$ran){
             if($ran)return;$ran=true;
             $this->travelTo(CarbonImmutable::parse('2026-10-09 17:00:00','UTC'));app(MaintenanceService::class)->run();
         });
-        $this->postJson('/api/bookings/'.$b->id.'/cancel')->assertUnprocessable();$this->assertTrue($ran);
+        $this->postJson('/api/bookings/'.$b->id.'/cancel',['quoteToken'=>$quote['quoteToken']])->assertUnprocessable();$this->assertTrue($ran);
         $this->assertDatabaseHas('sewa',['id'=>$s->id,'status'=>'aktif']);$this->assertDatabaseCount('kasus_refund',0);
     }
     public function test_scheduled_cancellation_cooling_off_allocates_full_refund_once():void
@@ -790,7 +972,7 @@ class PapikosWorkflowTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
         $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-03');
         $this->travelTo(CarbonImmutable::parse('2026-10-02 04:00:00','UTC'));
-        app(BookingService::class)->cancel($t,$b->id);
+        $bookings=app(BookingService::class);$bookings->cancel($t,$b->id,$bookings->cancellationPreview($t,$b->id)['quoteToken']);
         $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
         $this->assertSame(0,$result['fee']);$this->assertSame(200000,$result['depositRefund']);$this->assertSame(1200000,$result['totalRefund']);$this->assertSame(0,$result['commissionAmount']);$this->assertTrue($result['ledgerAllocated']);
         $this->assertDatabaseHas('kasus_refund',['percobaan_id'=>$a->id,'nominal'=>1200000]);
@@ -813,7 +995,7 @@ class PapikosWorkflowTest extends TestCase
         config(['papikos.scheduled_cancellation.commission_on_fee'=>true]);
         $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-10');
         $this->travelTo(CarbonImmutable::parse('2026-10-07 16:59:59','UTC'));
-        app(BookingService::class)->cancel($t,$b->id);
+        $bookings=app(BookingService::class);$bookings->cancel($t,$b->id,$bookings->cancellationPreview($t,$b->id)['quoteToken']);
         $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
         $this->assertSame(100000,$result['fee']);$this->assertSame(5000,$result['commissionAmount']);$this->assertSame(1100000,$result['totalRefund']);
         $this->assertSame(95000,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(5000,$this->ledgerNet((int)$a->id,'komisi'));
@@ -824,15 +1006,49 @@ class PapikosWorkflowTest extends TestCase
         $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
         $o=$this->user('pemilik');$t=$this->user();[$b,$a]=$this->scheduledPaid($t,$o,$this->room($o),'2026-10-10');
         $admin=$this->user('admin');$this->signIn($admin);
-        $this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>950000,'reference'=>'BANKREF','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertOk();
+        $this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>950000,'reference'=>'BANKREF','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertUnprocessable();
+        // Reproduce a payout recorded before the scheduled-lease restriction existed.
+        $payout=DB::table('pencairan')->insertGetId(['percobaan_id'=>$a->id,'pemilik_id'=>$o->id,'nominal'=>950000,'reference'=>'LEGACY','status'=>'berhasil','paid_at'=>now()]);
+        app(\App\Services\MoneyLedger::class)->post($a->id,'payout:'.$payout,[['utang_pemilik',950000,0],['kas_gateway',0,950000]]);
         $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));
-        app(BookingService::class)->cancel($t,$b->id);
+        $bookings=app(BookingService::class);$bookings->cancel($t,$b->id,$bookings->cancellationPreview($t,$b->id)['quoteToken']);
         $result=json_decode(DB::table('pemesanan')->where('id',$b->id)->value('hasil_pembatalan_snapshot'),true);
         $this->assertSame(250000,$result['fee']);$this->assertSame(700000,$result['recoveryAmount']);
         $this->assertSame(0,$this->ledgerNet((int)$a->id,'utang_pemilik'));$this->assertSame(0,$this->ledgerNet((int)$a->id,'komisi'));
         $this->assertSame(-700000,$this->ledgerNet((int)$a->id,'koreksi'));$this->assertSame(950000,$this->ledgerNet((int)$a->id,'refund_dibayar'));
         $this->assertLedgerBalanced();
         $this->signIn($admin);$this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>1,'reference'=>'SECOND','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json'])->assertUnprocessable();
+    }
+    #[\PHPUnit\Framework\Attributes\DataProvider('cancellationRefundOutcomes')]
+    public function test_cancellation_fee_payout_depends_on_refund_outcome(string $outcome):void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-01 04:00:00','UTC'));
+        $owner=$this->user('pemilik');$tenant=$this->user();[$b,$a]=$this->scheduledPaid($tenant,$owner,$this->room($owner));
+        $this->travelTo(CarbonImmutable::parse('2026-10-08 04:00:00','UTC'));
+        $bookings=app(BookingService::class);$bookings->cancel($tenant,$b->id,$bookings->cancellationPreview($tenant,$b->id)['quoteToken']);
+        $this->signIn($this->user('admin'));
+        $submit=fn($amount)=>$this->post('/api/payouts',['attemptId'=>$a->id,'amount'=>$amount,'reference'=>'CANCEL-FEE','proof'=>UploadedFile::fake()->image('proof.jpg')],['Accept'=>'application/json']);
+        $this->getJson('/api/bootstrap')->assertJsonPath('transactions.0.payoutAvailable',0);
+        $submit(250000)->assertUnprocessable();
+        $case=DB::table('kasus_refund')->where('percobaan_id',$a->id)->value('id');
+        $route='/api/refunds/'.$case.'/decision';
+        if ($outcome==='berhasil') {
+            foreach (['disetujui','diproses'] as $status) $this->postJson($route,['status'=>$status,'reason'=>'Proses refund penyewa'])->assertOk();
+            $this->post($route,['status'=>'berhasil','reason'=>'Refund sudah ditransfer','reference'=>'REFUNDED','proof'=>UploadedFile::fake()->image('refund.jpg')],['Accept'=>'application/json'])->assertOk();
+            $this->getJson('/api/bootstrap')->assertJsonPath('transactions.0.payoutAvailable',250000);
+            $submit(250001)->assertUnprocessable();
+            $submit(250000)->assertOk();
+            $this->getJson('/api/bootstrap')->assertJsonPath('transactions.0.payoutAvailable',0);
+        } else {
+            $this->postJson($route,['status'=>'ditolak','reason'=>'Perlu penyelesaian terpisah'])->assertOk();
+            $this->getJson('/api/bootstrap')->assertJsonPath('transactions.0.payoutAvailable',0);
+            $submit(250000)->assertUnprocessable();
+            $this->assertDatabaseCount('pencairan',0);
+        }
+    }
+    public static function cancellationRefundOutcomes():array
+    {
+        return [['berhasil'],['ditolak']];
     }
     public function test_scheduled_cancellation_invalid_payment_or_refund_conflict_leaves_allocation_untouched():void
     {
@@ -846,15 +1062,39 @@ class PapikosWorkflowTest extends TestCase
     public function test_review_requires_a_completed_owned_lease_and_moderation_recalculates_public_rating():void
     {
         $o=$this->user('pemilik');$t=$this->user();$admin=$this->user('admin');$r=$this->room($o);[$b,$a,$s]=$this->paid($t,$o,$r);$this->signIn($t);
-        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertUnprocessable();DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
-        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertOk();$this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Ulasan ganda'])->assertUnprocessable();
-        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.rating',5);$this->signIn($admin);$review=DB::table('ulasan')->first();$this->postJson('/api/reviews/'.$review->id.'/moderation',['visible'=>false,'reason'=>'Melanggar ketentuan','version'=>1])->assertOk();$this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.reviewCount',0);
+        $this->getJson('/api/bootstrap')->assertJsonPath('bookings.0.canReview',false);
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertUnprocessable();
+        DB::table('sewa')->where('id',$s->id)->update(['status'=>'selesai','tanggal_keluar_aktual'=>now('Asia/Jakarta')->toDateString()]);
+        $this->getJson('/api/bootstrap')->assertJsonPath('bookings.0.canReview',true);
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Kamar nyaman'])->assertOk();
+        $this->postJson('/api/reviews',['bookingId'=>$b->id,'rating'=>5,'comment'=>'Ulasan ganda'])->assertUnprocessable();
+        $review=DB::table('ulasan')->first();$timestamp=DB::table('audit_log')->where('objek','ulasan:'.$review->id)->where('aksi','beri_ulasan')->value('created_at');$this->assertNotNull($timestamp);
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.rating',5)->assertJsonPath('reviews.0.createdAt',\Carbon\CarbonImmutable::parse($timestamp,'UTC')->toIso8601String());
+        $route='/api/reviews/'.$review->id.'/moderation';
+        $this->postJson($route,['visible'=>false,'reason'=>'Melanggar ketentuan','version'=>1])->assertForbidden();
+        $this->signIn($admin);$this->postJson($route,['visible'=>false,'reason'=>'Melanggar ketentuan','version'=>1])->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.reviewCount',0)
+            ->assertJsonPath('reviews.0.moderationReason','Melanggar ketentuan')->assertJsonPath('reviews.0.isVisible',false);
+        $this->signIn($t);$this->getJson('/api/bootstrap')->assertJsonPath('reviews',[])->assertJsonPath('bookings.0.canReview',false);
+        $this->signIn($admin);$this->postJson($route,['visible'=>true,'reason'=>'Sudah ditinjau kembali','version'=>1])->assertUnprocessable();
+        $this->postJson($route,['visible'=>true,'reason'=>'Sudah ditinjau kembali','version'=>2])->assertOk();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.reviewCount',1)->assertJsonPath('kostList.0.rating',5)
+            ->assertJsonPath('reviews.0.isVisible',true)->assertJsonPath('reviews.0.moderationReason',null);
     }
     public function test_complaint_evidence_is_private_and_unrelated_users_cannot_download_it():void
     {
         $o=$this->user('pemilik');$t=$this->user();$other=$this->user();$r=$this->room($o);$b=$this->booking($t,$r);$this->signIn($t);
         $this->post('/api/complaints',['bookingId'=>$b->id,'description'=>'Fasilitas kamar perlu diperbaiki','files'=>[UploadedFile::fake()->image('bukti.jpg')]],['Accept'=>'application/json'])->assertOk();$e=DB::table('bukti_pengaduan')->first();$this->get('/api/evidence/'.$e->id)->assertOk();
+        $this->getJson('/api/bootstrap')->assertJsonPath('disputes.0.reportedUserName',$o->nama)->assertJsonPath('disputes.0.description','Fasilitas kamar perlu diperbaiki');
         $this->signIn($other);$this->getJson('/api/evidence/'.$e->id)->assertForbidden();$this->postJson('/api/complaints',['bookingId'=>$b->id,'description'=>'Bukan transaksi milik saya'])->assertForbidden();
+        $admin=$this->user('admin');$this->signIn($admin);
+        $decision=['status'=>'resolved','note'=>'Pemilik telah memperbaiki fasilitas.','version'=>1];
+        $this->postJson("/api/complaints/{$e->pengaduan_id}/decision",$decision)->assertOk();
+        $this->postJson("/api/complaints/{$e->pengaduan_id}/decision",$decision)->assertUnprocessable();
+        $this->signIn($t);$this->getJson('/api/bootstrap')->assertJsonPath('disputes.0.status','resolved')
+            ->assertJsonPath('disputes.0.adminNotes',$decision['note']);
+        $this->get('/api/evidence/'.$e->id)->assertOk();
     }
     public function test_outbox_failure_does_not_rollback_business_and_notification_read_is_scoped():void
     {

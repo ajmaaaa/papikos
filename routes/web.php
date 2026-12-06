@@ -1,14 +1,19 @@
 <?php
-use App\Http\Controllers\{AuthController,MarketplaceController,FinanceController};
+use App\Http\Controllers\{AuthController,AvatarController,MarketplaceController,FinanceController,ListingPhotoController,ListingAppealController};
+use App\Services\ListingPhoto;
 use Illuminate\Support\Facades\Route;
 Route::get('/api/bootstrap',[MarketplaceController::class,'state'])->middleware('throttle:120,1');
-Route::get('/api/auth/captcha',[AuthController::class,'captcha'])->middleware('throttle:60,1');
-Route::post('/api/auth/login',[AuthController::class,'login'])->middleware('throttle:30,1');
-Route::post('/api/auth/register',[AuthController::class,'register'])->middleware('throttle:10,10');
-Route::post('/api/auth/otp',[AuthController::class,'verifyCode'])->middleware('throttle:20,5');
-Route::post('/api/auth/otp/resend',[AuthController::class,'resend'])->middleware('throttle:2,1');
-Route::post('/api/auth/forgot-password',[AuthController::class,'forgot'])->middleware('throttle:5,15');
-Route::post('/api/auth/reset-password',[AuthController::class,'reset'])->middleware('throttle:10,15');
+Route::get('/api/media/kos/{owner}/{filename}',[ListingPhotoController::class,'show'])
+    ->whereNumber('owner')->where('filename',ListingPhoto::NAME)->middleware('throttle:300,1,kos-photo-view:');
+Route::post('/api/auth/login',[AuthController::class,'login'])->middleware('throttle:30,1,password-login:')->block(30,5);
+Route::post('/api/auth/register',[AuthController::class,'register'])->middleware('throttle:10,10,register:');
+Route::post('/api/auth/otp',[AuthController::class,'confirmLoginOtp'])->middleware('throttle:20,5,login-otp:')->block(30,5);
+Route::post('/api/auth/otp/resend',[AuthController::class,'resend'])->middleware('throttle:2,1,login-otp-resend:')->block(30,5);
+Route::post('/api/auth/google',[AuthController::class,'googleStart'])->middleware(['guest','throttle:10,1,google-start:'])->block(30,5);
+Route::post('/api/auth/google/complete',[AuthController::class,'googleComplete'])->middleware(['guest','throttle:10,1,google-signup:'])->block(30,5);
+Route::get('/auth/google/callback',[AuthController::class,'googleCallback'])->middleware('throttle:20,1,google-callback:')->block(30,5);
+Route::post('/api/auth/forgot-password',[AuthController::class,'forgot'])->middleware('throttle:5,15,forgot-password:');
+Route::post('/api/auth/reset-password',[AuthController::class,'reset'])->middleware('throttle:10,15,reset-password:');
 Route::post('/api/payments/midtrans/webhook',[MarketplaceController::class,'webhook'])->middleware('throttle:300,1');
 Route::middleware(['active','throttle:120,1'])->group(function(){
     Route::get('/api/reports',[FinanceController::class,'report']);
@@ -17,16 +22,22 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
     Route::get('/api/deposit-evidence/{id}',[FinanceController::class,'depositEvidence'])->whereNumber('id');
     Route::get('/api/payout-evidence/{id}',[FinanceController::class,'payoutEvidence'])->whereNumber('id');
     Route::post('/api/auth/logout',[AuthController::class,'logout']);
-    Route::post('/api/profile/complete',[AuthController::class,'complete'])->middleware('throttle:5,10,complete-profile');
+    Route::post('/api/profile/google',[AuthController::class,'googleStart'])->middleware('throttle:10,1,google-link:')->block(30,5);
     Route::put('/api/saved-kos/{id}',[MarketplaceController::class,'saveFavorite'])->whereNumber('id');
     Route::delete('/api/saved-kos/{id}',[MarketplaceController::class,'removeFavorite'])->whereNumber('id');
-    Route::patch('/api/profile',[AuthController::class,'profile']);
+    Route::patch('/api/profile',[AuthController::class,'profile'])->middleware('throttle:8,1,profile-update:')->block(30,5);
+    Route::get('/api/profile/avatar',[AvatarController::class,'show'])->name('profile.avatar.show');
+    Route::post('/api/profile/avatar',[AvatarController::class,'store'])->middleware('throttle:8,1,avatar-update:');
+    Route::delete('/api/profile/avatar',[AvatarController::class,'destroy']);
     Route::post('/api/profile/password',[AuthController::class,'password']);
     Route::post('/api/profile/contact',[AuthController::class,'verifyCode']);
     Route::post('/api/bookings',[MarketplaceController::class,'createBooking']);
     Route::get('/api/bookings/{id}/cancel-preview',[MarketplaceController::class,'cancelPreview'])->whereNumber('id');
     Route::post('/api/kos',[MarketplaceController::class,'saveKos']);
-    Route::post('/api/media/photos',[MarketplaceController::class,'photo']);
+    Route::post('/api/kos/{id}/appeals',[ListingAppealController::class,'store'])->whereNumber('id')->middleware('throttle:10,1,kos-appeal:');
+    Route::post('/api/listing-appeals/{id}/decision',[ListingAppealController::class,'decide'])->whereNumber('id');
+    Route::get('/api/listing-appeals/{id}/evidence',[ListingAppealController::class,'evidence'])->whereNumber('id');
+    Route::post('/api/media/photos',[ListingPhotoController::class,'store'])->middleware('throttle:20,1,kos-photo-upload:');
     Route::post('/api/reviews',[MarketplaceController::class,'review']);
     Route::post('/api/complaints',[MarketplaceController::class,'complaint']);
     Route::post('/api/notifications/read',[MarketplaceController::class,'notification']);
@@ -34,6 +45,7 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
         'bookings/{id}/decision'=>'respondBooking','bookings/{id}/cancel'=>'cancelBooking',
         'invoices/{id}/checkout'=>'checkout','invoices/{id}/status'=>'paymentStatus',
         'kos/{id}/status'=>'kosStatus','kos/{id}/verification'=>'verifyKos','users/{id}/status'=>'userStatus',
+        'kos/{id}/moderation'=>'moderateKos',
         'bookings/{id}/exit'=>'exitRequest','bookings/{id}/exit-decision'=>'exitDecision',
         'bookings/{id}/exit-withdraw'=>'exitWithdraw',
         'bookings/{id}/exit-physical'=>'exitPhysical','bookings/{id}/deposit'=>'deposit',
@@ -47,4 +59,4 @@ Route::middleware(['active','throttle:120,1'])->group(function(){
     Route::get('/api/receipts/{id}',[MarketplaceController::class,'receipt'])->whereNumber('id');
 });
 Route::view('/reset-password/{token}','app')->where('token','[A-Za-z0-9]{64}');
-Route::view('/{path?}','app')->where('path','(?!api(?:/|$)).*')->name('login');
+Route::view('/{path?}','app')->where('path','(?!\.|(?:api|storage)(?:/|$))(?!.*\/\.).*')->name('login');

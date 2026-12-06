@@ -26,7 +26,6 @@ class KosManagementTest extends TestCase
     {
         parent::setUp();
         $this->withCredentials();
-        Storage::fake('public');
         Storage::fake('local');
         config([
             'papikos.midtrans.server_key'  => 'test-server-key',
@@ -60,20 +59,12 @@ class KosManagementTest extends TestCase
         return Pengguna::findOrFail($id);
     }
 
-    private function captcha(): string
-    {
-        $r = $this->getJson('/api/auth/captcha')->assertOk()->json();
-        preg_match_all('/\d+/', $r['question'], $m);
-        return (string) array_sum($m[0]);
-    }
-
     private function signIn(Pengguna $u): void
     {
         Auth::logout();
         $this->postJson('/api/auth/login', [
             'identifier' => $u->email,
             'password'   => 'password123',
-            'captcha'    => $this->captcha(),
         ])->assertOk();
         $this->withCookie(config('session.cookie'), session()->getId());
     }
@@ -82,23 +73,13 @@ class KosManagementTest extends TestCase
     private function fakeStoredPhoto(Pengguna $owner): string
     {
         $path = 'kos/' . $owner->id . '/test-' . $this->serial . '.jpg';
-        Storage::disk('public')->put($path, 'fake-content');
-        return '/storage/' . $path;
-    }
-
-    /** Kembalikan file UploadedFile berisi JPEG minimal (tanpa GD) untuk tes upload. */
-    private function fakeJpegFile(string $name = 'foto.jpg'): \Illuminate\Http\UploadedFile
-    {
-        // Minimal JPEG: SOI + APP0 marker – cukup bagi finfo mendeteksi image/jpeg
-        $tmp = tempnam(sys_get_temp_dir(), 'jpg');
-        file_put_contents($tmp, "\xFF\xD8\xFF\xE0" . str_repeat("\x00", 16));
-        return new \Illuminate\Http\UploadedFile($tmp, $name, 'image/jpeg', null, true);
+        Storage::disk('local')->put($path, 'fake-content');
+        return '/api/media/' . $path;
     }
 
     /** Payload default yang valid untuk POST /api/kos. */
     private function kosPayload(Pengguna $owner, array $overrides = []): array
     {
-        $photoUrl = $this->fakeStoredPhoto($owner);
         // array_merge (bukan recursive) agar override seperti roomTypes:[] menimpa penuh
         return array_merge([
             'name'              => 'Kos Ujian',
@@ -111,7 +92,7 @@ class KosManagementTest extends TestCase
             'rules'             => ['Dilarang merokok', 'Tamu hingga pukul 21.00'],
             'lat'               => 0.89848,
             'lng'               => 104.46912,
-            'images'            => [$photoUrl],
+            'images'            => $overrides['images'] ?? [$this->fakeStoredPhoto($owner)],
             'generalFacilities' => ['Parkir', 'CCTV'],
             'roomTypes'         => [[
                 'id'            => null,
@@ -149,25 +130,88 @@ class KosManagementTest extends TestCase
 
     // ─── Tes 2: Foto kos dapat diupload dan URL dikembalikan ─────────────────
 
-    public function test_foto_kos_dapat_diupload_dan_url_dikembalikan(): void
+    public function test_foto_baru_disimpan_privat_dan_hanya_publik_setelah_disetujui(): void
     {
         $owner = $this->user('pemilik');
+        $admin = $this->user('admin');
+        $anotherOwner = $this->user('pemilik');
         $this->signIn($owner);
 
-        // Gunakan fakeJpegFile() agar tidak bergantung ekstensi GD
-        $file = $this->fakeJpegFile('foto_kos.jpg');
+        $jpeg = UploadedFile::fake()->image('camera.jpg', 40, 30)->get();
+        $metadata = 'Exif' . "\0\0" . 'fixture GPS metadata';
+        $file = UploadedFile::fake()->createWithContent('camera.jpg', substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($metadata) + 2) . $metadata . substr($jpeg, 2));
+        $url = $this->post('/api/media/photos', ['photos' => [$file]], ['Accept' => 'application/json'])->assertOk()->json('urls.0');
+        $key = substr($url, strlen('/api/media/'));
+        $this->assertStringStartsWith("/api/media/kos/{$owner->id}/", $url);
+        Storage::disk('local')->assertExists($key);
+        $this->assertStringNotContainsString($metadata, Storage::disk('local')->get($key));
+        $this->assertFileDoesNotExist(public_path('storage/' . $key));
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
-        $r = $this->post(
-            '/api/media/photos',
-            ['photos' => [$file]],
-            ['Accept' => 'application/json']
-        )->assertOk();
+        $this->signIn($admin);
+        $this->get($url)->assertNotFound(); // Unattached upload belongs to its owner only.
+        $this->signIn($anotherOwner);
+        $this->get($url)->assertNotFound();
+        $this->postJson('/api/kos', $this->kosPayload($anotherOwner, ['images' => [$url]]))->assertUnprocessable();
 
-        $urls = $r->json('urls');
-        $this->assertCount(1, $urls);
-        $this->assertStringStartsWith('/storage/kos/' . $owner->id . '/', $urls[0]);
-        // File harus benar-benar ada di disk
-        Storage::disk('public')->assertExists(substr($urls[0], strlen('/storage/')));
+        $this->signIn($owner);
+        $id = $this->postJson('/api/kos', $this->kosPayload($owner, ['images' => [$url]]))->assertOk()->json('id');
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->get($url)->assertNotFound();
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList', [])->assertJsonPath('users', []);
+
+        $this->signIn($admin);
+        $this->get($url)->assertOk();
+        $this->postJson("/api/kos/$id/verification", ['status' => 'verified', 'version' => 1])->assertOk();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->getJson('/api/bootstrap')->assertJsonPath('kostList.0.images', [$url])->assertJsonPath('users', [])
+            ->assertJsonMissing(['email' => $owner->email])->assertJsonMissing(['phone' => $owner->hp]);
+
+        $this->signIn($owner);
+        $this->postJson("/api/kos/$id/status", ['action' => 'visibility'])->assertOk();
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->get($url)->assertNotFound();
+
+        $this->signIn($owner);
+        $this->postJson("/api/kos/$id/status", ['action' => 'visibility'])->assertOk();
+        $newUrl = $this->post('/api/media/photos', ['photos' => [UploadedFile::fake()->image('new.png')]], ['Accept' => 'application/json'])
+            ->assertOk()->json('urls.0');
+        $payload = $this->kosPayload($owner, ['images' => [$url, $newUrl], 'version' => 4]);
+        $payload['roomTypes'][0]['id'] = (int) DB::table('tipe_kamar')->where('kos_id', $id)->value('id');
+        $this->putJson("/api/kos/$id", $payload)->assertOk();
+        $this->assertDatabaseHas('kos', ['id' => $id, 'verifikasi' => 'menunggu', 'terlihat' => false, 'versi' => 5]);
+        $this->postJson('/api/auth/logout')->assertOk();
+        $this->get($newUrl)->assertNotFound();
+        $this->signIn($admin);
+        $this->get($newUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_galeri_menampilkan_foto_yang_disimpan_sesuai_urutan_tanpa_duplikat(): void
+    {
+        $owner = $this->user('pemilik');
+        $admin = $this->user('admin');
+        $this->signIn($owner);
+        $photos = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $path = "kos/{$owner->id}/galeri-$i.jpg";
+            Storage::disk('local')->put($path, 'image');
+            $photos[] = '/api/media/' . $path;
+        }
+        $this->postJson('/api/kos', $this->kosPayload($owner, ['images' => [...$photos, $photos[0] . '.jpg']]))
+            ->assertUnprocessable()->assertJsonValidationErrors('images');
+        $this->postJson('/api/kos', $this->kosPayload($owner, ['images' => [$photos[0], $photos[0]]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('images.1');
+
+        $id = $this->postJson('/api/kos', $this->kosPayload($owner, ['images' => $photos]))->assertOk()->json('id');
+        $this->signIn($admin);
+        $this->postJson("/api/kos/$id/verification", ['status' => 'verified', 'version' => 1])->assertOk();
+        // Historical records could contain duplicates or blank photo URLs.
+        DB::table('foto_kos')->insert([
+            ['kos_id' => $id, 'url' => $photos[3], 'urutan' => 10],
+            ['kos_id' => $id, 'url' => ' ', 'urutan' => 11],
+        ]);
+        $this->getJson('/api/bootstrap')->assertOk()->assertJsonPath('kostList.0.images', $photos);
     }
 
     // ─── Tes 3: saveKos menolak field wajib yang kosong ──────────────────────
@@ -196,6 +240,16 @@ class KosManagementTest extends TestCase
         // district tidak valid
         $this->postJson('/api/kos', $this->kosPayload($owner, ['district' => 'Kecamatan Tidak Ada']))
             ->assertUnprocessable();
+    }
+
+    public function test_url_bebas_dan_berkas_rusak_ditolak(): void
+    {
+        $owner = $this->user('pemilik');
+        $this->signIn($owner);
+        $this->postJson('/api/kos', $this->kosPayload($owner, ['images' => ['https://example.test/image.jpg']]))->assertUnprocessable();
+        $file = UploadedFile::fake()->createWithContent('broken.jpg', "\xFF\xD8\xFF\xE0" . str_repeat("\0", 16));
+        $this->post('/api/media/photos', ['photos' => [$file]], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->assertSame([], Storage::disk('local')->allFiles('kos'));
     }
 
     // ─── Tes 4: saveKos menolak nama tipe kamar duplikat ─────────────────────

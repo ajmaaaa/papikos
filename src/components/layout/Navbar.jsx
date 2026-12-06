@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { navigateNotification } from '../../lib/notificationNavigation';
 import Button from '../common/Button';
+import UserAvatar from '../common/UserAvatar';
 import {
   Home,
   Search,
@@ -10,7 +11,6 @@ import {
   LogOut,
   ChevronDown,
   LayoutDashboard,
-  ShieldCheck,
   Building2,
   CreditCard,
   AlertTriangle,
@@ -27,7 +27,6 @@ export default function Navbar() {
     navigate,
     openModal,
     logout,
-    switchRole,
     notifications,
     markNotificationAsRead,
     markAllNotificationsAsRead,
@@ -48,7 +47,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 h-[72px] bg-white/90 shadow-[0_8px_30px_rgba(27,55,50,.07)] backdrop-blur-xl">
-      <div className="w-full h-full px-5 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 flex items-center justify-between gap-6">
+      <div className="flex h-full w-full items-center justify-between gap-6 px-5 sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-2 md:px-5 lg:gap-4 lg:px-12 xl:px-16 2xl:px-20">
         {/* Brand Logo */}
         <div
           onClick={() => {
@@ -56,7 +55,7 @@ export default function Navbar() {
             else if (role === 'admin') navigate('admin-dashboard');
             else navigate('home');
           }}
-          className="flex items-center gap-2.5 cursor-pointer flex-shrink-0 select-none group"
+          className="group flex flex-shrink-0 cursor-pointer select-none items-center gap-2.5 md:justify-self-start"
         >
           <Building2 className="h-7 w-7 text-[#0b5f58] transition-transform group-hover:-rotate-3" strokeWidth={2.4} />
           <div className="flex items-center gap-2">
@@ -67,7 +66,7 @@ export default function Navbar() {
         </div>
 
         {/* Center Navigation Links - Strictly Role-Based */}
-        <nav aria-label="Navigasi Utama" className="hidden md:flex items-center gap-1 rounded-2xl bg-[#f3f6f4] p-1.5">
+        <nav aria-label="Navigasi Utama" className="hidden items-center gap-1 whitespace-nowrap rounded-2xl bg-[#f3f6f4] p-1.5 md:flex md:justify-self-center md:max-lg:[&_button]:gap-1 md:max-lg:[&_button]:px-1.5 md:max-lg:[&_button]:text-[11px]">
           {/* Tenant & Guest Links */}
           {(role === 'tenant' || role === 'guest') && (
             <>
@@ -195,7 +194,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Actions - Strictly Role-Based */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 md:justify-self-end">
           {/* Quick Search on Mobile */}
           <button
             onClick={() => navigate('search')}
@@ -209,7 +208,7 @@ export default function Navbar() {
           {role === 'owner' && (
             <button
               onClick={() => openModal('kosForm')}
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-[8px] bg-[#0F766E] hover:bg-[#0B5C56] text-white text-[13px] font-bold transition-colors cursor-pointer shadow-sm"
+              className="hidden sm:flex md:hidden xl:flex items-center gap-1.5 whitespace-nowrap px-4 py-2 rounded-[8px] bg-[#0F766E] hover:bg-[#0B5C56] text-white text-[13px] font-bold transition-colors cursor-pointer shadow-sm"
             >
               <span>+ Pasang Kos Baru</span>
             </button>
@@ -341,18 +340,22 @@ export default function Navbar() {
           ) : (
             <div className="relative">
               <button
+                data-testid="navbar-user-menu"
+                aria-label={`Menu akun ${currentUser.name}`}
+                aria-expanded={isUserMenuOpen}
                 onClick={() => {
                   setIsUserMenuOpen(!isUserMenuOpen);
                   setIsNotifOpen(false);
                 }}
                 className="flex items-center gap-2.5 py-1.5 pl-1 pr-0.5 rounded-xl hover:bg-[#f4f7f5] transition-colors cursor-pointer"
               >
-                <img
-                  src={currentUser.avatar}
-                  alt={currentUser.name}
-                  className="w-9 h-9 rounded-full object-cover shadow-sm"
+                <UserAvatar
+                  user={currentUser}
+                  size="sm"
+                  className="shadow-sm"
+                  data-testid="navbar-avatar"
                 />
-                <div className="text-left hidden sm:block">
+                <div className="hidden text-left sm:block md:hidden 2xl:block">
                   <div className="text-[13px] font-bold text-[#18181B] leading-tight max-w-[120px] truncate">
                     {currentUser.name}
                   </div>
@@ -370,17 +373,12 @@ export default function Navbar() {
                     <div className="text-[12px] text-[#3F3F46] truncate">
                       {currentUser.email}
                     </div>
-                    {currentUser.identityVerified && (
-                      <div className="mt-1 flex items-center gap-1 text-[11px] text-[#166534] font-bold">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Identitas terverifikasi</span>
-                      </div>
-                    )}
                   </div>
 
 
 
                   <button
+                    data-testid="navbar-profile-link"
                     onClick={() => {
                       openModal('profile');
                       setIsUserMenuOpen(false);

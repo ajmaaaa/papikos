@@ -8,13 +8,12 @@ LAMPP/XAMPP Linux biasanya dipasang pada `/opt/lampp`. Pemasangannya dan konfigu
 
 ```sh
 /opt/lampp/bin/php artisan migrate
-/opt/lampp/bin/php artisan db:seed
-/opt/lampp/bin/php artisan storage:link
 npm run build
 /opt/lampp/bin/php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-`db:seed` digunakan hanya untuk demonstrasi lokal. Jika Composer dijalankan menggunakan PHP LAMPP, panggil `/opt/lampp/bin/php /path/ke/composer install` sesuai lokasi executable Composer. Direktori `storage` dan `bootstrap/cache` harus dapat ditulis oleh proses PHP.
+Untuk demo di database lokal kosong, jalankan `/opt/lampp/bin/php artisan db:seed --class=PapikosDemoSeeder`. Jika Composer dijalankan menggunakan PHP LAMPP, panggil `/opt/lampp/bin/php /path/ke/composer install`. Direktori `storage` dan `bootstrap/cache` harus dapat ditulis oleh proses PHP.
+Foto kos dan berkas privat tidak memerlukan `storage:link`. Pada instalasi lama, jalankan migrasi lalu lepaskan symlink bawaan `public/storage`.
 
 Untuk Apache LAMPP, aktifkan `mod_rewrite`, izinkan `.htaccess`, lalu tambahkan VirtualHost pada konfigurasi Apache yang dimuat. Gunakan direktori `public`:
 

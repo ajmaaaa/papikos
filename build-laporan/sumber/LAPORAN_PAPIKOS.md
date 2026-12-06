@@ -17,7 +17,7 @@ Kelompok 6
 
 PAPIKOS mempertemukan pencari dan pemilik kos di Tanjungpinang. Analisis kebutuhan disajikan lebih dahulu, diikuti aturan bisnis, use case, sequence diagram (SQ), activity diagram (AD), dan relasi antar tabel (RAT). Diagram dikelompokkan berdasarkan jenis; sequence dan activity tidak diselang-selingkan.
 
-Registrasi dan login terpisah. Logout dan reset tetap memiliki kondisi sendiri; perubahan profil dan ganti sandi disatukan pada tujuan pengelolaan akun setelah login. Katalog berisi 17 tujuan utama dan dua perilaku pendukung, total 19 use case. Operasi profil/sandi, pemesanan, ulasan dan pengaduan dijelaskan sebagai skenario dalam tujuan yang sama. Verifikasi identitas dan OTP menjadi subperilaku Verifikasi akun. SQ dan AD dibuat per skenario yang memerlukan penjelasan tersendiri; UML tidak mewajibkan satu pasangan diagram untuk setiap oval. Satu UCD lengkap menyajikan seluruh use case dalam satu gambar; satu RAT lengkap memuat 30 tabel.
+Registrasi dan login terpisah. Logout dan reset tetap memiliki kondisi sendiri; perubahan profil, ganti sandi, dan Tautkan Google disatukan pada tujuan pengelolaan akun setelah login. Katalog berisi 17 tujuan utama dan dua perilaku pendukung, total 19 use case. Operasi profil/sandi, pemesanan, ulasan dan pengaduan dijelaskan sebagai skenario dalam tujuan yang sama. OTP email saat login menjadi extension Login ketika fitur diaktifkan; verifikasi kontak tetap terpisah dan opsional. SQ dan AD dibuat per skenario yang memerlukan penjelasan tersendiri; UML tidak mewajibkan satu pasangan diagram untuk setiap oval. Satu UCD lengkap menyajikan seluruh use case dalam satu gambar; satu RAT lengkap memuat 30 tabel.
 
 Teks laporan, tabel dan judul memakai Times New Roman 12 pt. Teks diagram pada SVG sumber berukuran 16 px, setara 12 pt pada skala asli. Gambar pada Word merupakan pratinjau yang dapat mengecil; PDF laporan dan SVG sumber menjadi acuan membaca diagram. Pembesaran tidak mengurangi ketajaman SVG dan PDF vektor.
 
@@ -31,12 +31,12 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 
 | Kode | Fitur | Deskripsi | Prioritas |
 |---|---|---|---|
-| FR01 | Registrasi akun | Sistem menyediakan registrasi singkat untuk Penyewa dan Pemilik Kos: nama, email unik, kata sandi dan peran, disertai CAPTCHA. Akun langsung dapat login tanpa NIK atau nomor HP. | Wajib |
-| FR02 | Verifikasi identitas | Identitas dilengkapi melalui pengaturan akun atau sebelum pengajuan kos: nama sesuai KTP dan NIK diverifikasi melalui layanan identitas. NIK unik dan terenkripsi; profil belum lengkap tidak boleh mengajukan kos, tetapi tetap dapat login dan menyimpan pilihan. | Wajib |
-| FR03 | Verifikasi nomor HP | OTP memverifikasi nomor HP ketika melengkapi akun atau mengganti kontak. OTP sekali pakai, memiliki tenggat dan batas percobaan. Pengajuan memerlukan identitas dan HP terverifikasi. | Penting |
-| FR04 | Login | Pengguna masuk menggunakan email/nomor HP dan kata sandi, lalu diarahkan ke dasbor sesuai perannya. | Wajib |
+| FR01 | Registrasi akun | Sistem menyediakan registrasi singkat untuk Penyewa dan Pemilik Kos: nama, email unik, kata sandi dan peran, disertai CAPTCHA. Akun langsung aktif dan dapat login tanpa NIK, nomor HP, atau OTP aktivasi. | Wajib |
+| FR02 | Tautkan akun Google | Pengguna dengan akun lokal aktif dapat menautkan akun Google dari Pengaturan Akun bila email Google terverifikasi sama dengan email akun. Proses memakai state dan PKCE; penautan tidak membuat akun baru, tidak mengganti email, dan satu identitas Google hanya boleh tertaut ke satu akun. Tautan yang ada dapat dipakai untuk login SSO. | Wajib |
+| FR03 | Verifikasi kontak | OTP memverifikasi email atau nomor HP baru ketika pengguna mengganti kontak melalui Pengaturan Akun. OTP sekali pakai, berlaku 5 menit, memiliki batas percobaan dan jeda kirim ulang. Verifikasi kontak bersifat opsional dan terpisah dari syarat pengajuan pemesanan. | Penting |
+| FR04 | Login | Pengguna masuk dengan email dan kata sandi disertai CAPTCHA. Bila OTP email diaktifkan, sesi baru dibuat hanya setelah kode 6 digit diverifikasi; kode sekali pakai, berlaku 5 menit, dengan batas percobaan dan jeda kirim ulang. Akun yang sudah menautkan Google dapat masuk melalui Google tanpa OTP; login Google tidak mendaftarkan atau menautkan akun otomatis. | Wajib |
 | FR05 | Logout | Pengguna dapat keluar dari sistem dan sesi diakhiri. | Wajib |
-| FR06 | Kelola profil dan kata sandi | Pengaturan akun menampilkan status kelengkapan dan formulir nama sesuai KTP, NIK serta HP. Pengguna dapat mengubah profil dan sandi; perubahan nama memerlukan verifikasi identitas ulang. NIK tersimpan dan peran tidak dapat diganti sendiri. Perubahan kontak diverifikasi; perubahan sandi mencabut sesi lama. | Wajib |
+| FR06 | Kelola profil dan kata sandi | Pengaturan akun menampilkan nama, email, HP, status verifikasi kontak, dan status tautan Google. Pengguna dapat mengubah profil dan sandi; perubahan email/HP baru berlaku setelah OTP kontak baru diverifikasi, dan perubahan email memutus tautan Google. Data NIK lama tidak ditampilkan atau diubah; peran tidak dapat diganti sendiri. Perubahan sandi mencabut sesi lama. | Wajib |
 | FR07 | Kelola pengguna | Admin dapat melihat pengguna serta mengaktifkan/nonaktifkan akun dengan alasan dan audit. Penonaktifan mencabut sesi, tidak menghapus transaksi/hunian; admin terakhir tidak dapat dinonaktifkan. | Wajib |
 
 ### Pengelolaan Kos (Fitur 2)
@@ -58,14 +58,14 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | FR15 | Menu telusur kos | Sistem menampilkan daftar kos yang telah tayang dan dapat ditelusuri melalui menu kategori (tipe kos, rentang harga, dan kecamatan). | Wajib |
 | FR16 | Pencarian kata kunci | Penyewa dapat mencari kos berdasarkan nama kos, alamat, atau kawasan. | Wajib |
 | FR17 | Filter dan pengurutan | Hasil pencarian dapat difilter (harga, tipe, fasilitas, ketersediaan) dan diurutkan (harga, terbaru, jarak, rating). | Wajib |
-| FR18 | Pencarian jarak terdekat | Sistem mengurutkan berdasarkan jarak garis lurus Haversine dari koordinat pengguna dengan izin geolokasi atau titik acuan. Jarak ditampilkan dalam kilometer dengan satu desimal dan label jarak garis lurus; Satu Maps/OSM menyediakan tampilan peta, bukan otomatis API kalkulasi jarak. Jika izin ditolak, pengguna dapat memilih titik acuan. | Wajib |
-| FR19 | Detail kos | Sistem menampilkan detail kos: foto, fasilitas, harga, peraturan, lokasi pada peta Satu Maps, ketersediaan kamar, kontak pemilik, serta rata-rata rating dan jumlah ulasan. Setelah login, pengguna dapat menyimpan/menghapus kos pilihan dan melihat Kos Tersimpan; pilihan disimpan per akun di database dan tetap ada setelah logout/login. | Wajib |
+| FR18 | Pencarian jarak terdekat | Sistem mengurutkan berdasarkan jarak garis lurus Haversine dari koordinat pengguna dengan izin geolokasi atau titik acuan. Jarak ditampilkan dalam kilometer dengan satu desimal dan label jarak garis lurus; Leaflet/OpenStreetMap menyediakan tampilan peta, bukan API kalkulasi jarak otomatis. Jika izin ditolak, pengguna dapat memilih titik acuan. | Wajib |
+| FR19 | Detail kos | Sistem menampilkan detail kos: foto, fasilitas, harga, peraturan, lokasi pada peta Leaflet/OpenStreetMap, ketersediaan kamar, kontak pemilik, serta rata-rata rating dan jumlah ulasan. Setelah login, pengguna dapat menyimpan/menghapus kos pilihan dan melihat Kos Tersimpan; pilihan disimpan per akun di database dan tetap ada setelah logout/login. | Wajib |
 
 ### Pemesanan dan Konfirmasi Ketersediaan (Fitur 3)
 
 | Kode | Fitur | Deskripsi | Prioritas |
 |---|---|---|---|
-| FR20 | Pengajuan pemesanan | Penyewa aktif yang login memilih tipe kamar dan tanggal mulai tidak di masa lalu, lalu mengajukan untuk kos yang masih tayang dan memiliki kapasitas saat ini. Pengajuan idempoten berstatus menunggu_konfirmasi; belum membuat tagihan atau menahan kamar. Harga, deposit, komisi, dan kebijakan disalin sebagai snapshot. | Wajib |
+| FR20 | Pengajuan pemesanan | Penyewa aktif yang login memilih tipe kamar dan tanggal mulai tidak di masa lalu, lalu mengajukan untuk kos yang masih tayang dan memiliki kapasitas saat ini. Tidak ada syarat KTP, NIK, atau verifikasi HP. Pengajuan idempoten berstatus menunggu_konfirmasi; belum membuat tagihan atau menahan kamar. Harga, deposit, komisi, dan kebijakan disalin sebagai snapshot. | Wajib |
 | FR21 | Konfirmasi ketersediaan | Pemilik kos terkait menerima/menolak pengajuan sebelum tenggat konfirmasi. Penerimaan mengecek ulang dan mengunci kapasitas agar persetujuan bersamaan tidak overbooking; penolakan menyimpan alasan. Lewat tenggat: kedaluwarsa otomatis melalui proses internal. | Wajib |
 | FR22 | Status pemesanan | Status pemesanan: menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar. Status sewa dipisahkan: terjadwal, aktif, selesai, dibatalkan. Status pengajuan keluar, tagihan, dan pembayaran disimpan terpisah; tidak ditumpuk pada satu kolom. | Wajib |
 | FR23 | Pembatalan pemesanan | Sebelum bayar, penyewa membatalkan pemesanan miliknya secara gratis; attempt berjalan direkonsiliasi sebelum hold dilepas. Hasil ambigu tetap diproses, sukses bersamaan tidak diklaim batal. Setelah bayar, hanya sewa terjadwal sebelum tanggal mulai yang dapat dibatalkan melalui pratinjau/modal dan biaya berdasarkan snapshot (BR26–BR32), deposit penuh dan kasus refund untuk operator. | Wajib |
@@ -81,7 +81,7 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | FR28 | Konfirmasi penempatan | Pembayaran awal terkonfirmasi melunasi tagihan dan mengubah hold menjadi satu alokasi sewa. Bila tanggal mulai belum tiba, sewa terjadwal; menjadi aktif pada tanggal mulai, tanpa menambah alokasi lagi. Pembayaran bulanan tidak membuat penghuni atau alokasi baru. Sukses setelah hold dilepas masuk penanganan refund tanpa overbooking. | Wajib |
 | FR29 | Tagihan bulanan berulang | Penjadwal internal membuat satu tagihan bulanan unik per sewa dan periode selama sewa berjalan hingga akhir efektif. Percobaan pembayaran Midtrans dibuat ketika penyewa memilih Bayar, bukan otomatis untuk semua bulan. Deposit tidak ditagih ulang; tidak ada auto-debit tanpa persetujuan/integrasi khusus. | Wajib |
 | FR30 | Bukti pembayaran | Setiap tagihan yang lunas menghasilkan satu kuitansi digital yang dapat dilihat/diunduh pemilik hak akses. Webhook ulang dan pembayaran bulanan tidak menggandakan kuitansi untuk tagihan yang sama. | Wajib |
-| FR31 | Komisi dan pencairan dana pemilik | Setiap pembayaran sewa sukses dicatat pada ledger dengan komisi berdasarkan snapshot persentase sewa, tanpa komisi atas deposit. Deposit dicatat sebagai titipan terpisah. Hak pendapatan pemilik dan status pencairan menunggu/diproses/berhasil/gagal dibedakan; penerimaan Midtrans tidak otomatis berarti dana sudah diteruskan. Pencairan v1 dilakukan operator dan dicatat dengan bukti; integrasi disbursement memerlukan cakupan tersendiri. | Penting |
+| FR31 | Komisi dan pencairan dana pemilik | Setiap pembayaran sewa sukses dicatat pada ledger dengan komisi berdasarkan snapshot persentase sewa, tanpa komisi atas deposit. Deposit dicatat sebagai titipan terpisah. Hak pendapatan pemilik dan status pencairan menunggu/diproses/berhasil/gagal dibedakan; penerimaan Midtrans tidak otomatis berarti dana sudah diteruskan. Pencairan dilakukan operator secara manual dan dicatat dengan bukti; sewa terjadwal yang belum mulai tidak dapat dicairkan, sedangkan sewa aktif/selesai dapat dicairkan. Integrasi disbursement otomatis belum tersedia dan belum diverifikasi dengan penyedia nyata. | Penting |
 | FR32 | Pengajuan keluar kos | Penyewa pada sewa aktif mengajukan tanggal keluar dengan pemberitahuan H-30 atau meminta pengecualian yang diputus terpisah oleh pemilik. Pengajuan menunggu dapat ditarik penyewa terkait (BR33). Persetujuan menjadwalkan akhir tanpa melepas kamar. Sewa selesai setelah tanggal efektif dan keluar fisik; periode tagihan pada/setelah akhir dihentikan, utang lama ditampilkan dan tetap tercatat. | Wajib |
 | FR33 | Pengembalian deposit | Setelah keluar efektif, pemilik mencatat keputusan deposit: nominal kembali + potongan = deposit diterima; potongan wajib alasan. Pengembalian positif berstatus menunggu_transfer; dana baru disebut dikembalikan setelah bukti transfer/hasil nyata tercatat. Tanpa deposit proses dilewati; nominal kembali nol dicatat selesai_tanpa_transfer. Pengembalian deposit berbeda dari refund transaksi gateway. | Penting |
 | FR34 | Penanganan tunggakan | Tagihan lewat jatuh tempo yang belum lunas menghasilkan status tunggakan pada laporan dan peringatan bertingkat. Pemutusan sewa hanya oleh pemilik setelah ambang kebijakan yang disepakati; keputusan menjadwalkan akhir, tidak langsung melepas hunian yang masih ditempati. Pelunasan memperbarui tunggakan tanpa membuat sewa baru. | Penting |
@@ -133,11 +133,11 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | NFR06 | Keamanan | Sistem terlindung dari serangan web umum. | Perlindungan SQL injection, XSS, dan CSRF |
 | NFR07 | Keamanan | Sesi pengguna berakhir otomatis setelah tidak aktif. | Timeout sesi 30 menit |
 | NFR08 | Keamanan | Sistem tidak menyimpan data sensitif pembayaran seperti nomor kartu; proses pembayaran ditangani Midtrans. | Tidak menyimpan data kartu/rekening |
-| NFR09 | Privasi | Data pribadi pengguna (nomor HP, alamat, identitas) hanya ditampilkan kepada pihak yang berkepentingan dalam transaksi. | Selaras dengan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi |
-| NFR10 | Privasi | Data NIK hanya digunakan untuk verifikasi identitas melalui Dukcapil, disimpan secara terenkripsi, dan tidak ditampilkan kepada pengguna lain. | Enkripsi data NIK pada basis data |
+| NFR09 | Privasi | Data pribadi pengguna (nomor HP, alamat, data identitas lama) hanya ditampilkan kepada pihak yang berkepentingan dalam transaksi. | Selaras dengan UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi |
+| NFR10 | Privasi | Data kontak dan data identitas lama tidak ditampilkan kepada pengguna lain. Kolom NIK lama dipertahankan untuk keamanan data, disimpan terenkripsi, dan tidak dipakai untuk registrasi atau pengajuan baru. | Enkripsi data NIK lama pada basis data; akses terbatas |
 | NFR11 | Keamanan | Kunci API dan kredensial layanan eksternal disimpan di sisi server dan tidak ditampilkan pada kode sisi klien. | Konfigurasi server / variabel lingkungan |
 | NFR12 | Keamanan | Webhook Midtrans diverifikasi signature, order_id, nominal dan status; event berulang/tidak berurutan tidak menghasilkan efek keuangan ganda. | Signature SHA512; deduplikasi; rekonsiliasi GET Status |
-| NFR13 | Keandalan | Timeout layanan eksternal tidak ditafsirkan sebagai sukses/gagal pasti. Attempt pembayaran berstatus tidak_pasti direkonsiliasi; layanan identitas gagal tidak menandai profil lengkap atau mengizinkan pengajuan. | Retry terbatas, backoff dan penanganan hasil ambigu |
+| NFR13 | Keandalan | Timeout layanan eksternal tidak ditafsirkan sebagai sukses/gagal pasti. Attempt pembayaran berstatus tidak_pasti direkonsiliasi; kegagalan Google atau pengiriman OTP email tidak membuat sesi, tidak menandai kontak terverifikasi, dan tidak mengizinkan penautan. | Retry terbatas, backoff dan penanganan hasil ambigu |
 | NFR14 | Ketersediaan | Sistem dapat diakses setiap saat kecuali saat pemeliharaan terjadwal. | Ketersediaan ≥ 99% per bulan |
 | NFR15 | Keandalan | Data dicadangkan secara berkala dan dapat dipulihkan. | Backup otomatis harian |
 | NFR16 | Keandalan | Konfirmasi, hold, alokasi, pelunasan, kuitansi dan ledger dijaga dengan transaksi basis data serta idempotensi. Dana ekstra yang benar-benar diterima tidak dihilangkan dan masuk kasus refund. | Lock kapasitas/tagihan; unique event, order_id, tagihan-periode; invariants ledger |
@@ -152,7 +152,7 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | NFR25 | Ketepatan waktu | Event bisnis memasuki antrean notifikasi setelah commit; pengiriman eksternal dicatat, dicoba ulang dan dapat ditangani bila gagal. | Target enqueue <= 1 menit; latensi delivery mengikuti provider |
 | NFR26 | Keamanan | Sistem membatasi percobaan login dan registrasi berulang dari sumber yang sama untuk mencegah serangan brute-force dan bot. | Maks. 5 percobaan gagal lalu penguncian 15 menit; CAPTCHA pada formulir publik |
 | NFR27 | Aksesibilitas | Antarmuka mengikuti pedoman aksesibilitas dasar agar dapat digunakan pengguna dengan keterbatasan tertentu. | Kontras warna memadai, navigasi keyboard, teks alternatif gambar (mengacu WCAG 2.1 level A) |
-| NFR28 | Keandalan | Apabila kerja sama resmi dengan Dukcapil belum tersedia, sistem tetap dapat didemonstrasikan menggunakan data uji tanpa mengganggu alur lain. | Mode data uji dapat diaktifkan/nonaktifkan melalui konfigurasi server |
+| NFR28 | Keandalan | Apabila kredensial Google atau pengiriman email OTP belum tersedia, sistem tetap dapat didemonstrasikan dengan fitur terkait nonaktif atau driver log tanpa mengganggu alur lain. | Konfigurasi server; `AUTH_EMAIL_OTP_ENABLED` dan kredensial Google opsional; driver OTP log untuk pengujian |
 | NFR29 | Keuangan | Sewa, komisi, deposit, refund dan pencairan dicatat terpisah; entri koreksi tidak menimpa penerimaan sebelumnya. | Rupiah integer; pembulatan konsisten; ledger seimbang; payout berdasarkan bukti |
 
 
@@ -164,11 +164,12 @@ Kebutuhan fungsional diurutkan FR01 sampai FR49; kebutuhan non-fungsional NFR01 
 | Penyewa | Login dan layanan akun, mencari kos, memesan, membayar, mengajukan keluar, memberi ulasan dan pengaduan. |
 | Pemilik Kos | Login dan layanan akun, mengelola kos, menanggapi pesanan, penghuni dan deposit, laporan dan pengaduan. |
 | Admin | Login dan layanan akun, mengelola pengguna, verifikasi kos, moderasi, penanganan pengaduan dan laporan. |
+| Google | Penyedia identitas eksternal untuk login SSO akun yang sudah tertaut; tidak mendaftarkan akun baru. |
 | Midtrans | Sistem eksternal yang berinteraksi pada pembayaran. |
 
 Hak layanan bersama dinyatakan melalui asosiasi langsung Penyewa, Pemilik Kos dan Admin. Pengunjung adalah peran sebelum autentikasi; Penyewa dan Pemilik Kos adalah peran bisnis, sehingga tidak perlu generalisasi yang hanya menyatakan status login. Admin tidak diregistrasikan lewat formulir publik.
 
-UCD menyajikan sudut pandang layanan bisnis. Layanan identitas, gateway OTP, layanan pesan, peta dan media tampil sebagai partisipan eksternal pada SQ/AD yang relevan. Penjadwal dan worker tetap berada di dalam sistem, bukan aktor manusia. Aktor manusia dibagi di kiri dan kanan batas sistem; Midtrans berada di kanan.
+UCD menyajikan sudut pandang layanan bisnis. Google, gateway email OTP, layanan pesan, peta Leaflet/OpenStreetMap, dan penyimpanan media tampil sebagai partisipan eksternal pada SQ/AD yang relevan. Penjadwal dan worker tetap berada di dalam sistem, bukan aktor manusia. Aktor manusia dibagi di kiri dan kanan batas sistem; Midtrans berada di kanan.
 
 ## 4 Aturan bisnis, status, dan integritas
 
@@ -176,7 +177,7 @@ UCD menyajikan sudut pandang layanan bisnis. Layanan identitas, gateway OTP, lay
 
 | Aturan | Ketentuan |
 |---|---|
-| BR01 | Akun publik hanya Penyewa/Pemilik; email, HP dan identitas unik. Registrasi singkat mengaktifkan akses login/simpan kos; identitas dan OTP valid sebelum pengajuan. Status identitas uji tidak diklaim validasi produksi. |
+| BR01 | Akun publik hanya Penyewa/Pemilik; email unik. Registrasi singkat (nama, email, sandi, peran, CAPTCHA) langsung aktif untuk login dan menyimpan kos; tidak ada OTP aktivasi, NIK, atau HP wajib. Verifikasi email/HP bersifat opsional dan terpisah; NIK lama dipertahankan untuk keamanan data, bukan syarat. Tautan Google opsional, tidak membuat akun baru, dan hanya untuk akun dengan email terverifikasi yang sama. |
 | BR02 | Akses berdasarkan peran, pemilik objek dan status aktif. Admin terakhir terlindungi. Akun nonaktif tidak menghapus kewajiban; admin menangani kasus berjalan. |
 | BR03 | Kos publik harus terverifikasi, terlihat dan tidak diarsipkan. Perubahan material membutuhkan peninjauan ulang; nonaktif tidak memutus layanan penghuni. |
 | BR04 | Koordinat valid wajib dikonfirmasi; peta dan geocoding boleh gagal. Jarak baseline adalah garis lurus, bukan estimasi perjalanan. |
@@ -197,7 +198,7 @@ UCD menyajikan sudut pandang layanan bisnis. Layanan identitas, gateway OTP, lay
 | BR19 | Tunggakan diturunkan dari due_at dan belum_lunas, bukan status sewa tunggal. Pemutusan memenuhi ambang kebijakan, alasan dan jadwal; tidak menganggap penghuni langsung pergi. |
 | BR20 | Deposit kembali + potongan = deposit diterima; semua nominal nonnegatif. Potongan wajib alasan. Keputusan dan transfer dibedakan; gagal transfer tetap kewajiban. Tanpa deposit, proses dilewati; pengembalian nol setelah potongan sah dicatat selesai_tanpa_transfer. |
 | BR21 | Komisi = pembulatan half-up rupiah dari sewa × basis poin / 10000; deposit tidak dikenai komisi. Snapshot persentase menjaga transaksi lama tetap konsisten. Buku besar penerimaan seimbang, koreksi memakai entri baru. |
-| BR22 | Payout pemilik bukan otomatis konsekuensi settlement. Operator mencatat proses dan bukti pencairan; belum ada klaim integrasi disbursement. Dana deposit dicatat sebagai titipan, bukan pendapatan sewa. |
+| BR22 | Payout pemilik bukan konsekuensi otomatis settlement dan tidak dilakukan otomatis oleh sistem. Operator mencatat transfer manual beserta referensi dan bukti. Payout hanya untuk sewa aktif atau selesai; sewa terjadwal yang belum mulai tidak dapat dicairkan. Pada sewa dibatalkan, hanya biaya batal yang dapat dicairkan bila alokasi pembatalan sudah diposting dan refund penyewa terkait berhasil, atau pembatalan tidak memerlukan refund. Deposit tetap titipan. Integrasi disbursement otomatis belum tersedia dan belum diverifikasi dengan penyedia nyata. |
 | BR23 | Satu ulasan per sewa selesai. Rating 1 sampai 5; jumlah dan rerata hanya ulasan terlihat. Moderasi menyimpan alasan dan tidak menghilangkan audit. |
 | BR24 | Pengaduan hanya pihak transaksi; bukti privat; keputusan beralasan dan versi diperiksa. Refund gateway, pengembalian deposit dan penyelesaian pengaduan merupakan proses berbeda. |
 | BR25 | Event bisnis dan outbox disimpan satu transaksi; notifikasi setelah commit. Unique penerima/event mencegah ganda di aplikasi. Pengiriman kanal dapat minimal sekali; tepat sekali di provider tidak dijanjikan tanpa dukungan provider. |
@@ -205,9 +206,9 @@ UCD menyajikan sudut pandang layanan bisnis. Layanan identitas, gateway OTP, lay
 | BR27 | Pembatalan terjadwal dalam masa tenang sejak tagihan awal `paid_at` bebas biaya, termasuk tepat pada batas durasi. Durasi adalah parameter `scheduled_cancellation.cooling_off_hours` (default usulan 48 jam), dihitung sebagai waktu berlalu; bukan dua tanggal kalender. |
 | BR28 | Di luar masa tenang, biaya = sewa pertama (`harga_snapshot`) × basis poin / 10000, dibulatkan half-up ke rupiah dengan aritmetika integer. Tingkat mengikuti parameter `scheduled_cancellation.tiers`: contoh default H ≥ 7 gratis, H-3–H-6 1000 bps (10%), H-1–H-2 2500 bps (25%). H dihitung dari selisih tanggal kalender Asia/Jakarta. Nilai default bukan keputusan tarif final tim. |
 | BR29 | Pembatalan terjadwal mengembalikan deposit penuh. Total kembali = sewa pertama − biaya batal + deposit; deposit tidak menjadi dasar biaya batal. Deposit termasuk dalam satu kasus refund pembatalan, bukan pengembalian deposit keluar fisik terpisah. |
-| BR30 | Kebijakan pembatalan beserta versinya disimpan dalam `pemesanan.kebijakan_pembatalan_snapshot` saat pengajuan. Perubahan konfigurasi tidak mengubah snapshot lama. Pemesanan lama tanpa snapshot memakai konfigurasi saat pembatalan; kebijakan dan hasil kemudian dibekukan dalam snapshot. `commission_on_fee` default usulan false; bila diaktifkan baru mencatat nominal komisi usulan, bukan posting ledger. |
-| BR31 | Pembatalan berbayar mengunci tipe kamar → pemesanan → data turunan dan menghitung ulang biaya. Satu transaksi mengubah pemesanan/sewa menjadi dibatalkan, melepas reservasi, menyimpan snapshot hasil, audit, outbox dan satu kasus refund `ditinjau` bila nominal kembali positif. Kapasitas kembali karena hanya sewa terjadwal/aktif dihitung. Replay tidak menggandakan efek. Scheduler membaca ulang status di bawah lock yang sama; sewa dibatalkan tidak boleh diaktifkan atau ditagih lagi. |
-| BR32 | UI menampilkan tingkat, biaya, pengembalian sewa, deposit penuh dan total melalui pratinjau server sebelum konfirmasi modal. Membuka/menutup modal tidak membatalkan. Token pratinjau dikirim saat konfirmasi; bila berubah, tampilkan pratinjau baru dan minta konfirmasi ulang. Kasus refund belum berarti dana terkirim; alokasi balik refund sebagian, payout dan dukungan metode harus ditinjau Meyky (`REVIEW MEYKY`). |
+| BR30 | Kebijakan pembatalan beserta versinya disimpan dalam `pemesanan.kebijakan_pembatalan_snapshot` saat pengajuan. Perubahan konfigurasi tidak mengubah snapshot lama. Pemesanan lama tanpa snapshot memakai konfigurasi saat pembatalan; kebijakan dan hasil kemudian dibekukan dalam snapshot. `commission_on_fee` default usulan false; bila diaktifkan, komisi dihitung dari biaya batal dan dialokasikan ke akun komisi pada ledger pembatalan. |
+| BR31 | Pembatalan berbayar mengunci tipe kamar → pemesanan → data turunan dan menghitung ulang biaya. Satu transaksi mengubah pemesanan/sewa menjadi dibatalkan, melepas reservasi, menyimpan snapshot hasil, audit, outbox dan satu kasus refund `ditinjau` bila nominal kembali positif; transaksi yang sama memposting alokasi pembatalan sehingga saldo `utang_pemilik`, `komisi`, dan `deposit_titipan` sesuai nominal yang dipertahankan, `refund_dibayar` dicatat sebesar total kembali, dan selisih masuk `koreksi`. Kapasitas kembali karena hanya sewa terjadwal/aktif dihitung. Replay tidak menggandakan efek. Scheduler membaca ulang status di bawah lock yang sama; sewa dibatalkan tidak boleh diaktifkan atau ditagih lagi. |
+| BR32 | UI menampilkan tingkat, biaya, pengembalian sewa, deposit penuh dan total melalui pratinjau server sebelum konfirmasi modal. Membuka/menutup modal tidak membatalkan. Token pratinjau dikirim saat konfirmasi berbayar; jalur sebelum bayar tidak memerlukan token. Bila token berubah, tampilkan pratinjau baru dan minta konfirmasi ulang. Kasus refund belum berarti dana terkirim; operator mencatat keputusan, referensi, dan bukti transfer nyata. Refund sebagian dihitung dan dialokasikan saat pembatalan; dukungan refund per metode Midtrans dan integrasi disbursement otomatis belum diverifikasi. Payout atas biaya batal mengikuti BR22. |
 | BR33 | Permintaan pengecualian H-30 penyewa (`pengecualian_diminta`) berbeda dari persetujuan pemilik (`pengecualian_h30`); pemilik tetap memberi keputusan dan alasan. Penyewa hanya dapat menarik pengajuan keluar miliknya yang masih menunggu pada sewa aktif, menggunakan ID pengajuan yang tepat. Penarikan mengubah status menjadi ditarik, mengaudit dan memberi notifikasi pemilik sekali; sewa, tanggal akhir dan tagihan tidak diubah. |
 
 Parameter final yang belum diberikan;tarif komisi, jumlah deposit, batas konfirmasi, batas bayar, ambang tunggakan, batas retry dan kebijakan potongan;dibuat dapat dikonfigurasi. Angka 5% dan 24 jam pada prototipe adalah contoh, bukan keputusan baru. Semua perubahan parameter memiliki versi dan berlaku terhadap snapshot baru. Usulan teknis hari terakhir bulan dan pembulatan half-up dicatat agar pengujian dapat deterministik.
@@ -223,7 +224,7 @@ Parameter pembatalan pada `config/papikos.php` berikut adalah default usulan unt
 | `scheduled_cancellation.tiers[1].fee_bps` / `PAPIKOS_CANCELLATION_MID_FEE_BPS` | 1000 bps (10%) | Biaya tingkat menengah terhadap sewa pertama. |
 | `scheduled_cancellation.tiers[2].min_days` | 1 hari | Cakupan H-1 wajib; batas eligibility, bukan opsi environment. |
 | `scheduled_cancellation.tiers[2].fee_bps` / `PAPIKOS_CANCELLATION_LATE_FEE_BPS` | 2500 bps (25%) | Biaya tingkat dekat tanggal mulai. |
-| `scheduled_cancellation.commission_on_fee` / `PAPIKOS_CANCELLATION_COMMISSION_ON_FEE` | false | Usulan tanpa komisi atas biaya batal; integrasi ledger belum dikerjakan. |
+| `scheduled_cancellation.commission_on_fee` / `PAPIKOS_CANCELLATION_COMMISSION_ON_FEE` | false | Tanpa komisi atas biaya batal; bila diaktifkan, komisi dialokasikan ke ledger. |
 
 Parameter tenggat lain tetap `confirmation_hours` (default 24 jam), `payment_hours` (default 24 jam), dan `arrears_days` (default 30 hari). H-30 pengajuan keluar adalah aturan berjalan yang masih memakai nilai 30 dalam `LeaseService`, belum parameter konfigurasi; jangan disamakan dengan `arrears_days`. Perubahan batas pemberitahuan keluar memerlukan keputusan tim dan implementasi tersendiri.
 
@@ -231,7 +232,7 @@ Parameter tenggat lain tetap `confirmation_hours` (default 24 jam), `payment_hou
 
 | Objek | Status | Transisi penting / kondisi |
 |---|---|---|
-| Akun | tertunda, aktif, nonaktif | Registrasi baru langsung aktif; profil belum lengkap terpisah dari status akun; admin aktif  dua arah  nonaktif; nonaktif mencabut sesi. |
+| Akun | tertunda (data lama), aktif, nonaktif | Registrasi baru langsung aktif; status tertunda tidak dibuat oleh alur registrasi baru; admin mengubah aktif/nonaktif; nonaktif mencabut sesi. |
 | Verifikasi kos | draft, menunggu, terverifikasi, ditolak | Draft/perbaikan  ke  menunggu  ke  terverifikasi/ditolak; visibilitas dan arsip terpisah. |
 | Pemesanan | menunggu_konfirmasi, dikonfirmasi, pembatalan_diproses, ditolak, dibatalkan, kedaluwarsa, terbayar | Menunggu → dikonfirmasi dengan hold+tagihan; dikonfirmasi → terbayar setelah pelunasan awal. Sebelum bayar → dibatalkan setelah kepastian unpaid; terbayar → dibatalkan hanya melalui BR26–BR32. |
 | Hold | ditahan, direkonsiliasi, dikonversi, dilepas | Ditahan/direkonsiliasi memakan kapasitas; dikonversi membentuk satu alokasi. Pelepasan sebelum bayar menunggu kepastian unpaid; pembatalan terjadwal juga mengubah reservasi dikonversi → dilepas. |
@@ -239,9 +240,9 @@ Parameter tenggat lain tetap `confirmation_hours` (default 24 jam), `payment_hou
 | Tagihan | belum_lunas, lunas, ditutup, dipersengketakan | Attempt gagal tidak otomatis menutup tagihan bulanan. Refund/reversal memberi status sengketa/koreksi sesuai jenis kasus dan utang baru yang benar. |
 | Attempt | dibuat, tidak_pasti, pending, settlement, capture, deny, cancel, expire, failure, refund, partial_refund, chargeback, partial_chargeback | Dibuat mendahului gateway; tidak_pasti memerlukan rekonsiliasi; hanya sukses sah melunasi; koreksi tidak menghapus penerimaan sebelumnya. |
 | Pengajuan keluar | menunggu, disetujui, ditolak, ditarik | Menunggu → disetujui/ditolak oleh pemilik atau → ditarik oleh penyewa terkait pada sewa aktif. Replay penarikan ID yang sama tidak mengubah pengajuan lain. Disetujui menyimpan tanggal efektif; kamar belum dilepas. |
-| Kasus refund pembatalan | ditinjau, disetujui, diproses, berhasil, gagal, ditolak | Modul hunian membuat ditinjau dan menampilkan status operator terkini. Tidak melakukan transfer atau pembalikan ledger. Penyelesaian refund sebagian tetap memerlukan tinjauan Meyky. |
+| Kasus refund pembatalan | ditinjau, disetujui, diproses, berhasil, gagal, ditolak | Modul hunian membuat ditinjau dan memposting alokasi pembatalan; status operator mencatat keputusan dan hasil transfer nyata. Alokasi refund sebagian dihitung saat pembatalan. Keputusan belum berarti dana terkirim. |
 | Deposit kembali | menunggu_transfer, diproses, berhasil, gagal, selesai_tanpa_transfer | Nominal positif: keputusan  ke  menunggu_transfer; bukti transfer  ke  berhasil. Nominal kembali nol: selesai_tanpa_transfer dengan alasan faktual. |
-| Pencairan | menunggu, diproses, berhasil, gagal | Memerlukan operator/provider serta bukti aktual, terpisah dari payment gateway. |
+| Pencairan | menunggu, diproses, berhasil, gagal | Memerlukan operator dan bukti transfer aktual, terpisah dari payment gateway; hanya sewa aktif/selesai atau biaya batal dengan syarat BR22. |
 | Pengaduan | diproses, selesai, ditolak | Klarifikasi belum cukup tetap diproses; hasil/penolakan beralasan. |
 
 Pembayaran yang sudah sukses tidak boleh turun ke pending hanya karena event terlambat. Koreksi yang benar-benar terkonfirmasi, seperti refund/reversal, tetap boleh terjadi dan dicatat. Payment after release, dana ganda dan reversal membuka kasus keuangan. Sewa yang sudah dihuni tidak dibebaskan otomatis akibat koreksi pembayaran; penanganan tunggakan/keluar memakai prosedur tersendiri.
@@ -270,7 +271,7 @@ Sebelum pembayaran, pembatalan tanpa attempt berjalan langsung membatalkan, menu
 
 Setelah pembayaran, jalur pembatalan terjadwal terpisah mengikuti BR26–BR32. Pratinjau `GET /api/bookings/{id}/cancel-preview` membaca data tanpa perubahan bisnis. UI mengonfirmasi melalui `POST /api/bookings/{id}/cancel` dengan `quoteToken`; server menghitung ulang di bawah lock. Jika token yang dikirim tidak cocok, tidak ada pembatalan dan pengguna harus mengonfirmasi pratinjau terbaru. Tagihan awal tetap lunas, deposit tidak dipotong, dan hasil pembatalan disimpan untuk riwayat penyewa/pemilik. Ini bukan panggilan refund gateway otomatis.
 
-**Perlu dikoordinasikan — Meyky (`REVIEW MEYKY`):** pembalikan sebagian `utang_pemilik`, `deposit_titipan` dan komisi; syarat payout setelah sewa aktif serta dana yang telanjur dicairkan; komisi atas biaya batal; kemampuan refund tiap metode Midtrans dan pencegahan refund ganda. `MoneyLedger::allocateFullRefund` belum menyediakan alokasi refund sebagian. `commission_on_fee` hanya mencatat usulan nominal. PaymentService, MoneyLedger dan FinanceController tidak diubah dalam pekerjaan ini. Tunggakan terhadap deposit juga belum diputuskan: pemilik hanya melihat daftar/total tunggakan dan audit menyimpan snapshot; keluar fisik tidak menghapus utang atau memotong deposit otomatis.
+Pembatalan terjadwal memposting alokasi di ledger dalam transaksi yang sama: saldo `utang_pemilik`, `komisi`, dan `deposit_titipan` disesuaikan ke nominal yang dipertahankan, `refund_dibayar` dicatat sebesar total kembali, dan selisihnya masuk `koreksi`. Bila sebagian hak pemilik sudah dicairkan, kelebihan dicatat sebagai recovery/koreksi, bukan dihapus. Kasus refund `ditinjau` dibuat bila total kembali positif; operator mencatat keputusan, referensi, dan bukti transfer nyata. Payout atas biaya batal hanya dapat dicatat setelah alokasi pembatalan ada dan refund penyewa berhasil (atau tidak ada refund). Dukungan refund per metode Midtrans dan integrasi disbursement otomatis belum diverifikasi dengan penyedia nyata. Tunggakan terhadap deposit juga belum diputuskan: pemilik melihat daftar/total tunggakan dan audit menyimpan snapshot; keluar fisik tidak menghapus utang atau memotong deposit otomatis.
 
 Pembayaran terlambat tidak diselesaikan dengan mengubah data menjadi seolah-olah tidak ada dana. Kasus mencatat nominal, attempt, alasan, keputusan, reference, hasil dan audit. Refund ditinjau oleh operator/admin yang berwenang; kemampuan refund bergantung metode dan fasilitas akun merchant. Keputusan belum sama dengan berhasil transfer.
 
@@ -281,7 +282,7 @@ Contoh rancangan menggunakan sewa Rp1.000.000, deposit Rp500.000 dan komisi ilus
 
 ### Alur akun dan kos pilihan
 
-Registrasi hanya meminta nama, email, sandi dan peran serta CAPTCHA. Akun aktif dapat login dan menyimpan kos tanpa NIK atau HP. Kos Tersimpan disimpan per akun pada database dan tetap ada setelah logout/login. Saat hendak mengajukan kos, pengguna melengkapi nama sesuai KTP, NIK dan HP dengan verifikasi identitas serta OTP melalui Pengaturan Akun. Pengajuan hanya dibuat setelah profil lengkap. Dashboard Pengajuan & Hunian menampilkan seluruh pengajuan dan statusnya.
+Registrasi meminta nama, email, sandi, peran, dan CAPTCHA; akun langsung aktif tanpa NIK, HP, atau OTP aktivasi. Login memakai email dan sandi; bila OTP email diaktifkan, sesi baru dibuat setelah kode 6 digit diverifikasi. Akun yang sudah menautkan Google dapat masuk melalui Google tanpa OTP, sedangkan akun belum tertaut tidak didaftarkan atau ditautkan otomatis. Penautan Google dilakukan dari Pengaturan Akun dengan email Google terverifikasi yang sama, memakai state dan PKCE. Perubahan email/HP diverifikasi terpisah melalui OTP kontak dan tidak menjadi syarat pemesanan. Kos Tersimpan disimpan per akun pada database dan tetap ada setelah logout/login; Dashboard Pengajuan & Hunian menampilkan seluruh pengajuan dan statusnya.
 
 ## 5 Use case diagram dan spesifikasi
 
@@ -294,7 +295,7 @@ UCD memakai maksimal dua oval per baris. Asosiasi aktor berupa satu segmen langs
 | UC01 | Registrasi akun | Pengunjung | FR01 | SQ01 | AD01 |
 | UC02 | Login | Penyewa, Pemilik Kos, Admin | FR04 | SQ02 | AD02 |
 | UC03 | Logout | Penyewa, Pemilik Kos, Admin | FR05 | SQ03 | AD03 |
-| UC04 | Kelola profil dan sandi | Penyewa, Pemilik Kos, Admin | FR06 | SQ0401, SQ0402 | AD0401, AD0402 |
+| UC04 | Kelola profil dan sandi | Penyewa, Pemilik Kos, Admin | FR06, FR02, FR03 | SQ0401, SQ0402, SQ1801 | AD0401, AD0402, AD1801 |
 | UC05 | Reset kata sandi | Pengunjung | FR06 | SQ05 | AD05 |
 | UC06 | Kelola pengguna | Admin | FR07 | SQ06 | AD06 |
 | UC07 | Kelola kos | Pemilik Kos | FR08, FR09, FR10, FR11, FR12, FR13 | SQ07 | AD07 |
@@ -308,14 +309,16 @@ UCD memakai maksimal dua oval per baris. Asosiasi aktor berupa satu segmen langs
 | UC15 | Lihat riwayat dan laporan | Penyewa, Pemilik Kos, Admin | FR31, FR40, FR41, FR42, FR43, FR44 | SQ15 | AD15 |
 | UC16 | Kelola ulasan | Penyewa, Admin | FR45, FR46, FR47 | SQ1601, SQ1602 | AD1601, AD1602 |
 | UC17 | Kelola pengaduan | Penyewa, Pemilik Kos, Admin | FR48, FR49 | SQ1701, SQ1702 | AD1701, AD1702 |
-| UC18 | Verifikasi akun | Penyewa, Pemilik Kos | FR02, FR03 | SQ1801, SQ1802 | AD1801, AD1802 |
+| UC18 | Verifikasi OTP login | Penyewa, Pemilik Kos, Admin | FR04 | SQ1802 | AD1802 |
 | UC19 | Urutkan berdasarkan jarak | Pengunjung, Penyewa | FR18 | SQ19 | AD19 |
 
 | Relasi | Arah | Makna |
 |---|---|---|
-| extend | UC18 ke UC04 saat memilih Lengkapi akun | Identitas dan HP diverifikasi melalui pengaturan akun sebelum pengajuan. Registrasi tidak memanggil verifikasi identitas. |
+| extend | UC18 ke UC02 saat OTP email aktif | OTP email menjadi faktor kedua untuk login kata sandi; sesi baru hanya dibuat setelah kode diverifikasi. Login Google yang sudah tertaut tidak memakai OTP. |
 | extend | UC05 ke UC02 | Reset disisipkan pada extension point pemulihan akses ketika pengguna memilih Lupa sandi. |
 | extend | UC19 ke UC09 | Urutkan berdasarkan jarak disisipkan pada extension point pengurutan hasil jika opsi jarak dipilih. |
+
+Tautkan Google bukan use case tersendiri; skenario berjalan dari Pengaturan Akun dan dijelaskan sebagai bagian UC04 (SK1801, SQ1801, AD1801). Verifikasi kontak email/HP juga berjalan dari UC04 dan terpisah dari pemesanan.
 
 ### UC01 Registrasi akun
 
@@ -325,9 +328,11 @@ Aktor: Pengunjung.
 
 Prasyarat: Belum memiliki akun; peran yang dipilih hanya Penyewa atau Pemilik Kos.
 
-Hasil: Akun aktif untuk login dan menyimpan kos; identitas dan HP dilengkapi sebelum pengajuan.
+Alur: Isi nama, email, kata sandi, peran, dan CAPTCHA; server memeriksa format serta keunikan email.
 
-- CAPTCHA salah, format tidak valid atau email sudah dipakai: tampilkan kesalahan.
+Hasil: Akun aktif dan dapat langsung login serta menyimpan kos; tidak ada NIK, HP, OTP aktivasi, atau pembuatan akun melalui Google.
+
+- CAPTCHA salah, format tidak valid, atau email sudah dipakai: tampilkan kesalahan dan jangan membuat akun.
 
 ### UC02 Login
 
@@ -335,11 +340,15 @@ Hasil: Akun aktif untuk login dan menyimpan kos; identitas dan HP dilengkapi seb
 
 Aktor: Penyewa, Pemilik Kos, Admin.
 
-Prasyarat: Memiliki akun terdaftar.
+Prasyarat: Memiliki akun aktif.
 
-Hasil: Sesi baru dibuat hanya untuk akun aktif dengan kredensial valid.
+Alur: Masukkan email, kata sandi, dan CAPTCHA. Bila OTP email diaktifkan, server mengirim kode 6 digit ke email akun dan belum membuat sesi; kode diverifikasi sekali pakai dalam 5 menit dengan batas 5 percobaan dan jeda kirim ulang 60 detik. Tombol Google hanya berhasil untuk akun yang sudah tertaut dan memakai email Google terverifikasi yang sama.
 
-- Kredensial salah, akun nonaktif/tertunda, atau percobaan terkunci: tidak ada sesi baru.
+Hasil: Sesi baru dibuat hanya setelah kredensial valid dan, bila diaktifkan, kode OTP benar; login Google tidak memakai OTP.
+
+- Kredensial salah, akun nonaktif, percobaan login terkunci, atau kode salah/kedaluwarsa: tidak ada sesi baru.
+- Email OTP gagal dikirim: tidak ada sesi; tantangan dapat dikirim ulang setelah jeda.
+- Google membawa email berbeda, akun belum tertaut, atau state/PKCE tidak valid: masuk ditolak; tidak ada pendaftaran atau penautan otomatis.
 
 ### UC03 Logout
 
@@ -359,11 +368,25 @@ Hasil: Sesi dicabut; cookie dihapus; permintaan terlindungi berikutnya ditolak.
 
 Aktor: Penyewa, Pemilik Kos, Admin.
 
-Prasyarat: Sesi aktif; pengisian identitas pertama tersedia melalui Lengkapi akun.
+Prasyarat: Sesi aktif; pengguna membuka Pengaturan Akun.
 
-Hasil: Profil tersimpan; kelengkapan identitas dan HP ditampilkan. Nama yang berubah memerlukan verifikasi identitas ulang.
+Alur: Ubah nama, email, atau HP. Perubahan email/HP mengirim OTP ke kontak baru dan belum mengganti kontak sebelum kode benar; perubahan email memutus tautan Google setelah terverifikasi.
 
-- Data atau bukti tidak sah: tampilkan penolakan; tidak mengubah akun.
+Hasil: Profil tersimpan; status verifikasi kontak dan tautan Google ditampilkan. NIK lama tidak diubah atau ditampilkan.
+
+- Data tidak sah, email/HP sudah dipakai, atau OTP gagal: tampilkan penolakan; kontak lama tetap berlaku.
+
+#### SK1801 Tautkan Google
+
+Aktor: Penyewa, Pemilik Kos, Admin.
+
+Prasyarat: Sesi aktif; akun lokal aktif; Google dikonfigurasi; email Google terverifikasi sama dengan email akun; akun belum tertaut ke identitas Google lain.
+
+Alur: Dari Pengaturan Akun pilih Tautkan Google; server membuat state dan PKCE, lalu mengalihkan ke Google. Callback memeriksa state, verifier, sesi, email, dan subject; bila cocok, `google_subject` unik disimpan dan audit `tautkan_google` dicatat.
+
+Hasil: Akun tertaut dan dapat memakai login Google; tidak ada OTP atau pembuatan akun baru.
+
+- Email berbeda, akun sudah tertaut ke Google lain, state/verifier/sesi tidak cocok, atau subject sudah dipakai: tautkan gagal tanpa mengubah akun.
 
 #### SK0402 Ganti kata sandi
 
@@ -448,13 +471,13 @@ Hasil: Daftar/detail hanya untuk kos terverifikasi, terlihat dan tidak diarsipka
 
 Aktor: Penyewa.
 
-Prasyarat: Penyewa aktif; kos publik; tanggal tidak di masa lalu; kapasitas saat ini ada. Identitas dan nomor HP sudah terverifikasi.
+Prasyarat: Sesi Penyewa aktif; kos publik; tanggal tidak di masa lalu; kapasitas saat ini ada.
 
 Hasil: Pemesanan menunggu konfirmasi dengan tenggat pemilik; snapshot harga, deposit, komisi dan kebijakan pembatalan disimpan; belum menahan kamar dan belum membuat tagihan.
 
 - Kapasitas habis atau listing berubah: tolak.
 - Kirim ulang request dengan idempotency key yang sama menghasilkan pemesanan yang sama.
-- Profil belum lengkap: tampilkan Lengkapi akun; pengajuan belum dibuat. Riwayat seluruh status tersedia pada Pengajuan & Hunian.
+- Sesi berakhir atau akun bukan Penyewa aktif: minta login; pengajuan belum dibuat. Riwayat seluruh status tersedia pada Pengajuan & Hunian.
 
 #### SK1002 Tanggapi pemesanan
 
@@ -473,7 +496,7 @@ Aktor: Penyewa.
 
 Prasyarat: Pemesanan milik penyewa. Jalur sebelum bayar menerima status menunggu_konfirmasi/dikonfirmasi/pembatalan_diproses. Jalur setelah bayar memerlukan tagihan awal lunas yang sah, sewa terjadwal dan tanggal Asia/Jakarta masih sebelum mulai (BR26).
 
-Alur: Buka pratinjau server; modal menampilkan tingkat biaya, biaya batal, pengembalian sewa, deposit penuh dan total. Kembali/tutup tidak mengirim pembatalan. Konfirmasi mengirim token pratinjau; server mengunci tipe kamar → pemesanan → turunan dan menghitung ulang.
+Alur: Buka pratinjau server; modal menampilkan tingkat biaya, biaya batal, pengembalian sewa, deposit penuh dan total. Kembali/tutup tidak mengirim pembatalan. Konfirmasi jalur setelah bayar mengirim `quoteToken` pratinjau terkini; jalur sebelum bayar tidak memerlukan token. Server mengunci tipe kamar → pemesanan → turunan dan menghitung ulang.
 
 Hasil sebelum bayar: Pembatalan gratis setelah dipastikan tidak sukses di gateway; hold dilepas dan tagihan belum lunas ditutup. Menunggu konfirmasi belum memiliki hold/tagihan untuk dilepas/ditutup.
 
@@ -608,27 +631,22 @@ Hasil: Status diproses/selesai/ditolak sesuai hasil; klarifikasi, alasan dan tin
 - Bukti belum cukup: tetap diproses, minta klarifikasi.
 - Ditolak wajib alasan; selesai wajib hasil; perubahan keuangan memerlukan prosedur refund terpisah.
 
-### UC18 Verifikasi akun
+### UC18 Verifikasi OTP login
 
-#### SK1801 Verifikasi identitas
+#### SK1802 OTP Email Saat Login
 
-Aktor: Penyewa, Pemilik Kos.
+Aktor: Penyewa, Pemilik Kos, Admin.
 
-Prasyarat: Sesi aktif; pengguna memilih Lengkapi akun melalui pengaturan atau sebelum pengajuan.
+Prasyarat: Kredensial email dan kata sandi valid; `AUTH_EMAIL_OTP_ENABLED` aktif; belum ada sesi; akun aktif.
 
-Hasil: Bukti identitas atau HP terverifikasi tersimpan; akun tetap dapat login bila belum lengkap.
+Alur: Setelah kata sandi dan CAPTCHA valid, server mengirim kode 6 digit ke email akun, menyimpan tantangan login 15 menit, dan belum membuat sesi. Pengguna memasukkan kode; server mengunci akun dan token, memeriksa kecocokan, kedaluwarsa, dan jumlah percobaan, lalu menandai kode terpakai sebelum membuat sesi.
 
-- Hasil tidak sah atau layanan gagal: kembalikan kegagalan tanpa efek sukses.
+Hasil: Sesi dibuat hanya setelah kode benar; kode sekali pakai, berlaku 5 menit, maksimal 5 percobaan, dan kirim ulang memiliki jeda 60 detik.
 
-#### SK1802 Verifikasi OTP
-
-Aktor: Penyewa, Pemilik Kos.
-
-Prasyarat: Sesi aktif; pengguna memilih Lengkapi akun melalui pengaturan atau sebelum pengajuan.
-
-Hasil: Bukti identitas atau HP terverifikasi tersimpan; akun tetap dapat login bila belum lengkap.
-
-- Hasil tidak sah atau layanan gagal: kembalikan kegagalan tanpa efek sukses.
+- Kode salah: percobaan bertambah; setelah batas tercapai kode tidak dapat dipakai.
+- Kode kedaluwarsa, tantangan 15 menit lewat, sandi berubah, atau akun nonaktif: mulai login kembali; tidak ada sesi.
+- Pengiriman email gagal: tidak ada sesi; kode dapat dikirim ulang setelah jeda.
+- OTP tidak diminta untuk login Google akun yang sudah tertaut.
 
 ### UC19 Urutkan berdasarkan jarak
 
@@ -645,7 +663,7 @@ Hasil: Hasil dikembalikan ke use case dasar.
 
 ## 6 Sequence diagram (SQ)
 
-Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario dalam use case yang sama. Judul ditempatkan pada halaman yang sama dengan gambar.
+Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario dalam use case yang sama. Judul ditempatkan pada halaman yang sama dengan gambar. SQ1801 ditempatkan bersama UC04 karena Tautkan Google berjalan dari pengaturan akun; nomor tetap dipertahankan.
 
 ### SQ01 Daftar akun
 
@@ -666,6 +684,10 @@ Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario d
 ### SQ0402 Ganti kata sandi
 
 ![SQ0402 Ganti kata sandi](uml/SQ0402.svg)
+
+### SQ1801 Tautkan Google
+
+![SQ1801 Tautkan Google](uml/SQ1801.svg)
 
 ### SQ05 Reset kata sandi
 
@@ -735,13 +757,9 @@ Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario d
 
 ![SQ1702 Tangani pengaduan](uml/SQ1702.svg)
 
-### SQ1801 Verifikasi identitas
+### SQ1802 OTP Email Saat Login
 
-![SQ1801 Verifikasi identitas](uml/SQ1801.svg)
-
-### SQ1802 Verifikasi OTP
-
-![SQ1802 Verifikasi OTP](uml/SQ1802.svg)
+![SQ1802 OTP Email Saat Login](uml/SQ1802.svg)
 
 ### SQ19 Urutkan berdasarkan jarak
 
@@ -749,7 +767,7 @@ Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario d
 
 ## 7 Activity diagram (AD)
 
-Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario dalam use case yang sama. Judul ditempatkan pada halaman yang sama dengan gambar.
+Diagram dikelompokkan menurut UC induk; akhiran 01, 02, 03 membedakan skenario dalam use case yang sama. Judul ditempatkan pada halaman yang sama dengan gambar. AD1801 ditempatkan bersama UC04 karena Tautkan Google berjalan dari pengaturan akun; nomor tetap dipertahankan.
 
 Decision adalah belah ketupat berisi pertanyaan dengan cabang berlabel. Merge adalah belah ketupat kosong yang menggabungkan jalur alternatif dan memiliki satu panah keluar. Setiap diagram berikut memakai satu initial node dan satu activity final node. Jalur penolakan langsung menuju akhir, bukan melanjutkan tindakan yang berhasil.
 
@@ -772,6 +790,10 @@ Decision adalah belah ketupat berisi pertanyaan dengan cabang berlabel. Merge ad
 ### AD0402 Ganti kata sandi
 
 ![AD0402 Ganti kata sandi](uml/AD0402.svg)
+
+### AD1801 Tautkan Google
+
+![AD1801 Tautkan Google](uml/AD1801.svg)
 
 ### AD05 Reset kata sandi
 
@@ -841,13 +863,9 @@ Decision adalah belah ketupat berisi pertanyaan dengan cabang berlabel. Merge ad
 
 ![AD1702 Tangani pengaduan](uml/AD1702.svg)
 
-### AD1801 Verifikasi identitas
+### AD1802 OTP Email Saat Login
 
-![AD1801 Verifikasi identitas](uml/AD1801.svg)
-
-### AD1802 Verifikasi OTP
-
-![AD1802 Verifikasi OTP](uml/AD1802.svg)
+![AD1802 OTP Email Saat Login](uml/AD1802.svg)
 
 ### AD19 Urutkan berdasarkan jarak
 
@@ -1089,12 +1107,18 @@ UNIQUE: deposit_id.
 | nik_lookup_hash | VARCHAR(191) | Atribut | NULL | - |
 | created_at | DATETIME | Atribut | NOT NULL | - |
 | hp_verified_at | TIMESTAMP | Atribut | NULL | - |
+| google_subject | VARCHAR(191) | Atribut | NULL | - |
 
 UNIQUE: email.
 
 UNIQUE: hp.
 
 UNIQUE: nik_lookup_hash.
+
+UNIQUE: google_subject.
+
+`google_subject` bersifat opsional dan unik; nilainya hanya diisi melalui penautan Google dan disembunyikan dari serialisasi. Kolom NIK lama (`nik_ciphertext`, `nik_lookup_hash`) serta tabel `verifikasi_identitas` dipertahankan untuk keamanan data; keduanya tidak dipakai oleh registrasi atau pengajuan baru.
+
 #### pengiriman_notifikasi
 
 | Kolom | Tipe | Kunci | Nullability | Referensi |

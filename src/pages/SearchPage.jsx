@@ -5,7 +5,7 @@ import FilterSidebar from '../components/listing/FilterSidebar';
 import MapView from '../components/common/MapView';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
-import { calculateDistance } from '../data/landmarks';
+import { calculateDistanceExact } from '../data/landmarks';
 import {
   Search,
   Filter,
@@ -47,12 +47,32 @@ export default function SearchPage() {
       setSearchParams(prev => ({ ...prev, sortBy: 'distance' })); setLocating(false);
     }, () => { setLocating(false); showToast('Izin lokasi tidak diberikan', 'Gunakan titik acuan manual untuk mengurutkan jarak.', 'warning'); }, { timeout: 10000, maximumAge: 60000 });
   };
+  const distanceOrigin =
+    selectedLandmark &&
+    Number.isFinite(selectedLandmark.lat) &&
+    Number.isFinite(selectedLandmark.lng)
+      ? selectedLandmark
+      : null;
+  const radiusKm =
+    searchParams.maxDistanceKm === '' || searchParams.maxDistanceKm == null
+      ? null
+      : Number(searchParams.maxDistanceKm);
+  const hasRadius =
+    Boolean(distanceOrigin) && Number.isFinite(radiusKm) && radiusKm > 0;
+  const needsDistance = Boolean(
+    distanceOrigin && (hasRadius || searchParams.sortBy === 'distance')
+  );
+  const distanceOriginLabel =
+    selectedLandmark?.id === 'device'
+      ? 'lokasi perangkat Anda'
+      : selectedLandmark?.name || 'titik acuan';
+
   const matchingRooms = k => k.roomTypes.filter(rt => {
     if (searchParams.minPrice && rt.pricePerMonth < Number(searchParams.minPrice)) return false;
     if (searchParams.maxPrice && rt.pricePerMonth > Number(searchParams.maxPrice)) return false;
     if (searchParams.onlyAvailable && rt.availableRooms < 1) return false;
     const facilities = [...(k.generalFacilities || []), ...(rt.facilities || [])];
-    return (searchParams.facilities || []).every(required => facilities.some(f => f.toLowerCase().includes(required.toLowerCase())));
+    return searchParams.facilities.every(required => facilities.some(f => f.trim().toLowerCase() === required.toLowerCase()));
   });
 
   // Filter & Sorting Logic (FR-15, FR-16, FR-17, FR-18)
@@ -88,11 +108,21 @@ export default function SearchPage() {
           return false;
         }
 
-        if (!matchingRooms(k).length) return false;
-
         return true;
       })
-      .map(k => ({ ...k, roomTypes: matchingRooms(k) }))
+      .map(k => {
+        const roomTypes = matchingRooms(k);
+        if (!roomTypes.length) return null;
+        return {
+          ...k,
+          roomTypes,
+          distanceKm: needsDistance
+            ? calculateDistanceExact(k.lat, k.lng, distanceOrigin.lat, distanceOrigin.lng)
+            : null,
+        };
+      })
+      .filter(Boolean)
+      .filter(k => !hasRadius || k.distanceKm <= radiusKm)
       .sort((a, b) => {
         const minA = a.roomTypes.reduce((min, rt) => Math.min(min, rt.pricePerMonth), Infinity);
         const minB = b.roomTypes.reduce((min, rt) => Math.min(min, rt.pricePerMonth), Infinity);
@@ -100,15 +130,20 @@ export default function SearchPage() {
         if (searchParams.sortBy === 'price_asc') return minA - minB;
         if (searchParams.sortBy === 'price_desc') return minB - minA;
         if (searchParams.sortBy === 'newest') return Number(b.id) - Number(a.id);
-        if (searchParams.sortBy === 'distance') {
-          const distA = calculateDistance(a.lat, a.lng, selectedLandmark.lat, selectedLandmark.lng);
-          const distB = calculateDistance(b.lat, b.lng, selectedLandmark.lat, selectedLandmark.lng);
-          return distA - distB;
+        if (searchParams.sortBy === 'distance' && needsDistance) {
+          return a.distanceKm - b.distanceKm;
         }
         // Default: rating tertinggi
         return b.rating - a.rating;
       });
-  }, [kostList, searchParams, selectedLandmark]);
+  }, [kostList, searchParams, selectedLandmark, distanceOrigin, hasRadius, radiusKm, needsDistance]);
+
+  const distanceContext =
+    !distanceOrigin || (!hasRadius && searchParams.sortBy !== 'distance')
+      ? ''
+      : hasRadius
+        ? `Radius ${radiusKm} km dari ${distanceOriginLabel}${searchParams.sortBy === 'distance' ? ', diurutkan dari yang terdekat' : ''}. Jarak garis lurus.`
+        : `Diurutkan dari yang terdekat ke ${distanceOriginLabel}. Jarak garis lurus.`;
 
   return (
     <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-7 lg:px-8 py-10 space-y-8">
@@ -121,6 +156,11 @@ export default function SearchPage() {
           <p className="text-[13px] text-[#60736f] mt-1">
             Ditemukan <strong>{filteredKosts.length} properti</strong> kos terverifikasi sesuai kriteria
           </p>
+          {distanceContext && (
+            <p id="distance-context" className="text-[12px] text-[#526662] mt-1" aria-live="polite">
+              {distanceContext}
+            </p>
+          )}
         </div>
 
         {/* View Switcher & Sort Dropdown */}
@@ -139,10 +179,12 @@ export default function SearchPage() {
           <Button variant="secondary" size="sm" disabled={locating} onClick={locate}>{locating ? 'Mencari lokasi…' : 'Gunakan lokasi saya'}</Button>
           {/* Sort By Dropdown (FR-17) */}
           <div className="flex items-center gap-2">
-            <span className="text-[13px] text-[#3F3F46] hidden sm:inline">
+            <label htmlFor="sort-by" className="text-[13px] text-[#3F3F46] sr-only sm:not-sr-only">
               Urutkan:
-            </span>
+            </label>
             <select
+              id="sort-by"
+              name="sortBy"
               value={searchParams.sortBy}
               onChange={(e) =>
                 setSearchParams((prev) => ({ ...prev, sortBy: e.target.value }))
@@ -150,10 +192,32 @@ export default function SearchPage() {
               className="h-10 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] font-medium text-[#18181B] bg-white outline-none cursor-pointer focus:border-[#0F766E]"
             >
               <option value="rating">Rating Tertinggi</option>
-              <option value="distance">Jarak garis lurus terdekat</option>
+              <option value="distance">Jarak terdekat</option>
               <option value="price_asc">Harga Terendah</option>
               <option value="price_desc">Harga Tertinggi</option>
               <option value="newest">Listing Terbaru</option>
+            </select>
+          </div>
+
+          {/* Radius Jarak (opsional) */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="radius-jarak" className="text-[13px] text-[#3F3F46]">
+              Radius jarak:
+            </label>
+            <select
+              id="radius-jarak"
+              name="maxDistanceKm"
+              value={searchParams.maxDistanceKm ?? ''}
+              onChange={(e) =>
+                setSearchParams((prev) => ({ ...prev, maxDistanceKm: e.target.value }))
+              }
+              className="h-10 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] font-medium text-[#18181B] bg-white outline-none cursor-pointer focus:border-[#0F766E]"
+            >
+              <option value="">Tanpa batas</option>
+              <option value="1">1 km</option>
+              <option value="3">3 km</option>
+              <option value="5">5 km</option>
+              <option value="10">10 km</option>
             </select>
           </div>
 
@@ -238,7 +302,9 @@ export default function SearchPage() {
                 Tidak Ada Kos yang Cocok
               </h3>
               <p className="text-[14px] text-[#3F3F46] max-w-sm mx-auto">
-                Coba sesuaikan kata kunci pencarian, ubah rentang harga, atau atur ulang filter fasilitas Anda.
+                {hasRadius
+                  ? `Tidak ada kos dalam radius ${radiusKm} km. Longgarkan radius atau filter lain.`
+                  : 'Longgarkan filter atau kata kunci, lalu coba lagi.'}
               </p>
               <Button
                 variant="secondary"
@@ -253,6 +319,7 @@ export default function SearchPage() {
                     facilities: [],
                     sortBy: 'rating',
                     onlyAvailable: false,
+                    maxDistanceKm: '',
                   })
                 }
               >

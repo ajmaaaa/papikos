@@ -1,8 +1,13 @@
 import FinancePanel from '../components/admin/FinancePanel';
 import ComplaintThread from '../components/common/ComplaintThread';
+import ListingManagement from '../components/admin/ListingManagement';
+import ListingAppeals from '../components/admin/ListingAppeals';
+import DecisionReasonModal from '../components/admin/DecisionReasonModal';
+import ListingPhoto from '../components/listing/ListingPhoto';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
+import { localDate } from '../lib/domain';
 import {
   Shield,
   Users,
@@ -23,12 +28,15 @@ export default function AdminDashboardPage() {
     currentUser,
     users,
     kostList,
+    listingAppeals,
     transactions,
     reviews,
     disputes,
+    settings,
     verifyKos,
     toggleUserStatus,
     moderateReview,
+    openModal,
     resolveDispute,
     showToast,
     adminTab: activeTab,
@@ -37,11 +45,10 @@ export default function AdminDashboardPage() {
 
   // Admin Verification Reject Modal State
   const [rejectModalKosId, setRejectModalKosId] = useState(null);
-  const [rejectReason, setRejectReason] = useState('Data foto atau legalitas kurang jelas');
+  const [rejectReason, setRejectReason] = useState('');
 
   // Review moderation modal state
-  const [moderatingReviewId, setModeratingReviewId] = useState(null);
-  const [moderationReason, setModerationReason] = useState('');
+  const [reviewDecision, setReviewDecision] = useState(null);
 
   // Dispute resolution state
   const [selectedDisputeId, setSelectedDisputeId] = useState(null);
@@ -59,9 +66,15 @@ export default function AdminDashboardPage() {
   // Calculated Platform Stats (FR-44)
   const pendingKosts = kostList.filter((k) => k.status === 'pending');
   const verifiedKosts = kostList.filter((k) => k.status === 'verified');
-  const totalVolume = transactions.reduce((sum, t) => sum + (t.totalAmount || 0), 0);
-  const totalCommissionRevenue = transactions.reduce((sum, t) => sum + (t.platformFee || 0), 0);
+  const realTransactions = transactions.filter(t => !t.isDemo);
+  const totalVolume = realTransactions.reduce((sum, t) => sum + t.totalAmount, 0);
+  const totalCommissionRevenue = realTransactions.reduce((sum, t) => sum + t.platformFee, 0);
+  const verifiedPhones = users.filter(u => u.isPhoneVerified).length;
+  const visibleReviews = reviews.filter(r => r.isVisible);
+  const averageRating = visibleReviews.length ? visibleReviews.reduce((sum, r) => sum + r.rating, 0) / visibleReviews.length : null;
   const openDisputes = disputes.filter((d) => d.status === 'in_review');
+  const listingNames = activeTab === 'reviews' ? new Map(kostList.map(kos => [kos.id, kos.name])) : null;
+  const selectedDispute = disputes.find(dispute => dispute.id === selectedDisputeId);
 
   const handleApproveKos = (kosId) => {
     verifyKos(kosId, 'verified');
@@ -73,14 +86,6 @@ export default function AdminDashboardPage() {
     if (!await verifyKos(rejectModalKosId, 'rejected', rejectReason)) return;
     setRejectModalKosId(null);
     setRejectReason('');
-  };
-
-  const handleModerateSubmit = async (e) => {
-    e.preventDefault();
-    if (!moderatingReviewId) return;
-    if (!await moderateReview(moderatingReviewId, false, moderationReason)) return;
-    setModeratingReviewId(null);
-    setModerationReason('');
   };
 
   const handleResolveDisputeSubmit = async (e) => {
@@ -122,7 +127,7 @@ export default function AdminDashboardPage() {
             {users.length}
           </div>
           <div className="text-[11px] text-[#0F7B3A] mt-0.5">
-            {users.filter((u) => u.identityVerified).length} NIK Terverifikasi
+            {users.filter((u) => u.status === 'active').length} akun aktif
           </div>
         </div>
 
@@ -150,7 +155,7 @@ export default function AdminDashboardPage() {
             Rp {totalVolume.toLocaleString('id-ID')}
           </div>
           <div className="text-[11px] text-[#3F3F46] mt-0.5">
-            {transactions.length} Transaksi Midtrans
+            {realTransactions.length} transaksi Midtrans
           </div>
         </div>
 
@@ -188,6 +193,8 @@ export default function AdminDashboardPage() {
         {[
           { id: 'stats', label: 'Ringkasan & Metrik' },
           { id: 'verification', label: `Verifikasi Kos (${pendingKosts.length})` },
+          { id: 'listings', label: `Kelola Kos (${kostList.length})` },
+          { id: 'listing-appeals', label: `Banding Kos (${listingAppeals.filter(appeal => appeal.status === 'pending').length})` },
           { id: 'users', label: `Kelola Pengguna (${users.length})` },
           { id: 'reviews', label: `Moderasi Ulasan (${reviews.length})` },
           { id: 'disputes', label: `Resolusi Sengketa (${openDisputes.length})` },
@@ -225,28 +232,26 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="p-4 rounded-[8px] bg-[#FAFAFA] border border-[#E4E4E7] space-y-2">
-                <div className="font-semibold text-[#18181B]">Kepatuhan Identitas NIK:</div>
-                <div className="space-y-1 text-[#3F3F46]">
-                  <div>Verifikasi identitas menggunakan konfigurasi server</div>
-                  <div>Total NIK Unik Terdaftar: {users.length} NIK</div>
-                  <div>Tingkat Keunikan NIK: 100% Valid</div>
-                  <div>Verifikasi Nomor HP (OTP): 100% Aktif</div>
-                </div>
+                <div className="font-semibold text-[#18181B]">Verifikasi Kontak</div>
+                <div className="text-[#3F3F46]">{verifiedPhones} dari {users.length} akun memiliki nomor HP terverifikasi.</div>
               </div>
 
               <div className="p-4 rounded-[8px] bg-[#FAFAFA] border border-[#E4E4E7] space-y-2">
                 <div className="font-semibold text-[#18181B]">Integritas Transaksi:</div>
                 <div className="space-y-1 text-[#3F3F46]">
-                  <div>Gateway: Midtrans Snap Engine</div>
-                  <div>Kuitansi Digital Diterbitkan: {transactions.length} Lembar</div>
-                  <div>Rata-rata Resolusi Sengketa: &lt; 24 Jam</div>
-                  <div>Kepuasan Ulasan Rata-rata: 4.8 / 5.0</div>
+                  <div>Midtrans: {settings.paymentConfigured ? 'Dikonfigurasi' : 'Belum dikonfigurasi'}</div>
+                  <div>Kuitansi tercatat: {realTransactions.length}</div>
+                  <div>Sengketa menunggu mediasi: {openDisputes.length}</div>
+                  <div>Rating rata-rata: {averageRating === null ? 'Belum ada ulasan' : `${averageRating.toLocaleString('id-ID', { maximumFractionDigits: 1 })} / 5`}</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      {activeTab === 'listings' && <ListingManagement />}
+      {activeTab === 'listing-appeals' && <ListingAppeals />}
 
       {/* Tab 2: Verifikasi Kos Baru (FR-14) */}
       {activeTab === 'verification' && (
@@ -331,15 +336,15 @@ export default function AdminDashboardPage() {
                   <div>
                     <div className="text-[#3F3F46]">Foto Properti ({kos.images.length} foto):</div>
                     <div className="flex gap-1.5 mt-1 overflow-x-auto">
-                      {kos.images.slice(0, 4).map((img, i) => (
-                        <img
-                          key={i}
-                          src={img}
-                          alt="Foto verifikasi"
-                          className="w-16 h-12 rounded object-cover border border-[#E4E4E7]"
-                        />
+                      {kos.images.slice(0, 4).map((src, i) => (
+                        <button type="button" key={src} aria-label={`Buka foto verifikasi ${i + 1}`}
+                          className="w-16 h-12 shrink-0 overflow-hidden rounded border border-[#E4E4E7] cursor-pointer"
+                          onClick={() => openModal('gallery', { images: kos.images, kosName: kos.name, initialIndex: i })}>
+                          <ListingPhoto src={src} alt="" className="w-full h-full object-cover" />
+                        </button>
                       ))}
                     </div>
+                    {kos.images.length > 4 && <Button variant="ghost" size="sm" onClick={() => openModal('gallery', { images: kos.images, kosName: kos.name })}>Lihat semua foto</Button>}
                   </div>
                 </div>
               </div>
@@ -387,7 +392,7 @@ export default function AdminDashboardPage() {
             <thead className="bg-[#F4F4F5] text-[#18181B] text-[12px] font-semibold border-b border-[#E4E4E7]">
               <tr>
                 <th className="p-3.5">Nama & Kontak</th>
-                <th className="p-3.5">Status identitas</th>
+                <th className="p-3.5">Verifikasi HP</th>
                 <th className="p-3.5 text-center">Peran</th>
                 <th className="p-3.5 text-center">Status Akun</th>
                 <th className="p-3.5 text-right">Aksi Kelola</th>
@@ -400,12 +405,7 @@ export default function AdminDashboardPage() {
                     <div className="font-bold text-[#18181B]">{u.name}</div>
                     <div className="text-[12px] text-[#3F3F46]">{u.email}, {u.phone}</div>
                   </td>
-                  <td className="p-3.5 font-mono text-[#27272A]">
-                    <div className="flex items-center gap-1">
-                      <span>{u.identityVerified ? (u.identityMode === 'uji' ? 'Terverifikasi data uji' : 'Terverifikasi') : 'Belum terverifikasi'}</span>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0F7B3A]" />
-                    </div>
-                  </td>
+                  <td className="p-3.5">{u.isPhoneVerified ? 'Terverifikasi' : 'Belum terverifikasi'}</td>
                   <td className="p-3.5 text-center font-medium text-[13px] text-[#18181B]">
                     {u.role === 'admin' ? 'Admin' : u.role === 'owner' ? 'Pemilik' : 'Penyewa'}
                   </td>
@@ -433,7 +433,9 @@ export default function AdminDashboardPage() {
       {/* Tab 4: Moderasi Ulasan (FR-47) */}
       {activeTab === 'reviews' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-[12px] border border-[#E4E4E7] overflow-hidden">
+          {reviews.length === 0 ? (
+            <p className="rounded-lg border border-[#E4E4E7] p-5 text-sm text-[#52525B]">Belum ada ulasan dari penyewa.</p>
+          ) : <div className="bg-white rounded-[12px] border border-[#E4E4E7] overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead className="bg-[#F4F4F5] text-[#18181B] text-[12px] font-semibold border-b border-[#E4E4E7]">
                 <tr>
@@ -449,7 +451,8 @@ export default function AdminDashboardPage() {
                   <tr key={rev.id} className="hover:bg-[#FAFAFA]">
                     <td className="p-3.5">
                       <div className="font-bold text-[#18181B]">{rev.tenantName}</div>
-                      <div className="text-[11px] text-[#3F3F46]">{rev.createdAt}</div>
+                      <div className="text-[12px] text-[#52525B]">{listingNames.get(rev.kosId) ?? 'Kos tidak tersedia'}</div>
+                      {rev.createdAt && <div className="text-[11px] text-[#3F3F46]">{localDate(rev.createdAt)}</div>}
                     </td>
                     <td className="p-3.5 font-bold text-[#18181B]">
                       ★ {rev.rating} / 5
@@ -466,67 +469,34 @@ export default function AdminDashboardPage() {
                       {rev.isVisible ? 'Tayang Publik' : 'Disembunyikan'}
                     </td>
                     <td className="p-3.5 text-right">
-                      {rev.isVisible ? (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setModeratingReviewId(rev.id)}
-                        >
-                          Sembunyikan
-                        </Button>
-                      ) : (
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => moderateReview(rev.id, true)}
-                        >
-                          Pulihkan
-                        </Button>
-                      )}
+                      <Button variant="secondary" size="sm" onClick={() => setReviewDecision(rev)}>
+                        {rev.isVisible ? 'Sembunyikan' : 'Pulihkan'}
+                      </Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
       )}
 
       {/* Modal Moderasi Ulasan */}
-      {moderatingReviewId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-          <div className="bg-white rounded-[16px] max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-[17px] font-bold text-[#18181B]">
-              Sembunyikan Ulasan (Moderasi)
-            </h3>
-            <p className="text-[13px] text-[#27272A]">
-              Tulis alasan moderasi (misalnya: mengandung ujaran kebencian, spam, atau promosi tidak pantas).
-            </p>
-            <form onSubmit={handleModerateSubmit} className="space-y-3">
-              <input
-                type="text"
-                value={moderationReason}
-                onChange={(e) => setModerationReason(e.target.value)}
-                placeholder="Contoh: Mengandung kata tidak pantas / spam"
-                className="w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] outline-none"
-                required
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={() => setModeratingReviewId(null)}>
-                  Batal
-                </Button>
-                <Button type="submit" variant="danger">
-                  Sembunyikan Ulasan
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {reviewDecision && (
+        <DecisionReasonModal
+          title={reviewDecision.isVisible ? 'Sembunyikan ulasan' : 'Pulihkan ulasan'}
+          subtitle={reviewDecision.isVisible ? 'Ulasan tidak tampil dan tidak dihitung dalam rating publik.' : 'Ulasan kembali tampil dan dihitung dalam rating publik.'}
+          actionLabel={reviewDecision.isVisible ? 'Sembunyikan ulasan' : 'Pulihkan ulasan'}
+          danger={reviewDecision.isVisible}
+          onClose={() => setReviewDecision(null)}
+          onConfirm={reason => moderateReview(reviewDecision.id, !reviewDecision.isVisible, reason, reviewDecision.version)}
+        />
       )}
 
       {/* Tab 5: Pusat Resolusi Sengketa (FR-49) */}
       {activeTab === 'disputes' && (
         <div className="space-y-4">
+          {!disputes.length && <p className="rounded-lg border border-[#E4E4E7] p-5 text-sm text-[#52525B]">Belum ada sengketa.</p>}
           {disputes.map((d) => (
             <div
               key={d.id}
@@ -536,11 +506,12 @@ export default function AdminDashboardPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-[15px] text-[#18181B]">
-                      {d.category}
+                      {d.kosName || d.transactionId}
                     </span>
                   </div>
                   <div className="text-[12px] text-[#3F3F46] mt-0.5">
-                    Pelapor: <strong>{d.reporterName}</strong>, Terlapor: <strong>{d.reportedUserName}</strong>
+                    Pelapor: <strong>{d.reporterName}</strong>, Terlapor: <strong>{d.reportedUserName ?? '—'}</strong>
+                    <span> · {d.status === 'in_review' ? 'Sedang ditinjau' : d.status === 'resolved' ? 'Selesai' : 'Ditolak'}</span>
                   </div>
                 </div>
 
@@ -550,9 +521,10 @@ export default function AdminDashboardPage() {
                   onClick={() => {
                     setSelectedDisputeId(d.id);
                     setDisputeNotes(d.adminNotes || '');
+                    setDisputeStatusAction('resolved');
                   }}
                 >
-                  Tindak Lanjuti Mediasi
+                  {d.status === 'in_review' ? 'Tindak Lanjuti Mediasi' : 'Lihat Rincian'}
                 </Button>
               </div>
 
@@ -572,17 +544,18 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Modal Mediasi Sengketa */}
-      {selectedDisputeId && (
+      {selectedDispute && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
           <div className="bg-white rounded-[16px] max-w-lg w-full p-6 shadow-xl space-y-4">
             <h3 className="text-[18px] font-bold text-[#18181B]">
               Mediasi & Resolusi Sengketa Transaksi
             </h3>
             <p className="text-[13px] text-[#27272A]">
-              Tulis catatan tindak lanjut hasil komunikasi dengan pihak pemilik dan penyewa.
+              {selectedDispute.status === 'in_review' ? 'Tulis catatan tindak lanjut hasil komunikasi dengan pihak pemilik dan penyewa.' : selectedDispute.adminNotes}
             </p>
-            {selectedDisputeId && <ComplaintThread dispute={disputes.find(d => d.id === selectedDisputeId)} />}
-            <form onSubmit={handleResolveDisputeSubmit} className="space-y-4">
+            <ComplaintThread dispute={selectedDispute} />
+            {selectedDispute.status !== 'in_review' && <Button variant="secondary" onClick={() => setSelectedDisputeId(null)}>Tutup</Button>}
+            {selectedDispute.status === 'in_review' && <form onSubmit={handleResolveDisputeSubmit} className="space-y-4">
               <div>
                 <label className="block text-[13px] font-semibold text-[#18181B] mb-1">
                   Keputusan Mediasi Admin
@@ -619,7 +592,7 @@ export default function AdminDashboardPage() {
                   Simpan Keputusan Mediasi
                 </Button>
               </div>
-            </form>
+            </form>}
           </div>
         </div>
       )}

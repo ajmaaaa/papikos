@@ -1,10 +1,9 @@
 <?php
 namespace Database\Seeders;
 
-use App\Models\Pengguna;
 use App\Services\{BusinessEvents,PaymentService,MaintenanceService,OutboxWorker};
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\{Crypt,DB,Hash};
+use Illuminate\Support\Facades\{DB,Hash};
 use Illuminate\Support\Str;
 
 class PapikosDemoSeeder extends Seeder
@@ -18,8 +17,7 @@ class PapikosDemoSeeder extends Seeder
         DB::transaction(function()use($data,$hash,&$users,&$properties){
             foreach($data['users']as$u){
                 $id=DB::table('pengguna')->insertGetId(['nama'=>$u['name'],'email'=>mb_strtolower($u['email']),'hp'=>$u['phone'],'password_hash'=>$hash,'peran'=>['tenant'=>'penyewa','owner'=>'pemilik','admin'=>'admin'][$u['role']],
-                    'status'=>'aktif','hp_verified_at'=>now(),'nik_ciphertext'=>Crypt::encryptString($u['nik']),'nik_lookup_hash'=>hash_hmac('sha256',$u['nik'],config('app.key')),'created_at'=>now()]);$users[$u['id']]=$id;
-                DB::table('verifikasi_identitas')->insert(['pengguna_id'=>$id,'provider'=>'data_uji','mode'=>'uji','status'=>'sesuai','reference'=>'SEED'.$id,'verified_at'=>now()]);
+                    'status'=>'aktif','hp_verified_at'=>now(),'created_at'=>now()]);$users[$u['id']]=$id;
             }
             foreach($data['kos']as$k){
                 $id=DB::table('kos')->insertGetId(['pemilik_id'=>$users[$k['ownerId']],'nama'=>$k['name'],'alamat'=>$k['address'],'kecamatan'=>$k['district'],'kelurahan'=>$k['subdistrict']??'','tipe'=>strtolower($k['type']),

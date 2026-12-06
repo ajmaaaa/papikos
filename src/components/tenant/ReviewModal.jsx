@@ -5,22 +5,22 @@ import Button from '../common/Button';
 import { Star } from 'lucide-react';
 
 export default function ReviewModal() {
-  const { activeModal, closeModal, modalData, addReview, showToast } = useApp();
+  const { activeModal, closeModal, modalData, addReview, showToast, busy } = useApp();
 
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
 
   if (activeModal !== 'review' || !modalData) return null;
 
-  const { kosId, kosName, bookingId } = modalData;
+  const { kosName, bookingId } = modalData;
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!comment.trim()) {
-      showToast('Wajib Diisi', 'Silakan tulis ulasan singkat pengalaman Anda.', 'warning');
+    if (comment.trim().length < 3) {
+      showToast('Ulasan belum lengkap', 'Tulis minimal 3 karakter.', 'warning');
       return;
     }
-    addReview({ bookingId, kosId, rating, comment });
+    addReview({ bookingId, rating, comment: comment.trim() });
   };
 
   return (
@@ -43,6 +43,8 @@ export default function ReviewModal() {
                 key={star}
                 type="button"
                 onClick={() => setRating(star)}
+                aria-label={`${star} bintang`}
+                aria-pressed={star === rating}
                 className="p-1.5 transition-transform hover:scale-125 cursor-pointer"
               >
                 <Star
@@ -75,6 +77,8 @@ export default function ReviewModal() {
             placeholder="Ceritakan tentang kebersihan, keramahan pemilik kos, kecepatan internet WiFi, air bersih, dan kenyamanan lingkungan..."
             className="w-full p-3 rounded-[8px] border border-[#E4E4E7] text-[13px] text-[#18181B] focus:border-[#0F766E] outline-none"
             required
+            minLength={3}
+            maxLength={2000}
           />
         </div>
 
@@ -86,7 +90,7 @@ export default function ReviewModal() {
           <Button variant="secondary" onClick={closeModal}>
             Batal
           </Button>
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" disabled={busy}>
             Publikasikan Ulasan
           </Button>
         </div>

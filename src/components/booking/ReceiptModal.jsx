@@ -3,15 +3,15 @@ import { useApp } from '../../context/AppContext';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
-import { Printer, Download, CheckCircle2, Building2, ShieldCheck } from 'lucide-react';
+import { Printer, Download, CheckCircle2, Building2 } from 'lucide-react';
+import { localDate } from '../../lib/domain';
 
 export default function ReceiptModal() {
-  const { activeModal, closeModal, modalData, users, kostList } = useApp();
+  const { activeModal, closeModal, modalData, kostList } = useApp();
 
   if (activeModal !== 'receipt' || !modalData) return null;
 
   const trx = modalData.transaction;
-  const tenant = users.find((u) => u.id === trx.tenantId);
   const kos = kostList.find((k) => k.id === trx.kosId);
 
   const handlePrint = () => {
@@ -41,15 +41,11 @@ export default function ReceiptModal() {
             </div>
           </div>
           <div className="text-right">
-            <Badge color="success" variant="solid" icon={CheckCircle2}>
-              LUNAS
+            <Badge color={trx.status === 'disputed' ? 'neutral' : 'success'} variant="solid" icon={trx.status === 'disputed' ? undefined : CheckCircle2}>
+              {trx.status === 'disputed' ? 'DALAM SENGKETA' : 'LUNAS'}
             </Badge>
             <div className="text-[11px] text-[#3F3F46] mt-1">
-              {new Date(trx.paidAt || Date.now()).toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
+              {trx.paidAt ? localDate(trx.paidAt) : 'Tanggal belum tercatat'}
             </div>
           </div>
         </div>
@@ -67,14 +63,12 @@ export default function ReceiptModal() {
           <div>
             <div className="text-[#3F3F46]">Nama Penyewa:</div>
             <div className="font-medium text-[#18181B] flex items-center gap-1">
-              <span>{tenant?.name || 'Penyewa Terdaftar'}</span>
-              <ShieldCheck className="w-3.5 h-3.5 text-[#166534]" />
+              <span>{trx.tenantName ?? '—'}</span>
             </div>
-            <div className="text-[11px] text-[#3F3F46]">NIK: {tenant?.nik}</div>
           </div>
           <div>
             <div className="text-[#3F3F46]">Unit Properti Kos:</div>
-            <div className="font-medium text-[#18181B]">{kos?.name || 'Kos Tanjungpinang'}</div>
+            <div className="font-medium text-[#18181B]">{kos?.name ?? '—'}</div>
             <div className="text-[11px] text-[#3F3F46]">{kos?.district}</div>
           </div>
         </div>
@@ -91,7 +85,7 @@ export default function ReceiptModal() {
             <tbody className="divide-y divide-[#E4E4E7]">
               <tr>
                 <td className="p-3 text-[#18181B]">
-                  Sewa Kamar ({trx.monthPeriod || 'Bulan Pertama'})
+                  Sewa Kamar{trx.monthPeriod ? ` (${trx.monthPeriod})` : ''}
                 </td>
                 <td className="p-3 text-right font-medium text-[#18181B]">
                   Rp {trx.subtotalRent.toLocaleString('id-ID')}

@@ -2,64 +2,39 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 
-/**
- * Toast Container sesuai DESIGN.md §7.9
- * Muncul di atas-kanan, radius 8px, ikon monokrom, latar soft semantic
- */
+const icons = { success: CheckCircle2, warning: AlertTriangle, danger: AlertCircle, info: Info };
+
 export default function ToastContainer() {
   const { toasts, removeToast } = useApp();
 
   if (!toasts || toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+    <div className="pointer-events-none fixed inset-x-4 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[60] flex flex-col gap-2 md:left-auto md:right-5 md:bottom-5 md:w-[360px]">
       {toasts.map((toast) => {
-        const bgAndIcon = {
-          success: {
-            bg: 'bg-[#DCFCE7] text-[#166534]',
-            border: 'border-[#BBF7D0]',
-            icon: CheckCircle2,
-          },
-          warning: {
-            bg: 'bg-[#FEF3C7] text-[#78350F]',
-            border: 'border-[#FDE68A]',
-            icon: AlertTriangle,
-          },
-          danger: {
-            bg: 'bg-[#FEE2E2] text-[#B91C1C]',
-            border: 'border-[#FECACA]',
-            icon: AlertCircle,
-          },
-          info: {
-            bg: 'bg-[#CCFBF1] text-[#0F766E]',
-            border: 'border-[#99F6E4]',
-            icon: Info,
-          },
-        }[toast.type || 'info'];
-
-        const IconComponent = bgAndIcon.icon;
+        const type = toast.type || 'info';
+        const Icon = icons[type] ?? Info;
+        const title = toast.title === 'PAPIKOS' && toast.message ? null : toast.title;
 
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-[8px] border shadow-[0_4px_12px_rgba(0,0,0,0.08)] ${bgAndIcon.bg} ${bgAndIcon.border} animate-in slide-in-from-top-3 duration-200`}
-            role="status"
+            data-testid={`toast-${type}`}
+            className="pointer-events-auto flex items-start gap-2.5 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2.5 text-[#18181B] shadow-md"
+            role={type === 'danger' ? 'alert' : 'status'}
           >
-            <IconComponent className="w-5 h-5 flex-shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <h4 className="text-[14px] font-semibold leading-tight">
-                {toast.title}
-              </h4>
-              <p className="mt-1 text-[13px] opacity-90 leading-snug">
-                {toast.message}
-              </p>
+            <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#52525B]" aria-hidden="true" />
+            <div className="min-w-0 flex-1 text-[13px] leading-snug">
+              {title && <p className="font-semibold">{title}</p>}
+              {toast.message && <p className={title ? 'mt-0.5 text-[#52525B]' : ''}>{toast.message}</p>}
             </div>
             <button
+              type="button"
               onClick={() => removeToast(toast.id)}
-              className="p-1 -mr-1 -mt-1 opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+              className="-mr-1 -mt-1 shrink-0 rounded-[6px] p-1 text-[#71717A] transition-colors hover:bg-[#F4F4F5] hover:text-[#18181B] focus:outline-none focus:ring-2 focus:ring-[#CCFBF1] cursor-pointer"
               aria-label="Tutup notifikasi"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

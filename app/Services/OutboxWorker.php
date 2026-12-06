@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\{Cache,Crypt,DB};
 
 class OutboxWorker
 {
-    public function __construct(private MessageDelivery $messages){}
+    public function __construct(private MessageDelivery $messages, private BusinessEvents $events){}
     public function run(int $limit=100):int
     {
         $lock=Cache::lock('papikos-outbox-worker',600);if(!$lock->get())return 0;$processed=0;
@@ -16,7 +16,10 @@ class OutboxWorker
                     try{
                         $p=json_decode(Crypt::decryptString($job->payload_json),true,flags:JSON_THROW_ON_ERROR);
                         $valid=DB::table('token_akun')->where('id',$p['token_id'])->whereNull('used_at')->where('expires_at','>',now())->exists();
-                        if($valid)$this->messages->email($p['email'],$p['subject'],$p['body']);
+                        if ($valid) {
+                            if (isset($p['reset_url'])) $this->messages->resetEmail($p['email'],$p['reset_url'],$p['minutes']);
+                            else $this->messages->email($p['email'],$p['subject'],$p['body']);
+                        }
                         DB::table('outbox')->where('id',$job->id)->update(['processed_at'=>now(),'attempts'=>$job->attempts+1]);$processed++;
                     }catch(\Throwable $e){DB::table('outbox')->where('id',$job->id)->increment('attempts');}
                     continue;
@@ -25,7 +28,7 @@ class OutboxWorker
                     $row=DB::table('outbox')->where('id',$job->id)->lockForUpdate()->first();if(!$row||$row->processed_at)return;
                     $p=json_decode($row->payload_json,true,flags:JSON_THROW_ON_ERROR);$user=DB::table('pengguna')->find($p['id']);
                     if(!$user){DB::table('outbox')->where('id',$row->id)->update(['processed_at'=>now()]);return;}
-                    DB::table('notifikasi')->insertOrIgnore(['penerima_id'=>$user->id,'event_key'=>$row->event_key,'pesan'=>json_encode(['title'=>$p['title'],'message'=>$p['message']]),'tautan_objek'=>$p['link'],'sent_at'=>now()]);
+                    $this->events->publishNotification($user->id,$row->event_key,$p['title'],$p['message'],$p['link']);
                     $n=DB::table('notifikasi')->where('penerima_id',$user->id)->where('event_key',$row->event_key)->firstOrFail();$channels=['email'];if(config('papikos.whatsapp.url')&&config('papikos.whatsapp.key'))$channels[]='whatsapp';
                     foreach($channels as$c)DB::table('pengiriman_notifikasi')->insertOrIgnore(['notifikasi_id'=>$n->id,'kanal'=>$c,'status'=>'menunggu','attempts'=>0]);
                     DB::table('outbox')->where('id',$row->id)->update(['processed_at'=>now(),'attempts'=>$row->attempts+1]);$processed++;

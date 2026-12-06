@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { TANJUNGPINANG_LANDMARKS } from '../data/landmarks';
 
 const AppContext = createContext();
-const empty = { currentUser: null, savedKosIds: [], users: [], kostList: [], bookings: [], transactions: [], invoices: [], reviews: [], disputes: [], notifications: [], payouts: [], refundCases: [], settings: {} };
+const empty = { currentUser: null, savedKosIds: [], users: [], kostList: [], listingAppeals: [], bookings: [], transactions: [], invoices: [], reviews: [], disputes: [], notifications: [], payouts: [], refundCases: [], settings: {} };
 function setCsrf(token) { if (token) document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', token); }
 export async function api(path, data, method = 'GET') {
   const isForm = data instanceof FormData;
@@ -35,7 +35,7 @@ export function AppProvider({ children }) {
   const [adminTab, setAdminTab] = useState('stats');
   const [shouldOpenFilter, setShouldOpenFilter] = useState(false);
   const [selectedLandmark, setSelectedLandmark] = useState(TANJUNGPINANG_LANDMARKS[0]);
-  const [searchParams, setSearchParams] = useState({ keyword: '', district: 'Semua Kecamatan', type: 'Semua', minPrice: '', maxPrice: '', facilities: [], sortBy: 'rating', onlyAvailable: false });
+  const [searchParams, setSearchParams] = useState({ keyword: '', district: 'Semua Kecamatan', type: 'Semua', minPrice: '', maxPrice: '', facilities: [], sortBy: 'rating', onlyAvailable: false, maxDistanceKm: '' });
   const [activeModal, setActiveModal] = useState(null);
   const [modalData, setModalData] = useState(null);
   const toastTimers = useRef(new Set());
@@ -52,13 +52,46 @@ export function AppProvider({ children }) {
   const refresh = useCallback(async () => {
     const data = await api('/api/bootstrap'); setState(data); setLoadError(''); return data;
   }, []);
-  useEffect(() => { refresh().catch(e => setLoadError(e.message)).finally(() => setLoading(false));
+  useEffect(() => {
+    const url = new URL(location.href);
+    const google = url.searchParams.get('google');
+    if (google) {
+      url.searchParams.delete('google');
+      history.replaceState({}, '', url);
+    }
+    const applyStoredFavorite = async () => {
+      const favorite = sessionStorage.getItem('papikos.google.favorite');
+      sessionStorage.removeItem('papikos.google.favorite');
+      if (favorite && /^\d+$/.test(favorite)) {
+        await api(`/api/saved-kos/${favorite}`, {}, 'PUT');
+        await refresh();
+      }
+    };
+    refresh().then(async data => {
+      if (google === 'signup') {
+        if (data.currentUser) await applyStoredFavorite();
+        else if (!data.googleSignup) {
+          sessionStorage.removeItem('papikos.google.favorite');
+          showToast('Google', 'Sesi pendaftaran Google telah berakhir. Silakan mulai lagi.', 'danger');
+        }
+      } else if (google === 'login' && data.currentUser) {
+        await applyStoredFavorite();
+      } else if (google) {
+        sessionStorage.removeItem('papikos.google.favorite');
+        const message = google === 'linked' ? 'Akun Google sudah tertaut.' : google === 'link_required'
+          ? 'Masuk dengan kata sandi dulu, lalu tautkan Google di Pengaturan Akun.' : google === 'link_failed'
+          ? 'Akun Google tidak dapat ditautkan. Gunakan email yang sama dengan akun PAPIKOS Anda.' : 'Login Google tidak selesai. Silakan coba kembali.';
+        showToast('Google', message, google === 'linked' ? 'success' : 'danger');
+        if (!data.currentUser) openModal('login');
+      }
+      if (data.googleSignup && !data.currentUser && (!google || google === 'signup')) openModal('googleSignup');
+    }).catch(e => { if (google) showToast('PAPIKOS', e.message, 'danger'); else setLoadError(e.message); }).finally(() => setLoading(false));
     const timer = setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 20000);
     const onPop = () => { setCurrentPage(readPage()); if (location.pathname.startsWith('/kos/')) setSelectedKosId(location.pathname.split('/')[2]); };
     addEventListener('popstate', onPop);
     if (location.pathname.startsWith('/reset-password/')) openModal('resetPassword', { token: location.pathname.split('/')[2], email: new URLSearchParams(location.search).get('email') || '' });
     return () => { clearInterval(timer); removeEventListener('popstate', onPop); for (const t of toastTimers.current) clearTimeout(t); };
-  }, [refresh]);
+  }, [refresh, showToast]);
   const navigate = (page, params = {}) => {
     const expected = { 'tenant-dashboard': 'tenant', 'owner-dashboard': 'owner', 'admin-dashboard': 'admin' }[page];
     if (expected && !state.currentUser) { openModal('login'); return; }
@@ -83,10 +116,39 @@ export function AppProvider({ children }) {
       showToast('Permintaan belum selesai', error.message, 'danger'); return false;
     } finally { setBusy(v => v - 1); }
   };
-  const login = async (identifier, password, captcha) => {
-    const result = await mutate('/api/auth/login', { identifier, password, captcha });
-    if (result) { const data = await refresh(); closeModal(); if (pendingFavorite.current) { await mutate(`/api/saved-kos/${pendingFavorite.current}`, {}, 'PUT'); pendingFavorite.current = null; } const role = data.currentUser.role; const page = role === 'owner' ? 'owner-dashboard' : role === 'admin' ? 'admin-dashboard' : 'tenant-dashboard'; setCurrentPage(page); history.pushState({}, '', pagePaths[page]); }
+  const completeLogin = async ({ role }) => {
+    closeModal();
+    if (pendingFavorite.current) {
+      const id = pendingFavorite.current; pendingFavorite.current = null;
+      await mutate(`/api/saved-kos/${id}`, {}, 'PUT');
+    }
+    const page = role === 'pemilik' ? 'owner-dashboard' : role === 'admin' ? 'admin-dashboard' : 'tenant-dashboard';
+    setCurrentPage(page); history.pushState({}, '', pagePaths[page]);
+  };
+  const login = async (identifier, password) => {
+    const result = await mutate('/api/auth/login', { identifier, password });
+    if (result?.otpRequired) openModal('otp', result);
+    else if (result) await completeLogin(result);
     return Boolean(result);
+  };
+  const completeGoogleSignup = async role => {
+    const result = await mutate('/api/auth/google/complete', { role });
+    if (!result) return false;
+    const favorite = sessionStorage.getItem('papikos.google.favorite') || pendingFavorite.current;
+    pendingFavorite.current = null;
+    sessionStorage.removeItem('papikos.google.favorite');
+    if (favorite && /^\d+$/.test(String(favorite))) await mutate(`/api/saved-kos/${favorite}`, {}, 'PUT');
+    await completeLogin({ role: result.role });
+    return true;
+  };
+  const startGoogle = async (link = false) => {
+    const result = await mutate(link ? '/api/profile/google' : '/api/auth/google', {});
+    if (!result) return;
+    if (!link) {
+      if (pendingFavorite.current) sessionStorage.setItem('papikos.google.favorite', pendingFavorite.current);
+      else sessionStorage.removeItem('papikos.google.favorite');
+    }
+    window.location.assign(result.url);
   };
   const register = async data => {
     setBusy(v => v + 1);
@@ -94,12 +156,24 @@ export function AppProvider({ children }) {
     catch (e) { showToast('Registrasi belum selesai', e.message, 'danger'); return { error: e.message, ...e.payload }; }
     finally { setBusy(v => v - 1); }
   };
-  const verifyOtp = async (ticket, code) => { const result = await mutate('/api/auth/otp', { ticket, code }); if (result) openModal('login'); return result; };
-  const resendOtp = async ticket => { const result = await mutate('/api/auth/otp/resend', { registrationTicket: ticket }); if (result) setModalData(prev => ({ ...prev, ...result })); return result; };
+  const verifyOtp = async code => {
+    const result = await mutate('/api/auth/otp', { code });
+    if (result) await completeLogin(result);
+  };
+  const resendOtp = async () => {
+    const result = await mutate('/api/auth/otp/resend', {});
+    if (result) setModalData(result);
+  };
   const logout = async () => { if (await mutate('/api/auth/logout', {})) { closeModal(); setCurrentPage('home'); history.pushState({}, '', '/'); } };
-  const updateProfile = async data => { const result = await mutate('/api/profile', data, 'PATCH'); if (result?.challenges?.length) openModal('verifyContact', { challenges: result.challenges }); else if (result) closeModal(); return result; };
+  const updateProfile = async data => {
+    const booking = activeModal === 'profile' ? modalData?.booking : null;
+    const result = await mutate('/api/profile', data, 'PATCH');
+    if (result?.challenges?.length) openModal('verifyContact', { challenges: result.challenges, booking });
+    else if (result && booking) openModal('booking', booking);
+    else if (result) closeModal();
+    return result;
+  };
   const toggleSavedKos = id => { if (!state.currentUser) { pendingFavorite.current = id; openModal('login'); return; } return mutate(`/api/saved-kos/${id}`, {}, state.savedKosIds.includes(String(id)) ? 'DELETE' : 'PUT'); };
-  const completeProfile = async data => { const result = await mutate('/api/profile/complete', data); if (result?.challenges?.length) openModal('verifyContact', { challenges: result.challenges }); return result; };
   const changePassword = async data => { const result = await mutate('/api/profile/password', data); if (result) { setCurrentPage('home'); history.pushState({}, '', '/'); openModal('login'); } return result; };
   const toggleUserStatus = id => { const reason = prompt('Alasan perubahan status akun:'); return reason?.trim() ? mutate(`/api/users/${id}/status`, { reason }) : false; };
   const addOrUpdateKos = data => mutate(data.id ? `/api/kos/${data.id}` : '/api/kos', { ...data, roomTypes: data.roomTypes.map(rt => ({ ...rt, id: /^\d+$/.test(rt.id || '') ? Number(rt.id) : null })) }, data.id ? 'PUT' : 'POST', true);
@@ -130,8 +204,8 @@ export function AppProvider({ children }) {
   const recordDepositTransfer = (id, data) => mutate(`/api/bookings/${id}/deposit-transfer`, data);
   const sendLateWarning = id => mutate(`/api/bookings/${id}/warning`, {});
   const terminateLease = id => { openModal('terminateLease', { booking: state.bookings.find(b => b.id === String(id)) }); };
-  const addReview = data => mutate('/api/reviews', { ...data, bookingId: data.bookingId || modalData?.bookingId }, 'POST', true);
-  const moderateReview = (id, visible, reason = '') => { if (!reason) reason = prompt('Alasan keputusan moderasi:'); return reason?.trim() ? mutate(`/api/reviews/${id}/moderation`, { visible, reason, version: state.reviews.find(r => r.id === String(id))?.version }) : false; };
+  const addReview = data => mutate('/api/reviews', data, 'POST', true);
+  const moderateReview = (id, visible, reason, version) => mutate(`/api/reviews/${id}/moderation`, { visible, reason, version });
   const submitDispute = data => {
     const bookingId = data.bookingId || modalData?.bookingId || state.bookings.find(b => b.bookingCode === data.transactionId || b.id === data.transactionId)?.id || state.transactions.find(t => t.id === data.transactionId)?.bookingId;
     const form = new FormData(); form.append('bookingId', bookingId || ''); form.append('description', `${data.category}: ${data.description}`);
@@ -142,6 +216,6 @@ export function AppProvider({ children }) {
   const replyToDispute = (id, note) => mutate(`/api/complaints/${id}/reply`, { note });
   const markNotificationAsRead = id => mutate(`/api/notifications/${id}/read`, {});
   const markAllNotificationsAsRead = () => mutate('/api/notifications/read', {});
-  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, register, verifyOtp, resendOtp, logout, updateProfile, completeProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, previewCancellation, confirmCancellation, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, tenantTab, setTenantTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={{ ...state, loading, loadError, busy: busy > 0, refresh, mutate, role: state.currentUser?.role || 'guest', login, startGoogle, completeGoogleSignup, register, verifyOtp, resendOtp, logout, updateProfile, toggleSavedKos, changePassword, toggleUserStatus, addOrUpdateKos, deleteKos, toggleKosVisibility, verifyKos, createBooking, respondBooking, cancelBooking, previewCancellation, confirmCancellation, processPayment, checkPaymentStatus, requestMoveOut, withdrawMoveOut, decideMoveOut, confirmPhysicalExit, decideDeposit, recordDepositTransfer, sendLateWarning, terminateLease, addReview, moderateReview, submitDispute, resolveDispute, replyToDispute, markNotificationAsRead, markAllNotificationsAsRead, toasts, showToast, removeToast, selectedLandmark, setSelectedLandmark, searchParams, setSearchParams, currentPage, navigate, ownerTab, setOwnerTab, tenantTab, setTenantTab, adminTab, setAdminTab, shouldOpenFilter, setShouldOpenFilter, selectedKosId, setSelectedKosId, activeModal, modalData, openModal, closeModal }}>{children}</AppContext.Provider>;
 }
 export function useApp() { const app = useContext(AppContext); if (!app) throw new Error('useApp requires AppProvider'); return app; }

@@ -25,4 +25,4 @@ Untuk mengekspor ke folder lain:
 build-laporan/.venv/bin/python build-laporan/build.py --output /tmp/laporan-papikos
 ```
 
-PDF memakai ukuran halaman asli setiap diagram. Word memakai pratinjau gambar dan Times New Roman 12 pt. Judul SQ/AD tetap satu halaman dengan gambar. Registrasi singkat, kos tersimpan, riwayat pengajuan, dan kelengkapan akun sebelum pengajuan sudah tercakup dalam sumber laporan.
+PDF memakai ukuran halaman asli setiap diagram. Word memakai pratinjau gambar dan Times New Roman 12 pt. Judul SQ/AD tetap satu halaman dengan gambar. Registrasi singkat tanpa NIK/HP, login email dengan OTP opsional, penautan Google dari pengaturan akun, kos tersimpan, riwayat pengajuan, dan alur pemesanan tanpa syarat identitas sudah tercakup dalam sumber laporan.

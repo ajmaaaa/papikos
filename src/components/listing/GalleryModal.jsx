@@ -1,10 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import ListingPhoto from './ListingPhoto';
 
 export default function GalleryModal() {
   const { activeModal, closeModal, modalData } = useApp();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(() => modalData?.initialIndex ?? 0);
+  const dialogRef = useRef(null);
+  const thumbnailsRef = useRef(null);
+
+  useEffect(() => {
+    const trigger = document.activeElement;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    thumbnailsRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [currentIndex]);
 
   if (activeModal !== 'gallery' || !modalData) return null;
 
@@ -18,15 +31,27 @@ export default function GalleryModal() {
     setCurrentIndex((prev) => (prev < images.length - 1 ? prev + 1 : 0));
   };
 
+  const handleKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeModal();
+    } else if (images.length > 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      if (event.key === 'ArrowLeft') handlePrev();
+      else handleNext();
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl h-[90vh] flex flex-col justify-between">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={`Galeri ${kosName}`} tabIndex={-1} onKeyDown={handleKeyDown} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm outline-none animate-in fade-in duration-200">
+      <div className="relative w-full max-w-5xl h-[90dvh] flex flex-col justify-between">
         {/* Top Header */}
         <div className="flex items-center justify-between text-white p-3">
           <div className="flex items-center gap-2">
             <ImageIcon className="w-5 h-5 text-[#CCFBF1]" />
             <span className="font-semibold text-[15px]">{kosName}</span>
-            <span className="text-[#52525B] text-[13px]">
+            <span className="text-white/75 text-[13px]" aria-live="polite">
               ({currentIndex + 1} dari {images.length} foto)
             </span>
           </div>
@@ -42,7 +67,7 @@ export default function GalleryModal() {
         {/* Main Image Display */}
         <div className="relative flex-1 flex items-center justify-center overflow-hidden my-2">
           {images.length > 0 ? (
-            <img
+            <ListingPhoto
               src={images[currentIndex]}
               alt={`${kosName} foto ${currentIndex + 1}`}
               className="max-h-full max-w-full object-contain rounded-[8px]"
@@ -73,16 +98,18 @@ export default function GalleryModal() {
 
         {/* Thumbnails Strip */}
         {images.length > 1 && (
-          <div className="flex items-center justify-center gap-2 p-2 overflow-x-auto max-w-full">
+          <div ref={thumbnailsRef} className="flex w-full gap-2 p-2 overflow-x-auto">
             {images.map((img, idx) => (
               <button
                 key={idx}
+                aria-label={`Buka foto ${idx + 1}`}
+                aria-current={currentIndex === idx ? 'true' : undefined}
                 onClick={() => setCurrentIndex(idx)}
                 className={`relative w-16 h-12 rounded-[6px] overflow-hidden flex-shrink-0 border-2 transition-all cursor-pointer ${
                   currentIndex === idx ? 'border-[#0F766E] scale-105' : 'border-transparent opacity-60 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                <ListingPhoto src={img} alt="" className="w-full h-full object-cover" />
               </button>
             ))}
           </div>

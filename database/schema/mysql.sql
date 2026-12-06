@@ -108,6 +108,8 @@ CREATE TABLE `kos` (
   `alasan_verifikasi` text DEFAULT NULL,
   `versi` bigint(20) unsigned NOT NULL DEFAULT 1,
   `archived_at` datetime DEFAULT NULL,
+  `takedown_at` timestamp NULL DEFAULT NULL,
+  `takedown_reason` text DEFAULT NULL,
   `kelurahan` varchar(100) NOT NULL DEFAULT '',
   `fasilitas_umum_json` text DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -267,10 +269,12 @@ CREATE TABLE `pengguna` (
   `nik_lookup_hash` varchar(191) DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `hp_verified_at` timestamp NULL DEFAULT NULL,
+  `google_subject` varchar(191) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `pengguna_hp_unique` (`hp`),
   UNIQUE KEY `pengguna_email_unique` (`email`),
   UNIQUE KEY `pengguna_nik_lookup_hash_unique` (`nik_lookup_hash`),
+  UNIQUE KEY `pengguna_google_subject_unique` (`google_subject`),
   KEY `pengguna_status_idx` (`status`),
   KEY `pengguna_created_at_idx` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

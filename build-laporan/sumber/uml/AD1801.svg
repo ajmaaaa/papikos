@@ -1,1 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1842px" height="2444px" viewBox="0 0 1842 2444"><rect width="1842" height="2444" fill="#FFFFFF"/><text x="908.5" y="30" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="318.65625">Activity Diagram AD1801 - Verifikasi identitas</text><rect x="301" y="60" width="620" height="2354" fill="none" stroke="black"/><text x="611.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="69.9375">PAPIKOS</text><polyline points="301,104 921,104" fill="none" stroke="#000000" stroke-width="1"/><rect x="921" y="60" width="620" height="2354" fill="none" stroke="black"/><text x="1231.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="124.921875">Layanan Identitas</text><polyline points="921,104 1541,104" fill="none" stroke="#000000" stroke-width="1"/><g class="connectors"><polyline points="611.0,270.0 611.0,454.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,442.0 611.0,454.0 617.0,442.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,518.0 611.0,550.0 1231.0,550.0 1231.0,702.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,690.0 1231.0,702.0 1237.0,690.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,766.0 1231.0,798.0 611.0,798.0 611.0,950.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,938.0 611.0,950.0 617.0,938.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="391.0,1030.0 112,1030.0 112,1262.0 611.0,1262.0 611.0,1294.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,1282.0 611.0,1294.0 617.0,1282.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="831.0,1030.0 1681,1030.0 1681,1510.0 611.0,1510.0 611.0,1542.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,1530.0 611.0,1542.0 617.0,1530.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,1358.0 611.0,1390.0 1657,1390.0 1657,1790.0 607.0,1790.0 607.0,1826.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="601.0,1814.0 607.0,1826.0 613.0,1814.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,1614.0 611.0,1646.0 1633,1646.0 1633,1766.0 615.0,1766.0 615.0,1826.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="609.0,1814.0 615.0,1826.0 621.0,1814.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,1862.0 611.0,2046.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,2034.0 611.0,2046.0 617.0,2034.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,2110.0 611.0,2294.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,2282.0 611.0,2294.0 617.0,2282.0" fill="none" stroke="#000000" stroke-width="1"/></g><g class="entity"><circle cx="611.0" cy="250.0" r="10" fill="black"/></g><g class="entity"><rect x="446.0" y="454.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="611.0" y="491.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="143.265625">Terima NIK dan nama</text></g><g class="entity"><rect x="1066.0" y="702.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="1231.0" y="739.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="119.515625">Periksa kecocokan</text></g><g class="entity"><polygon points="611.0,950.0 831.0,1030.0 611.0,1110.0 391.0,1030.0" fill="white" stroke="black"/><text x="611.0" y="1035.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="105.296875">Identitas sesuai?</text></g><g class="entity"><rect x="446.0" y="1294.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="611.0" y="1331.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="123.515625">Catat verifikasi sah</text></g><g class="entity"><rect x="446.0" y="1542.0" width="330" height="72" rx="12" fill="white" stroke="black"/><text x="611.0" y="1571.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="229.046875">Tampilkan hasil gagal; profil belum</text><text x="611.0" y="1595.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="50.65625">lengkap</text></g><g class="entity"><polygon points="611.0,1822.0 631.0,1842.0 611.0,1862.0 591.0,1842.0" fill="white" stroke="black"/></g><g class="entity"><rect x="446.0" y="2046.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="611.0" y="2083.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="241.703125">Kembalikan hasil ke pengaturan akun</text></g><g class="entity"><circle cx="611.0" cy="2314.0" r="13" fill="white" stroke="black"/><circle cx="611.0" cy="2314.0" r="8" fill="black"/></g><text x="375.0" y="1016.0" font-family="Times New Roman" font-size="16" text-anchor="end" textLength="27.71875">[Ya]</text><text x="847.0" y="1016.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="94.515625">[Tidak / gagal]</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="2462px" height="1594px" viewBox="0 0 2462 1594">
+<rect width="2462" height="1594" fill="#FFFFFF"/>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#000000"/></marker></defs>
+<text x="1231.0" y="30" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="299.25">Activity Diagram AD1801 - Tautkan Google</text>
+<rect x="301" y="60" width="620" height="1494" fill="none" stroke="black"/>
+<text x="611.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="214.828">Penyewa / Pemilik Kos / Admin</text>
+<polyline points="301,104 921,104" fill="none" stroke="#000000" stroke-width="1"/>
+<rect x="921" y="60" width="620" height="1494" fill="none" stroke="black"/>
+<text x="1231.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="69.984">PAPIKOS</text>
+<polyline points="921,104 1541,104" fill="none" stroke="#000000" stroke-width="1"/>
+<rect x="1541" y="60" width="620" height="1494" fill="none" stroke="black"/>
+<text x="1851.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="112.5">Layanan Google</text>
+<polyline points="1541,104 2161,104" fill="none" stroke="#000000" stroke-width="1"/>
+<g class="connectors">
+<polyline points="611.0,260.0 611.0,344.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="611.0,416.0 611.0,460.0 1231.0,460.0 1231.0,498.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,562.0 1231.0,610.0 1851.0,610.0 1851.0,648.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1851.0,712.0 1851.0,750.0 1231.0,750.0 1231.0,794.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,866.0 1231.0,955.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,1045.0 1231.0,1128.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1247.0" y="1070.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="17.078">Ya</text>
+<polyline points="1400.1,1000.0 1650.0,1000.0 1650.0,1124.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1500.0" y="988.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="36.781">Tidak</text>
+<polyline points="1231.0,1192.0 1231.0,1268.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,1332.0 1231.0,1426.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1650.0,1196.0 1650.0,1286.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+</g>
+<g class="entity">
+<circle cx="611.0" cy="250.0" r="10" fill="black"/>
+</g>
+<g class="entity">
+<rect x="446.0" y="344.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="611.0" y="373.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="152.938">Buka Pengaturan Akun;</text>
+<text x="611.0" y="397.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="135.547">pilih Tautkan Google</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="498.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="536.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="250.891">Buat state + PKCE; arahkan ke Google</text>
+</g>
+<g class="entity">
+<rect x="1686.0" y="648.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1851.0" y="686.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="234.875">Google mengembalikan kode + state</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="794.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="823.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="222.359">Validasi state, sesi, email_verified,</text>
+<text x="1231.0" y="847.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="70.688">email akun</text>
+</g>
+<g class="entity">
+<polygon points="1231.0,955.0 1400.1,1000.0 1231.0,1045.0 1061.9,1000.0" fill="white" stroke="black"/>
+<text x="1231.0" y="1006.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="198.297">Email sama dan belum tertaut?</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="1128.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="1166.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="182.297">Simpan google_subject unik</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="1268.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="1306.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="217.859">Google tertaut; login Google aktif</text>
+</g>
+<g class="entity">
+<circle cx="1231.0" cy="1440.0" r="14" fill="white" stroke="black"/>
+<circle cx="1231.0" cy="1440.0" r="8" fill="black"/>
+</g>
+<g class="entity">
+<rect x="1485.0" y="1124.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1650.0" y="1153.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="141.141">Tolak; tanpa penautan</text>
+<text x="1650.0" y="1177.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="148.531">atau registrasi otomatis</text>
+</g>
+<g class="entity">
+<circle cx="1650.0" cy="1300.0" r="14" fill="white" stroke="black"/>
+<circle cx="1650.0" cy="1300.0" r="8" fill="black"/>
+</g>
+<text x="1231.0" y="1576" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="628.969">Email Google harus terverifikasi dan sama dengan email akun; OTP tidak diminta setelah Google.</text>
+</svg>

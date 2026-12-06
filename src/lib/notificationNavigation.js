@@ -17,6 +17,7 @@ export function navigateNotification(link, role, navigate) {
     },
     admin: {
       'admin-verification': ['admin-dashboard', 'verification'],
+      'admin-listing-appeals': ['admin-dashboard', 'listing-appeals'],
       'admin-disputes': ['admin-dashboard', 'disputes'],
       'tenant-disputes': ['admin-dashboard', 'disputes'],
     },

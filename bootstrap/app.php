@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // cloudflared connects from this machine and forwards the visitor's HTTPS scheme and IP.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->alias(['active' => \App\Http\Middleware\ActiveAccount::class]);
         $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
         $middleware->validateCsrfTokens(except: ['api/payments/midtrans/webhook']);

@@ -18,6 +18,7 @@ export default function Button({
   onClick,
   type = 'button',
   fullWidth = false,
+  testId,
 }) {
   const { busy } = useApp();
   const sizeStyles = {
@@ -40,6 +41,7 @@ export default function Button({
   return (
     <button
       type={type}
+      data-testid={testId}
       disabled={disabled || busy}
       onClick={onClick}
       className={`inline-flex items-center justify-center gap-2 font-medium rounded-[8px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#CCFBF1] focus:ring-offset-1 disabled:cursor-not-allowed cursor-pointer ${

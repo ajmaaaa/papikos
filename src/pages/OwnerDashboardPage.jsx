@@ -1,6 +1,7 @@
 import FinancePanel from '../components/admin/FinancePanel';
 import ComplaintThread from '../components/common/ComplaintThread';
 import CancellationSummary from '../components/booking/CancellationSummary';
+import ListingAppeal from '../components/owner/ListingAppeal';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
@@ -30,6 +31,7 @@ export default function OwnerDashboardPage() {
     currentUser,
     disputes,
     kostList,
+    listingAppeals,
     bookings,
     transactions,
     respondBooking,
@@ -54,6 +56,12 @@ export default function OwnerDashboardPage() {
   // Owner's properties
   const myKosts = kostList.filter((k) => k.ownerId === currentUser.id);
   const myKosIds = myKosts.map((k) => k.id);
+  const latestAppeals = new Map();
+  if (activeTab === 'my-kos') {
+    for (const appeal of listingAppeals) {
+      if (!latestAppeals.has(appeal.kosId)) latestAppeals.set(appeal.kosId, appeal);
+    }
+  }
 
   // Owner's bookings & tenants
   const myBookings = bookings.filter((b) => myKosIds.includes(b.kosId) || b.ownerId === currentUser.id);
@@ -341,6 +349,7 @@ export default function OwnerDashboardPage() {
               const totalCap = kos.roomTypes.reduce((s, rt) => s + rt.totalRooms, 0);
               const totalOcc = kos.roomTypes.reduce((s, rt) => s + rt.occupiedRooms, 0);
               const avail = kos.roomTypes.reduce((sum, rt) => sum + rt.availableRooms, 0);
+              const appeal = latestAppeals.get(kos.id);
 
               return (
                 <div
@@ -359,6 +368,8 @@ export default function OwnerDashboardPage() {
                       </div>
                     </div>
                   </div>
+                  {(kos.status === 'taken_down' || appeal) && <ListingAppeal kos={kos} appeal={appeal} />}
+                  {kos.status === 'archived' && <p className="text-sm font-semibold">Diarsipkan</p>}
 
                   {/* Room status */}
                   <div className="p-3 bg-[#F4F4F5] rounded-[8px] flex items-center justify-between text-[13px]">
@@ -370,7 +381,7 @@ export default function OwnerDashboardPage() {
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="pt-2 border-t border-[#E4E4E7] flex items-center justify-between">
+                  {!['taken_down', 'archived'].includes(kos.status) && <div className="pt-2 border-t border-[#E4E4E7] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Button
                         variant="secondary"
@@ -380,14 +391,14 @@ export default function OwnerDashboardPage() {
                       >
                         Ubah Data
                       </Button>
-                      <Button
+                      {['verified', 'inactive'].includes(kos.status) && <Button
                         variant="ghost"
                         size="sm"
                         icon={kos.status === 'verified' ? EyeOff : Eye}
                         onClick={() => toggleKosVisibility(kos.id)}
                       >
                         {kos.status === 'verified' ? 'Sembunyikan' : 'Tayangkan'}
-                      </Button>
+                      </Button>}
                     </div>
 
                     <Button
@@ -398,7 +409,7 @@ export default function OwnerDashboardPage() {
                     >
                       Hapus
                     </Button>
-                  </div>
+                  </div>}
                 </div>
               );
             })}

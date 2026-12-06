@@ -5,7 +5,13 @@ import Button from '../common/Button';
 import Badge from '../common/Badge';
 import MapView from '../common/MapView';
 import { TANJUNGPINANG_DISTRICTS } from '../../data/landmarks';
+import ListingPhoto from '../listing/ListingPhoto';
+import { uuid } from '../../lib/domain';
 import { Plus, Trash2, Upload, MapPin, Check } from 'lucide-react';
+
+function emptyRoomType() {
+  return { id: uuid(), name: '', pricePerMonth: '', depositAmount: 0, totalRooms: '', facilitiesText: '' };
+}
 
 export default function KosFormModal() {
   const { activeModal, closeModal, modalData, addOrUpdateKos, showToast } = useApp();
@@ -14,21 +20,18 @@ export default function KosFormModal() {
   const existingKos = modalData?.kos;
 
   const [name, setName] = useState(existingKos?.name || '');
-  const [district, setDistrict] = useState(existingKos?.district || 'Bukit Bestari');
+  const [district, setDistrict] = useState(existingKos?.district ?? '');
   const [subdistrict, setSubdistrict] = useState(existingKos?.subdistrict || '');
   const [address, setAddress] = useState(existingKos?.address || '');
-  const [type, setType] = useState(existingKos?.type || 'Putri');
+  const [type, setType] = useState(existingKos?.type ?? '');
   const [contactPhone, setContactPhone] = useState(existingKos?.contactPhone || '');
   const [description, setDescription] = useState(existingKos?.description || '');
-  const [rules, setRules] = useState(
-    existingKos?.rules || ['Wajib menjaga kebersihan', 'Dilarang merokok di dalam kamar']
-  );
+  const [rules, setRules] = useState(existingKos?.rules ?? []);
   const [newRule, setNewRule] = useState('');
 
-  // Satu Maps Coordinates (FR-09)
   const [coords, setCoords] = useState({
-    lat: existingKos?.lat || 0.8820,
-    lng: existingKos?.lng || 104.4750,
+    lat: existingKos?.lat ?? '',
+    lng: existingKos?.lng ?? '',
   });
 
   // Photos up to 10 (FR-11)
@@ -37,19 +40,9 @@ export default function KosFormModal() {
   const [generalFacilities, setGeneralFacilities] = useState((existingKos?.generalFacilities || []).join(', '));
 
   // Room Types (FR-10, FR-13)
-  const [roomTypes, setRoomTypes] = useState(
-    existingKos?.roomTypes || [
-      {
-        id: `rt-${Date.now()}`,
-        name: 'Kamar Standard AC (3x4m)',
-        pricePerMonth: 850000,
-        depositAmount: 300000,
-        totalRooms: 8,
-        occupiedRooms: 0,
-        facilities: ['AC', 'Kamar Mandi Dalam', 'WiFi Cepat', 'Kasur Springbed'],
-      },
-    ]
-  );
+  const [roomTypes, setRoomTypes] = useState(() => existingKos?.roomTypes.map(rt => ({
+    ...rt, facilitiesText: rt.facilities.join(', '),
+  })) ?? [emptyRoomType()]);
 
   const [activeTab, setActiveTab] = useState('basic'); // 'basic' | 'rooms' | 'photos' | 'map'
 
@@ -81,18 +74,7 @@ export default function KosFormModal() {
   };
 
   const handleAddRoomType = () => {
-    setRoomTypes([
-      ...roomTypes,
-      {
-        id: `rt-${Date.now()}`,
-        name: `Tipe Kamar ${roomTypes.length + 1}`,
-        pricePerMonth: 750000,
-        depositAmount: 250000,
-        totalRooms: 4,
-        occupiedRooms: 0,
-        facilities: ['Kipas Angin', 'Kamar Mandi Dalam', 'Kasur', 'WiFi'],
-      },
-    ]);
+    setRoomTypes(previous => [...previous, emptyRoomType()]);
   };
 
   const handleUpdateRoomType = (index, field, value) => {
@@ -112,8 +94,19 @@ export default function KosFormModal() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!name || !address || !contactPhone) {
-      showToast('Data Kurang', 'Harap lengkapi nama kos, alamat, dan nomor kontak.', 'danger');
+    if (!name.trim() || !address.trim() || !contactPhone.trim() || !description.trim() || !district || !type || !rules.length) {
+      setActiveTab('basic');
+      showToast('Data kos belum lengkap', 'Isi informasi kos dan tambahkan minimal satu peraturan.', 'warning');
+      return;
+    }
+    if (!roomTypes.length || roomTypes.some(rt => !rt.name.trim() || !(Number(rt.pricePerMonth) > 0) || rt.totalRooms === '' || Number(rt.totalRooms) < 0)) {
+      setActiveTab('rooms');
+      showToast('Data kamar belum lengkap', 'Isi nama tipe kamar, tarif, dan jumlah kamar.', 'warning');
+      return;
+    }
+    if (coords.lat === '' || coords.lng === '') {
+      setActiveTab('map');
+      showToast('Lokasi belum dipilih', 'Tentukan titik lokasi kos pada peta.', 'warning');
       return;
     }
 
@@ -132,10 +125,12 @@ export default function KosFormModal() {
       contactPhone,
       description,
       rules,
-      lat: coords.lat,
-      lng: coords.lng,
+      lat: Number(coords.lat),
+      lng: Number(coords.lng),
       images,
-      roomTypes,
+      roomTypes: roomTypes.map(({ facilitiesText, ...rt }) => ({
+        ...rt, facilities: facilitiesText.split(',').map(value => value.trim()).filter(Boolean),
+      })),
       generalFacilities: generalFacilities.split(',').map(v => v.trim()).filter(Boolean),
     });
   };
@@ -200,6 +195,7 @@ export default function KosFormModal() {
                   onChange={(e) => setDistrict(e.target.value)}
                   className="w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] outline-none focus:border-[#0F766E]"
                 >
+                  <option value="" disabled>Pilih kecamatan</option>
                   {TANJUNGPINANG_DISTRICTS.filter((d) => d !== 'Semua Kecamatan').map(
                     (d) => (
                       <option key={d} value={d}>
@@ -248,6 +244,7 @@ export default function KosFormModal() {
                   onChange={(e) => setType(e.target.value)}
                   className="w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] outline-none focus:border-[#0F766E]"
                 >
+                  <option value="" disabled>Pilih tipe kos</option>
                   <option value="Putri">Khusus Putri</option>
                   <option value="Putra">Khusus Putra</option>
                   <option value="Campur">Campur</option>
@@ -256,7 +253,7 @@ export default function KosFormModal() {
 
               <div>
                 <label className="block text-[13px] font-semibold text-[#18181B] mb-1">
-                  Nomor Kontak Pemilik (WhatsApp)
+                  Nomor WhatsApp untuk iklan (terlihat publik)
                 </label>
                 <input
                   type="tel"
@@ -385,7 +382,7 @@ export default function KosFormModal() {
                         type="number"
                         value={rt.pricePerMonth}
                         onChange={(e) =>
-                          handleUpdateRoomType(idx, 'pricePerMonth', Number(e.target.value))
+                          handleUpdateRoomType(idx, 'pricePerMonth', e.target.value === '' ? '' : Number(e.target.value))
                         }
                         className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
@@ -413,10 +410,10 @@ export default function KosFormModal() {
                       </label>
                       <input
                         type="number"
-                        min={isEditing ? Math.max(1, (rt.allocatedRooms ?? 0) + (rt.heldRooms ?? 0)) : 1}
+                        min={(rt.allocatedRooms ?? 0) + (rt.heldRooms ?? 0)}
                         value={rt.totalRooms}
                         onChange={(e) =>
-                          handleUpdateRoomType(idx, 'totalRooms', Number(e.target.value))
+                          handleUpdateRoomType(idx, 'totalRooms', e.target.value === '' ? '' : Number(e.target.value))
                         }
                         className="w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]"
                         required
@@ -428,6 +425,11 @@ export default function KosFormModal() {
                       )}
                     </div>
                   </div>
+                  <label className="block text-[11px] font-medium text-[#3F3F46]">
+                    Fasilitas kamar (pisahkan dengan koma)
+                    <input value={rt.facilitiesText} onChange={e => handleUpdateRoomType(idx, 'facilitiesText', e.target.value)}
+                      className="mt-1 w-full h-10 px-2.5 rounded-[6px] border border-[#E4E4E7] text-[13px]" />
+                  </label>
                 </div>
               ))}
             </div>
@@ -448,7 +450,7 @@ export default function KosFormModal() {
 
             <MapView
               isPicker={true}
-              pickerCoords={coords}
+              pickerCoords={coords.lat !== '' && coords.lng !== '' ? { lat: Number(coords.lat), lng: Number(coords.lng) } : null}
               onPickCoords={(newCoords) => setCoords(newCoords)}
             />
 
@@ -457,9 +459,9 @@ export default function KosFormModal() {
                 <label className="text-[12px] text-[#3F3F46]">Garis Lintang (Latitude)</label>
                 <input
                   type="number"
-                  step="0.0001"
+                  step="any"
                   value={coords.lat}
-                  onChange={(e) => setCoords((c) => ({ ...c, lat: Number(e.target.value) }))}
+                  onChange={(e) => setCoords((c) => ({ ...c, lat: e.target.value }))}
                   className="w-full h-11 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
                 />
               </div>
@@ -467,9 +469,9 @@ export default function KosFormModal() {
                 <label className="text-[12px] text-[#3F3F46]">Garis Bujur (Longitude)</label>
                 <input
                   type="number"
-                  step="0.0001"
+                  step="any"
                   value={coords.lng}
-                  onChange={(e) => setCoords((c) => ({ ...c, lng: Number(e.target.value) }))}
+                  onChange={(e) => setCoords((c) => ({ ...c, lng: e.target.value }))}
                   className="w-full h-11 px-2.5 rounded-[6px] border border-[#E4E4E7] font-mono text-[13px]"
                 />
               </div>
@@ -486,14 +488,14 @@ export default function KosFormModal() {
                   Foto Properti & Kamar ({images.length}/10 Foto)
                 </h4>
                 <p className="text-[12px] text-[#3F3F46]">
-                  Unggah hingga maksimal 10 foto resolusi tinggi.
+                  Unggah langsung dari perangkat. Foto baru ditayangkan setelah disetujui admin.
                 </p>
               </div>
             </div>
 
             <label className="block rounded-[8px] border border-dashed border-[#A1A1AA] p-4 text-[13px]">
               <span>{uploading ? 'Mengunggah foto…' : 'Pilih foto JPG/PNG, maksimal 2 MB per berkas'}</span>
-              <input className="mt-3 block w-full" type="file" accept="image/jpeg,image/png" multiple disabled={uploading || images.length >= 10} onChange={handleUpload} />
+              <input aria-label="Unggah foto kos" className="mt-3 block w-full" type="file" accept="image/jpeg,image/png" multiple disabled={uploading || images.length >= 10} onChange={handleUpload} />
             </label>
             <label className="block text-[13px]">Fasilitas umum (pisahkan dengan koma)<input value={generalFacilities} onChange={e => setGeneralFacilities(e.target.value)} className="mt-2 w-full h-11 px-3 border border-[#E4E4E7] rounded-[8px]" placeholder="WiFi bersama, parkir motor, dapur bersama" /></label>
 
@@ -504,7 +506,7 @@ export default function KosFormModal() {
                   key={idx}
                   className="relative group aspect-[4/3] rounded-[8px] overflow-hidden border border-[#E4E4E7] bg-[#F4F4F5]"
                 >
-                  <img src={img} alt="Foto kos" className="w-full h-full object-cover" />
+                  <ListingPhoto src={img} alt={`Foto kos ${idx + 1}`} className="w-full h-full object-cover" />
                   {idx === 0 && (
                     <div className="absolute top-1 left-1 bg-[#0F766E] text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
                       Utama
@@ -557,7 +559,7 @@ export default function KosFormModal() {
                 Lanjut
               </Button>
             ) : (
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="primary" disabled={uploading}>
                 {isEditing ? 'Simpan Perubahan' : 'Kirim Pendaftaran Kos'}
               </Button>
             )}

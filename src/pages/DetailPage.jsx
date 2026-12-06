@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Button from '../components/common/Button';
+import UserAvatar from '../components/common/UserAvatar';
 import MapView from '../components/common/MapView';
+import ListingPhoto from '../components/listing/ListingPhoto';
+import { localDate } from '../lib/domain';
 import { calculateDistance } from '../data/landmarks';
 import {
   Star,
@@ -29,15 +32,15 @@ export default function DetailPage() {
     selectedKosId,
     kostList,
     reviews,
-    users,
-    currentUser,
+    bookings,
     selectedLandmark,
     openModal,
     navigate,
   } = useApp();
 
-  const kos = kostList.find((k) => k.id === selectedKosId) || kostList[0];
-  const owner = users.find((u) => u.id === kos?.ownerId);
+  const kos = kostList.find((k) => k.id === selectedKosId);
+  const ownerName = kos?.ownerName;
+  const reviewableBooking = bookings.find(booking => booking.kosId === kos?.id && booking.canReview);
 
   const [selectedRoomTypeId, setSelectedRoomTypeId] = useState(
     kos?.roomTypes[0]?.id
@@ -65,9 +68,12 @@ export default function DetailPage() {
   // Reviews for this kos
   const kosReviews = reviews.filter((r) => r.kosId === kos.id && r.isVisible);
 
-  const handleOpenGallery = () => {
-    openModal('gallery', { images: kos.images, kosName: kos.name });
-  };
+  const photos = kos.images;
+  const previews = photos.slice(1, 5);
+  const remainingPhotos = photos.length - 1 - previews.length;
+  const overflowPreviewIndex = remainingPhotos > 0 ? previews.length - 1 : -1;
+  const whatsappNumber = kos.contactPhone.replace(/\D/g, '').replace(/^0/, '62');
+  const openPhoto = initialIndex => openModal('gallery', { images: photos, kosName: kos.name, initialIndex });
 
   const handleOpenBooking = () => {
     openModal('booking', { kos, selectedRoomType });
@@ -132,87 +138,43 @@ export default function DetailPage() {
         </div>
       </div>
 
-      {/* Galeri Foto: 1 Besar di Kiri & Tumpukan Rapi di Kanan (Terkunci Sempurna Tanpa Tumpang Tindih) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 h-[250px] sm:h-[280px] md:h-[310px] rounded-[18px] overflow-hidden">
-        {/* Sisi Kiri: 1 Foto Utama Besar */}
-        <div
-          onClick={handleOpenGallery}
-          className="relative h-full w-full rounded-[16px] overflow-hidden bg-[#eef2ef] cursor-pointer group shadow-xs border border-[#E4E4E7]/80"
-        >
-          <img
-            src={kos.images[0]}
-            alt={`${kos.name} Utama`}
-            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-        </div>
-
-        {/* Sisi Kanan: Tumpukan 4 Foto (Grid 2x2) */}
-        <div className="hidden sm:grid grid-cols-2 grid-rows-2 gap-2.5 h-full">
-          {/* Foto 2 (Kiri Atas) */}
-          <div
-            onClick={handleOpenGallery}
-            className="relative h-full w-full rounded-[14px] overflow-hidden bg-[#eef2ef] cursor-pointer group shadow-xs border border-[#E4E4E7]/80"
+      {photos.length ? (
+        <section aria-label="Foto kos" className={`grid h-[250px] grid-cols-1 gap-3 sm:h-[280px] md:h-[310px] ${previews.length ? 'sm:grid-cols-2' : ''}`}>
+          <button
+            type="button"
+            aria-label="Buka foto 1"
+            onClick={() => openPhoto(0)}
+            className="group relative min-h-0 overflow-hidden rounded-[16px] border border-[#E4E4E7] bg-[#eef2ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
-            <img
-              src={kos.images[1] || kos.images[0]}
-              alt={`${kos.name} 2`}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-          </div>
-
-          {/* Foto 3 (Kanan Atas) */}
-          <div
-            onClick={handleOpenGallery}
-            className="relative h-full w-full rounded-[14px] overflow-hidden bg-[#eef2ef] cursor-pointer group shadow-xs border border-[#E4E4E7]/80"
-          >
-            <img
-              src={kos.images[2] || kos.images[0]}
-              alt={`${kos.name} 3`}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-          </div>
-
-          {/* Foto 4 (Kiri Bawah) */}
-          <div
-            onClick={handleOpenGallery}
-            className="relative h-full w-full rounded-[14px] overflow-hidden bg-[#eef2ef] cursor-pointer group shadow-xs border border-[#E4E4E7]/80"
-          >
-            <img
-              src={kos.images[3] || kos.images[1] || kos.images[0]}
-              alt={`${kos.name} 4`}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
-          </div>
-
-          {/* Foto 5 (Kanan Bawah - Paling Samping Kanan: Blur + Icon Gambar Menimpa) */}
-          <div
-            onClick={handleOpenGallery}
-            className="relative h-full w-full rounded-[14px] overflow-hidden bg-[#eef2ef] cursor-pointer group shadow-xs border border-[#E4E4E7]/80"
-          >
-            <img
-              src={kos.images[4] || kos.images[2] || kos.images[0]}
-              alt={`${kos.name} Koleksi Foto`}
-              className="absolute inset-0 w-full h-full object-cover blur-[2.5px] scale-105 group-hover:scale-110 transition-transform duration-500"
-            />
-            {/* Overlay gambar bertumpuk */}
-            <div className="absolute inset-0 bg-[#17332f]/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-white p-2.5 text-center transition-colors group-hover:bg-[#17332f]/55">
-              <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center mb-1.5 shadow-xs group-hover:scale-110 transition-transform duration-300">
-                <Images className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-[12px] md:text-[13px] font-black text-white tracking-tight drop-shadow-sm">
-                +{Math.max(kos.images.length - 4, 8)} Foto Lainnya
+            <ListingPhoto src={photos[0]} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+            {previews.length > 0 && (
+              <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2.5 py-1.5 text-xs font-semibold text-white sm:hidden">
+                <Images className="h-4 w-4" aria-hidden="true" /> +{photos.length - 1} Foto Lainnya
               </span>
-              <span className="mt-0.5 text-[10px] text-white/85 font-medium">
-                Lihat Semua Galeri
-              </span>
+            )}
+          </button>
+          {previews.length > 0 && (
+            <div className={`hidden min-h-0 gap-2.5 sm:grid ${previews.length === 1 ? 'grid-cols-1' : previews.length === 2 ? 'grid-cols-1 grid-rows-2' : 'grid-cols-2 grid-rows-2'}`}>
+              {previews.map((src, i) => (
+                <button
+                  type="button"
+                  key={src}
+                  aria-label={`Buka foto ${i + 2}`}
+                  onClick={() => openPhoto(i + 1)}
+                  className={`group relative min-h-0 overflow-hidden rounded-[14px] border border-[#E4E4E7] bg-[#eef2ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${previews.length === 3 && i === 2 ? 'col-span-2' : ''} ${i === overflowPreviewIndex ? '[&>img]:scale-105 [&>img]:blur-[2px]' : ''}`}
+                >
+                  <ListingPhoto src={src} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                  {i === overflowPreviewIndex && (
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2.5 py-1.5 text-xs font-semibold text-white">
+                      <Images className="h-4 w-4" aria-hidden="true" /> +{remainingPhotos} Foto Lainnya
+                    </span>
+                  )}
+                </button>
+              ))}
             </div>
-          </div>
-        </div>
-      </div>
+          )}
+        </section>
+      ) : <p className="rounded-[16px] border border-[#E4E4E7] py-10 text-center text-sm text-[#52525B]">Belum ada foto kos.</p>}
 
       {/* Two Columns Grid: Left (8/12) & Right Sticky (4/12) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
@@ -320,11 +282,10 @@ export default function DetailPage() {
             </div>
           </section>
 
-          {/* Peta Lokasi Satu Maps Interaktif (FR-09, FR-19) */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-[20px] font-bold text-[#18181B]">
-                Lokasi Geografis (Satu Maps)
+                Lokasi Kos (OpenStreetMap)
               </h2>
               {distanceKm !== null && (
                 <span className="text-[13px] font-semibold text-[#0F766E]">
@@ -344,34 +305,33 @@ export default function DetailPage() {
           {/* Profil Pemilik Kos (FR-08) */}
           <section className="p-5 rounded-[12px] border border-[#E4E4E7] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <img
-                src={owner?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'}
-                alt={owner?.name || 'Pemilik Kos'}
-                className="w-14 h-14 rounded-full object-cover"
+              <UserAvatar
+                name={ownerName || 'Pemilik Kos'}
+                size="md"
+                data-testid="owner-avatar"
               />
               <div>
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-[16px] font-bold text-[#18181B]">
-                    {owner?.name || 'Haji Mansyur'}
+                    {ownerName || 'Pemilik Kos'}
                   </h3>
-                  <span className="flex items-center gap-1 text-[12px] font-bold text-[#176b49]"><ShieldCheck className="h-4 w-4" /> Identitas terverifikasi</span>
                 </div>
                 <div className="text-[13px] text-[#3F3F46] mt-0.5">
-                  Pemilik Properti Terverifikasi, Respon Cepat (&lt; 1 Jam)
+                  Pemilik kos
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <a
-                href={`https://wa.me/62${kos.contactPhone.replace(/^0/, '')}`}
+              {whatsappNumber && <a
+                href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] border border-[#E4E4E7] text-[13px] font-semibold text-[#18181B] hover:bg-[#F4F4F5] transition-colors"
               >
                 <Phone className="w-4 h-4 text-[#0F766E]" />
                 <span>Hubungi Pemilik</span>
-              </a>
+              </a>}
             </div>
           </section>
 
@@ -387,13 +347,13 @@ export default function DetailPage() {
                 </p>
               </div>
 
-              {currentUser && currentUser.role === 'tenant' && (
+              {reviewableBooking && (
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() =>
                     openModal('review', {
-                      kosId: kos.id,
+                      bookingId: reviewableBooking.id,
                       kosName: kos.name,
                     })
                   }
@@ -466,7 +426,7 @@ export default function DetailPage() {
                             {rev.tenantName}
                           </div>
                           <div className="text-[11px] text-[#3F3F46]">
-                            {rev.createdAt}, Mantan Penghuni Terverifikasi
+                            {rev.createdAt && `${localDate(rev.createdAt)} · `}Mantan penghuni
                           </div>
                         </div>
                       </div>
@@ -489,9 +449,10 @@ export default function DetailPage() {
 
         {/* Kolom Kanan: Card Pemesanan Sticky (4 Kolom) */}
         <aside aria-label="Ringkasan Biaya dan Pemesanan Kamar" className="lg:col-span-4 sticky top-28 bg-white rounded-[16px] p-6 border border-[#E4E4E7] shadow-[0_4px_12px_rgba(0,0,0,0.08)] space-y-5">
+          {kos.status !== 'verified' ? <p className="text-sm text-[#52525B]">Kos ini tidak menerima pemesanan baru.</p> : selectedRoomType ? <>
           <div>
             <div className="text-[12px] font-semibold text-[#3F3F46] uppercase tracking-wide">
-              Tarif Mulai Dari
+              Tarif kamar terpilih
             </div>
             <div className="flex items-baseline gap-1 mt-1">
               <span className="text-[26px] font-bold text-[#18181B]">
@@ -507,7 +468,7 @@ export default function DetailPage() {
               Tipe Kamar Terpilih:
             </label>
             <select
-              value={selectedRoomTypeId}
+              value={selectedRoomType.id}
               onChange={(e) => setSelectedRoomTypeId(e.target.value)}
               className="w-full h-11 px-3 rounded-[8px] border border-[#E4E4E7] text-[13px] font-medium text-[#18181B] bg-[#FAFAFA] outline-none cursor-pointer focus:border-[#0F766E]"
             >
@@ -570,7 +531,7 @@ export default function DetailPage() {
           <div className="space-y-2 pt-2 text-[12px] text-[#3F3F46]">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#166534] flex-shrink-0" />
-              <span>Verifikasi identitas pemilik terjamin resmi</span>
+              <span>Properti ditinjau sebelum tayang</span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#0F766E] flex-shrink-0" />
@@ -578,9 +539,10 @@ export default function DetailPage() {
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#0F766E] flex-shrink-0" />
-              <span>Deposit aman terlindungi sistem PAPIKOS</span>
+              <span>Deposit dicatat terpisah dari biaya sewa</span>
             </div>
           </div>
+          </> : <p className="text-sm text-[#52525B]">Belum ada tipe kamar yang tersedia.</p>}
         </aside>
       </div>
     </div>

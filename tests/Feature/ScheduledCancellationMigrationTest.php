@@ -12,8 +12,6 @@ class ScheduledCancellationMigrationTest extends TestCase
 
     public function test_upgrade_and_safe_rollback_preserve_lease_relations_and_availability_view():void
     {
-        // The rollback rebuilds SQLite's enum CHECK via PRAGMA; MySQL alters the enum in place.
-        if (DB::getDriverName() !== 'sqlite') $this->markTestSkipped('SQLite-specific enum rebuild and foreign_key_check.');
         $owner=DB::table('pengguna')->insertGetId(['nama'=>'Pemilik','email'=>'owner@test.test','password_hash'=>'test','peran'=>'pemilik','status'=>'aktif','created_at'=>now()]);
         $tenant=DB::table('pengguna')->insertGetId(['nama'=>'Penyewa','email'=>'tenant@test.test','password_hash'=>'test','peran'=>'penyewa','status'=>'aktif','created_at'=>now()]);
         $kos=DB::table('kos')->insertGetId(['pemilik_id'=>$owner,'nama'=>'Kos uji','alamat'=>'Tanjungpinang','kecamatan'=>'Bukit Bestari','kelurahan'=>'','tipe'=>'campur','deskripsi'=>'Uji migrasi','peraturan'=>'[]','kontak'=>'081234567890','lat'=>0,'lng'=>0,'verifikasi'=>'terverifikasi','terlihat'=>true]);
@@ -29,7 +27,6 @@ class ScheduledCancellationMigrationTest extends TestCase
         $this->assertDatabaseHas('sewa',['id'=>$lease,'status'=>'terjadwal']);$this->assertDatabaseHas('deposit',['sewa_id'=>$lease,'nominal_diterima'=>200000]);
         $this->assertDatabaseHas('tagihan',['sewa_id'=>$lease,'status'=>'lunas']);
         $this->assertSame(0,(int)DB::table('ketersediaan')->where('tipe_kamar_id',$room)->value('tersedia'));
-        $this->assertSame([],DB::select('PRAGMA foreign_key_check'));$this->assertSame(1,(int)DB::scalar('PRAGMA foreign_keys'));
         try{
             DB::table('sewa')->where('id',$lease)->update(['status'=>'dibatalkan']);
             $this->assertSame(1,(int)DB::table('ketersediaan')->where('tipe_kamar_id',$room)->value('tersedia'));

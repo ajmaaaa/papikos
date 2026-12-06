@@ -1,4 +1,5 @@
 import KosCard from '../components/listing/KosCard';
+import ListingPhoto from '../components/listing/ListingPhoto';
 import ComplaintThread from '../components/common/ComplaintThread';
 import { rupiah, localDate, jakartaToday } from '../lib/domain';
 import CancellationSummary from '../components/booking/CancellationSummary';
@@ -212,8 +213,8 @@ export default function TenantDashboardPage() {
                   <div className="p-5 flex flex-col md:flex-row gap-5">
                     {/* Thumbnail Foto Kos */}
                     <div className="w-full md:w-52 h-40 rounded-[14px] bg-[#F4F4F5] shrink-0 overflow-hidden">
-                      <img
-                        src={kos?.images?.[0] || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80'}
+                      <ListingPhoto
+                        src={kos?.images?.[0]}
                         alt={kos?.name}
                         className="w-full h-full object-cover"
                       />
@@ -365,7 +366,7 @@ export default function TenantDashboardPage() {
 
                       {b.depositReturnStatus && <p className="text-[12px] text-[#71717A]">Deposit: {b.depositReturnStatus.replaceAll('_', ' ')} {b.depositEvidenceUrl && <a href={b.depositEvidenceUrl} target="_blank" rel="noopener noreferrer" className="text-[#0F766E] underline">Bukti transfer</a>}</p>}
                       {/* Ulasan */}
-                      {b.status === 'completed' && (
+                      {b.canReview && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -373,7 +374,6 @@ export default function TenantDashboardPage() {
                           onClick={() =>
                             openModal('review', {
                               bookingId: b.id,
-                              kosId: b.kosId,
                               kosName: kos?.name,
                             })
                           }
@@ -393,7 +393,7 @@ export default function TenantDashboardPage() {
                             transactionId: b.bookingCode,
                             kosName: kos?.name,
                             reportedUserId: b.ownerId,
-                            reportedUserName: 'Pemilik Kos',
+                            reportedUserName: kos?.ownerName,
                           })
                         }
                       >
@@ -507,19 +507,13 @@ export default function TenantDashboardPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#E4E4E7] gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-[#18181B]">
-                      {d.category}
+                      {d.kosName || d.transactionId}
                     </span>
                     <span className="text-xs font-semibold text-[#3F3F46]">
                       ({d.status === 'resolved' ? 'Selesai' : d.status === 'rejected' ? 'Ditolak' : 'Sedang Ditinjau'})
                     </span>
                   </div>
-                  <span className="text-xs text-[#3F3F46]">
-                    Diajukan: {new Date(d.createdAt).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </span>
+                  {d.createdAt && <span className="text-xs text-[#3F3F46]">Diajukan: {localDate(d.createdAt)}</span>}
                 </div>
 
                 <div className="text-xs sm:text-sm space-y-2">

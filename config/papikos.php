@@ -17,12 +17,13 @@ return [
         // true: platform takes its normal commission from the cancellation fee; false: owner keeps it whole.
         'commission_on_fee' => (bool) env('PAPIKOS_CANCELLATION_COMMISSION_ON_FEE', false),
     ],
-    'identity' => [
-        'driver' => env('IDENTITY_DRIVER', 'testing'),
-        'url' => env('IDENTITY_API_URL'),
-        'key' => env('IDENTITY_API_KEY'),
-        'fixtures' => ['9999000000000001' => 'Penyewa Uji', '9999000000000002' => 'Pemilik Uji'],
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
     ],
+    'email_login_otp' => (bool) env('AUTH_EMAIL_OTP_ENABLED', false),
+    'email_api_key' => env('RESEND_API_KEY'),
     'otp' => [
         'driver' => env('OTP_DRIVER', 'log'),
         'url' => env('OTP_API_URL'),

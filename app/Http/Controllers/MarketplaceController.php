@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\{BookingService, BusinessEvents, LeaseService, PaymentService, StatePresenter};
+use App\Http\Middleware\ActiveAccount;
+use App\Services\{BookingService, BusinessEvents, GoogleSignIn, LeaseService, ListingModeration, ListingPhoto, PaymentService, StatePresenter};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, DB, Storage};
 use Illuminate\Validation\Rule;
@@ -15,8 +16,8 @@ class MarketplaceController extends Controller
     public function state(Request $r,StatePresenter $presenter)
     {
         $u=$r->user();
-        if ($u && ($u->status!=='aktif' || !DB::table('sesi')->where('id',$r->session()->get('sesi_id'))->where('pengguna_id',$u->id)->where('token_hash',hash('sha256',$r->session()->getId()))->whereNull('revoked_at')->where('expires_at','>',now())->exists())) {Auth::logout();$u=null;}
-        return response()->json($presenter->bootstrap($u)+['csrfToken'=>csrf_token()])->header('Cache-Control','private, no-store');
+        if ($u && !ActiveAccount::valid($r)) {Auth::logout();$u=null;}
+        return response()->json($presenter->bootstrap($u)+['csrfToken'=>csrf_token(),'googleSignup'=>GoogleSignIn::pendingSignup($r)!==null])->header('Cache-Control','private, no-store');
     }
 
     public function saveFavorite(Request $r, int $id)
@@ -81,18 +82,21 @@ class MarketplaceController extends Controller
             'subdistrict'=>'nullable|string|max:100','type'=>['required',Rule::in(['Putra','Putri','Campur'])],'description'=>'required|string|max:5000','contactPhone'=>'required|string|max:20',
             'rules'=>'required|array|min:1|max:20','rules.*'=>'required|string|max:300','lat'=>'required|numeric|between:-90,90','lng'=>'required|numeric|between:-180,180',
             'roomTypes'=>'required|array|min:1|max:30','roomTypes.*.id'=>'nullable|integer','roomTypes.*.name'=>'required|string|max:100','roomTypes.*.totalRooms'=>'required|integer|min:0|max:1000',
-            'roomTypes.*.pricePerMonth'=>'required|integer|min:1|max:100000000','roomTypes.*.depositAmount'=>'required|integer|min:0|max:100000000','roomTypes.*.facilities'=>'required|array|max:40','roomTypes.*.facilities.*'=>'string|max:100',
-            'images'=>'required|array|min:1|max:10','images.*'=>'string|max:500','generalFacilities'=>'nullable|array|max:40','generalFacilities.*'=>'string|max:100','version'=>$id?'required|integer|min:1':'nullable|integer']);
+            'roomTypes.*.pricePerMonth'=>'required|integer|min:1|max:100000000','roomTypes.*.depositAmount'=>'required|integer|min:0|max:100000000','roomTypes.*.facilities'=>'present|array|max:40','roomTypes.*.facilities.*'=>'string|max:100',
+            'images'=>'required|list|min:1|max:10','images.*'=>'required|string|max:500|distinct:strict','generalFacilities'=>'nullable|array|max:40','generalFacilities.*'=>'string|max:100','version'=>$id?'required|integer|min:1':'nullable|integer']);
         if (count(array_unique(array_column($d['roomTypes'],'name')))!==count($d['roomTypes'])) BookingService::reject('Nama tipe kamar harus unik dalam satu kos.');
         $saved=DB::transaction(function () use ($r,$id,$d) {
             if ($id) {
                 $lockedRooms=DB::table('tipe_kamar')->where('kos_id',$id)->orderBy('id')->lockForUpdate()->get();
                 $old=DB::table('kos')->where('id',$id)->lockForUpdate()->firstOrFail();abort_unless((int)$old->pemilik_id===$r->user()->id,403);
                 if ($old->archived_at || (int)$old->versi!==$d['version']) BookingService::reject('Kos diarsipkan atau datanya berubah. Muat ulang data.');
+                if ($old->takedown_at) BookingService::reject('Kos diturunkan admin dan tidak dapat diubah sampai pembatasan dicabut.');
             } else { $old=null; $lockedRooms=collect(); }
-            // Deteksi perubahan material (FR12/BR03): hanya field berikut yang memicu reset ke 'menunggu'
-            $materialChanged=!$old;
-            if ($old) {
+            $existing=$old?DB::table('foto_kos')->where('kos_id',$id)->pluck('url')->map(fn($url)=>trim($url))->all():[];
+            $newPhotos=array_diff($d['images'],$existing);
+            // New photos must be reviewed before they can be published.
+            $materialChanged=!$old || (bool)$newPhotos;
+            if ($old && !$materialChanged) {
                 $materialChanged=$d['name']!==$old->nama||$d['address']!==$old->alamat||$d['district']!==$old->kecamatan||strtolower($d['type'])!==$old->tipe||(float)$d['lat']!==(float)$old->lat||(float)$d['lng']!==(float)$old->lng;
                 if (!$materialChanged) {
                     $roomMap=$lockedRooms->whereNull('archived_at')->keyBy('id');
@@ -101,11 +105,10 @@ class MarketplaceController extends Controller
                     if (!$materialChanged) foreach ($d['roomTypes'] as $rt) { $rid=$rt['id']??null; if (!$rid){$materialChanged=true;break;}$ex=$roomMap->get($rid);if($ex&&((int)$rt['pricePerMonth']!==(int)$ex->harga_bulanan||(int)$rt['depositAmount']!==(int)$ex->deposit)){$materialChanged=true;break;} }
                 }
             }
-            $existing=$old?DB::table('foto_kos')->where('kos_id',$id)->pluck('url')->all():[];
-            foreach ($d['images'] as $url) {
-                $prefix='/storage/kos/'.$r->user()->id.'/';
-                $local=str_starts_with($url,$prefix)&&!str_contains($url,'..')&&Storage::disk('public')->exists(substr($url,strlen('/storage/')));
-                if (!$local&&!in_array($url,$existing,true)) BookingService::reject('Unggah foto milik Anda melalui formulir. URL foto pihak lain tidak dapat dipakai.');
+            $disk=Storage::disk('local');
+            foreach ($newPhotos as $url) {
+                $key=ListingPhoto::ownedKey($url,$r->user()->id);
+                if (!$key||!$disk->exists($key)) BookingService::reject('Pilih dan unggah berkas foto dari perangkat Anda.');
             }
             $fields=['nama'=>$d['name'],'alamat'=>$d['address'],'kecamatan'=>$d['district'],'kelurahan'=>$d['subdistrict']??'','tipe'=>strtolower($d['type']),
                 'deskripsi'=>$d['description'],'peraturan'=>json_encode($d['rules'],JSON_UNESCAPED_UNICODE),'kontak'=>$d['contactPhone'],'lat'=>$d['lat'],'lng'=>$d['lng'],
@@ -144,6 +147,7 @@ class MarketplaceController extends Controller
             DB::table('tipe_kamar')->where('kos_id',$id)->orderBy('id')->lockForUpdate()->get();
             $k=DB::table('kos')->where('id',$id)->lockForUpdate()->firstOrFail();abort_unless((int)$k->pemilik_id===$r->user()->id,403);
             if ($k->archived_at) BookingService::reject('Kos telah diarsipkan.');
+            if ($k->takedown_at) BookingService::reject('Hanya admin yang dapat mencabut penurunan iklan.');
             if ($d['action']==='visibility') {
                 if ($k->verifikasi!=='terverifikasi') BookingService::reject('Hanya kos yang sudah disetujui dapat ditayangkan.');
                 DB::table('kos')->where('id',$id)->update(['terlihat'=>!$k->terlihat,'versi'=>$k->versi+1]);
@@ -171,6 +175,44 @@ class MarketplaceController extends Controller
             $this->events->record($r->user()->id,'verifikasi_kos','kos:'.$id,$d['note']??'Disetujui');
             $this->events->notify([$k->pemilik_id],'kos:'.$id.':decision:'.$k->versi,'Hasil verifikasi kos',$d['status']==='verified'?'Kos disetujui dan dapat dicari publik.':'Kos ditolak: '.$d['note'],'owner-my-kos');
         },3);return $this->ok('Keputusan verifikasi tersimpan.');
+    }
+
+    public function moderateKos(Request $request, int $id, ListingModeration $moderation)
+    {
+        $actor = $request->user();
+        $this->bookings->role($actor, 'admin');
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['takedown', 'restore'])],
+            'reason' => 'required|string|min:5|max:1000',
+            'version' => 'required|integer|min:1',
+        ]);
+        $takingDown = $data['action'] === 'takedown';
+        DB::transaction(function () use ($actor, $id, $data, $takingDown, $moderation) {
+            $kos = DB::table('kos')->where('id', $id)->lockForUpdate()->firstOrFail();
+            if ($kos->archived_at || $kos->verifikasi !== 'terverifikasi' || (int) $kos->versi !== (int) $data['version']
+                || (bool) $kos->takedown_at === $takingDown) {
+                BookingService::reject('Status kos berubah atau tindakan tidak tersedia. Muat ulang data kos.');
+            }
+            if (!$takingDown && $moderation->hasPendingAppeal($kos)) {
+                BookingService::reject('Putuskan banding yang menunggu dari menu Banding Kos.');
+            }
+            $version = $moderation->applyLocked($kos, $actor->id, $takingDown, $data['reason']);
+            $key = "kos:$id:moderation:$version";
+            $title = $takingDown ? 'Iklan kos diturunkan admin' : 'Pembatasan iklan kos dicabut';
+            $message = $kos->nama.': '.$data['reason'];
+            $ownerMessage = $takingDown ? ' Anda tidak dapat menayangkan iklan ini sampai admin mencabut pembatasan.'
+                : ' Iklan tetap tersembunyi sampai Anda menayangkannya kembali.';
+            $this->events->notify([$kos->pemilik_id], $key, $title, $message.$ownerMessage, 'owner-my-kos', inAppNow: true);
+            if ($takingDown) {
+                $tenants = DB::table('pemesanan')->join('tipe_kamar', 'tipe_kamar.id', '=', 'pemesanan.tipe_kamar_id')
+                    ->leftJoin('sewa', 'sewa.pemesanan_id', '=', 'pemesanan.id')->where('tipe_kamar.kos_id', $id)
+                    ->where(fn ($query) => $query->whereIn('pemesanan.status', ['menunggu_konfirmasi', 'dikonfirmasi', 'pembatalan_diproses'])
+                        ->orWhereIn('sewa.status', ['terjadwal', 'aktif']))
+                    ->distinct()->pluck('pemesanan.penyewa_id')->all();
+                $this->events->notify($tenants, $key, $title, $message.' Pemesanan, sewa, dan tagihan yang sudah ada tidak dibatalkan.', 'tenant-bookings', inAppNow: true);
+            }
+        }, 3);
+        return $this->ok($takingDown ? 'Iklan diturunkan dan pemberitahuan dikirim.' : 'Pembatasan dicabut. Iklan tetap tersembunyi sampai ditayangkan pemilik.');
     }
 
     public function userStatus(Request $r,int $id)
@@ -244,11 +286,6 @@ class MarketplaceController extends Controller
         $q=DB::table('notifikasi')->where('penerima_id',$r->user()->id);if($id){$q->where('id',$id);abort_unless((clone $q)->exists(),404);}$q->whereNull('read_at')->update(['read_at'=>now()]);return $this->ok('Notifikasi ditandai dibaca.');
     }
 
-    public function photo(Request $r)
-    {
-        $this->bookings->role($r->user(),'pemilik');$r->validate(['photos'=>'required|array|min:1|max:10','photos.*'=>'required|image|mimes:jpg,jpeg,png|max:2048']);$urls=[];
-        foreach($r->file('photos') as $f){$path=$f->store('kos/'.$r->user()->id,'public');$urls[]='/storage/'.$path;}return response()->json(['urls'=>$urls]);
-    }
     public function receipt(Request $r,int $id,StatePresenter $presenter)
     {
         $receipt=DB::table('kuitansi')->find($id);abort_unless($receipt,404);$bill=DB::table('tagihan')->find($receipt->tagihan_id);$this->complaintParty($r,$bill->pemesanan_id);

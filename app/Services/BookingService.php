@@ -40,12 +40,15 @@ class BookingService
         $this->role($user, 'penyewa');
         return DB::transaction(function () use ($user, $data) {
             $account=DB::table('pengguna')->where('id', $user->id)->lockForUpdate()->firstOrFail();
-            if (!$account->hp_verified_at || DB::table('verifikasi_identitas')->where('pengguna_id',$user->id)->orderByDesc('id')->value('status')!=='sesuai') self::reject('Lengkapi identitas dan verifikasi nomor HP melalui pengaturan akun sebelum mengajukan kos.');
+            if ($account->status!=='aktif') self::reject('Hanya akun penyewa aktif yang dapat mengajukan kos.');
             $key = $user->id.':'.$data['requestKey'];
             $existing = DB::table('pemesanan')->where('idempotency_key', $key)->first();
             if ($existing) {
                 if ((int) $existing->tipe_kamar_id !== (int) $data['roomTypeId'] || $existing->tanggal_mulai !== $data['startDate']) self::reject('Kunci permintaan telah digunakan untuk pemesanan lain.');
                 return $existing;
+            }
+            if (!BookingProfile::complete($account)) {
+                throw ValidationException::withMessages(['profile' => 'Isi nama dan verifikasi nomor HP sebelum mengajukan kos.']);
             }
             $room = DB::table('tipe_kamar')->where('id', $data['roomTypeId'])->lockForUpdate()->firstOrFail();
             $kos = DB::table('kos')->where('id', $room->kos_id)->lockForUpdate()->firstOrFail();
@@ -203,7 +206,7 @@ class BookingService
     private function cancelScheduled(Pengguna $user,object $b,?string $quoteToken):void
     {
         ['lease'=>$lease,'attempt'=>$attempt,'policy'=>$policy,'quote'=>$quote]=$this->scheduledCancellationData($b);
-        if($quoteToken!==null&&!hash_equals($quote['quoteToken'],$quoteToken))self::reject('Pratinjau biaya berubah. Muat ulang pratinjau sebelum membatalkan.');
+        if($quoteToken===null||!hash_equals($quote['quoteToken'],$quoteToken))self::reject('Tinjau dan konfirmasi pratinjau biaya terbaru sebelum membatalkan.');
         $refundId=null;
         if($quote['totalRefund']>0){
             $reference='CANCEL:'.$b->id;

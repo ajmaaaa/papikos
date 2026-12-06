@@ -4,18 +4,7 @@ import { TANJUNGPINANG_DISTRICTS, TANJUNGPINANG_LANDMARKS } from '../../data/lan
 import Button from '../common/Button';
 import { Filter, RotateCcw } from 'lucide-react';
 
-const COMMON_FACILITIES = [
-  'AC',
-  'Kamar Mandi Dalam',
-  'WiFi Cepat',
-  'Kasur Springbed',
-  'Lemari Pakaian',
-  'Meja Belajar',
-  'Parkir Motor Luas',
-  'Parkir Mobil & Motor Luas',
-  'Dapur Bersama Lengkap',
-  'CCTV 24 Jam',
-];
+import useListingFacilities from './useListingFacilities';
 
 export default function FilterSidebar({ isMobileModal = false, onCloseMobile = null }) {
   const {
@@ -24,6 +13,7 @@ export default function FilterSidebar({ isMobileModal = false, onCloseMobile = n
     selectedLandmark,
     setSelectedLandmark,
   } = useApp();
+  const facilities = useListingFacilities();
 
   const handleFacilityToggle = (fac) => {
     setSearchParams((prev) => {
@@ -47,6 +37,7 @@ export default function FilterSidebar({ isMobileModal = false, onCloseMobile = n
       facilities: [],
       sortBy: 'rating',
       onlyAvailable: false,
+      maxDistanceKm: '',
     });
   };
 
@@ -68,7 +59,6 @@ export default function FilterSidebar({ isMobileModal = false, onCloseMobile = n
         </button>
       </div>
 
-      {/* Titik Acuan Jarak (Satu Maps FR-18) */}
       <div className="space-y-2">
         <label className="block text-[13px] font-semibold text-[#18181B]">
           Titik Acuan Jarak
@@ -172,7 +162,8 @@ export default function FilterSidebar({ isMobileModal = false, onCloseMobile = n
           Fasilitas Kamar & Bersama
         </label>
         <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-          {COMMON_FACILITIES.map((fac) => (
+          {!facilities.length && <p className="text-xs text-[#52525B]">Belum ada fasilitas tercatat.</p>}
+          {facilities.map((fac) => (
             <label
               key={fac}
               className="flex items-center gap-2 text-[13px] text-[#27272A] cursor-pointer"

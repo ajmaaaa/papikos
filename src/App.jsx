@@ -13,6 +13,7 @@ const RegisterModal = lazy(() => import('./components/auth/RegisterModal'));
 const OtpModal = lazy(() => import('./components/auth/OtpModal'));
 const ProfileModal = lazy(() => import('./components/auth/ProfileModal'));
 const ForgotPasswordModal = lazy(() => import('./components/auth/ForgotPasswordModal'));
+const GoogleSignupModal = lazy(() => import('./components/auth/GoogleSignupModal'));
 const BookingModal = lazy(() => import('./components/booking/BookingModal'));
 const CancelBookingModal = lazy(() => import('./components/booking/CancelBookingModal'));
 const MidtransModal = lazy(() => import('./components/booking/MidtransModal'));
@@ -68,6 +69,7 @@ function MainAppContent() {
       {["otp"].includes(activeModal) && <OtpModal key={'otp-' + activeModal} />}
       {["profile"].includes(activeModal) && <ProfileModal key={'profile-' + activeModal} />}
       {["forgotPassword"].includes(activeModal) && <ForgotPasswordModal key={'forgot-' + activeModal} />}
+      {activeModal === 'googleSignup' && <GoogleSignupModal key="googleSignup" />}
       {["resetPassword", "verifyContact"].includes(activeModal) && <AccountVerificationModals key={'account-' + activeModal} />}
       {["booking"].includes(activeModal) && <BookingModal key={'booking-' + activeModal} />}
       {activeModal === 'cancelBooking' && <CancelBookingModal key={'cancel-' + app.modalData?.booking?.id} />}

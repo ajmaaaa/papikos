@@ -1,6 +1,10 @@
 # Pertanyaan koordinasi Pengajuan & Hunian
 
-## Butir 2a — REVIEW MEYKY
+## Butir 2a — pembatalan terjadwal dan koordinasi keuangan
+
+**Status sekarang:** pembatalan lunas membutuhkan konfirmasi pratinjau terbaru. Ledger menyesuaikan hak pemilik, komisi dan titipan deposit; pencairan lama yang melebihi hak tersisa dicatat sebagai `koreksi`. Pencairan ditahan saat sewa terjadwal. Setelah pembatalan, sisa biaya batal hanya dapat dicairkan ketika refund berhasil atau tidak diperlukan. Refund dan pencairan dicatat operator dengan bukti; jalur per metode Midtrans belum diuji dengan provider.
+
+**Catatan awal untuk Meyky (sebelum integrasi):**
 
 Pembatalan terjadwal membuat satu `kasus_refund` berstatus `ditinjau` dengan nominal sewa pertama + deposit - biaya batal. Tidak ada transfer, posting ledger, atau perubahan status tagihan lunas. Deposit kembali penuh dalam nominal kasus tersebut dan tidak dibuka sebagai pengembalian deposit terpisah. Snapshot hasil menyimpan biaya, nominal kembali, kasus refund, dan usulan komisi bila diaktifkan.
 
@@ -19,3 +23,5 @@ Pengingat baru hanya dibuat untuk pemesanan berjalan dan sewa terjadwal/aktif. E
 Lima kasus regresi langsung lulus dengan implementasi pelepasan yang ada. View `ketersediaan` dan pembacaan dengan lock memberikan jumlah alokasi/reservasi/kamar tersedia yang sama untuk keluar normal, pemutusan karena tunggakan, pembatalan sebelum bayar (langsung dan setelah rekonsiliasi), serta interleaving keluar fisik dengan scheduler. Replay konfirmasi keluar tidak membebaskan kapasitas yang sudah dipakai penyewa baru. Tidak ada reservasi `ditahan`/`direkonsiliasi` tersisa pada pemesanan yang selesai atau dibatalkan dalam alur yang diuji.
 
 Tidak dilakukan perbaikan kode kapasitas atau migrasi untuk 2e karena tidak ditemukan kegagalan. Pembatalan yang diuji adalah pemesanan sebelum bayar; status sewa `dibatalkan` belum tersedia dan tetap termasuk pekerjaan 2a yang belum dikerjakan. Interleaving diuji secara deterministik di SQLite, bukan konkurensi row lock MySQL secara bersamaan.
+
+Status sewa `dibatalkan` kemudian ditambahkan bersama alur pembatalan terjadwal di butir 2a.

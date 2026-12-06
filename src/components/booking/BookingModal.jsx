@@ -29,7 +29,6 @@ export default function BookingModal() {
         isOpen={activeModal === 'booking'}
         onClose={closeModal}
         title="Masuk untuk Melanjutkan Pemesanan"
-        subtitle="Anda harus memiliki akun terdaftar dan terverifikasi untuk mengajukan sewa kos"
       >
         <div className="py-4 text-center space-y-3">
           <p className="text-[14px] text-[#3F3F46]">
@@ -49,10 +48,14 @@ export default function BookingModal() {
   }
 
   if (currentUser.role !== 'tenant') return <Modal isOpen onClose={closeModal} title="Pengajuan kos"><p>Pengajuan kos tersedia untuk akun penyewa.</p></Modal>;
-  if (!currentUser.profileComplete) return <Modal isOpen onClose={closeModal} title="Lengkapi akun sebelum mengajukan">
-    <p className="mb-4 text-sm">Lengkapi nama sesuai KTP, NIK, dan verifikasi nomor HP. Kos pilihan tetap dapat Anda simpan.</p>
-    <Button fullWidth onClick={() => openModal('profile')}>Lengkapi akun</Button>
-  </Modal>;
+  if (!currentUser.bookingProfileComplete) return (
+    <Modal isOpen onClose={closeModal} title="Lengkapi profil" maxWidth="max-w-[440px]">
+      <p className="text-[14px] text-[#424b49]">Isi nama dan verifikasi nomor HP sebelum mengajukan kos.</p>
+      <Button className="mt-5" fullWidth onClick={() => openModal('profile', { fromBooking: true, booking: modalData })}>
+        Lengkapi profil
+      </Button>
+    </Modal>
+  );
 
   const selectedRoomType =
     kos.roomTypes.find((rt) => rt.id === selectedRoomTypeId) || kos.roomTypes[0];

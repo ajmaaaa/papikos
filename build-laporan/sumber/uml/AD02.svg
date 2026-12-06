@@ -1,1 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1842px" height="2452px" viewBox="0 0 1842 2452"><rect width="1842" height="2452" fill="#FFFFFF"/><text x="908.5" y="30" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="260.015625">Activity Diagram AD02 - Masuk akun</text><rect x="301" y="60" width="620" height="2362" fill="none" stroke="black"/><text x="611.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="67.578125">Pengguna</text><polyline points="301,104 921,104" fill="none" stroke="#000000" stroke-width="1"/><rect x="921" y="60" width="620" height="2362" fill="none" stroke="black"/><text x="1231.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="69.9375">PAPIKOS</text><polyline points="921,104 1541,104" fill="none" stroke="#000000" stroke-width="1"/><g class="connectors"><polyline points="611.0,270.0 611.0,454.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="605.0,442.0 611.0,454.0 617.0,442.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="611.0,518.0 611.0,550.0 1231.0,550.0 1231.0,702.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,690.0 1231.0,702.0 1237.0,690.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,774.0 1231.0,958.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,946.0 1231.0,958.0 1237.0,946.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1011.0,1038.0 112,1038.0 112,1270.0 1231.0,1270.0 1231.0,1302.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,1290.0 1231.0,1302.0 1237.0,1290.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,1366.0 1231.0,1398.0 1681,1398.0 1681,1774.0 1231.0,1774.0 1231.0,1806.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,1794.0 1231.0,1806.0 1237.0,1794.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1451.0,1038.0 1657,1038.0 1657,1518.0 1231.0,1518.0 1231.0,1550.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,1538.0 1231.0,1550.0 1237.0,1538.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,1870.0 1231.0,1902.0 1633,1902.0 1633,2046.0 1227.0,2046.0 1227.0,2082.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1221.0,2070.0 1227.0,2082.0 1233.0,2070.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,1622.0 1231.0,1654.0 1609,1654.0 1609,2022.0 1235.0,2022.0 1235.0,2082.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1229.0,2070.0 1235.0,2082.0 1241.0,2070.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1231.0,2118.0 1231.0,2302.0" fill="none" stroke="#000000" stroke-width="1"/><polyline points="1225.0,2290.0 1231.0,2302.0 1237.0,2290.0" fill="none" stroke="#000000" stroke-width="1"/></g><g class="entity"><circle cx="611.0" cy="250.0" r="10" fill="black"/></g><g class="entity"><rect x="446.0" y="454.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="611.0" y="491.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="226.03125">Masukkan email/HP dan kata sandi</text></g><g class="entity"><rect x="1066.0" y="702.0" width="330" height="72" rx="12" fill="white" stroke="black"/><text x="1231.0" y="731.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="230.140625">Cek batas percobaan verifikasi hash</text><text x="1231.0" y="755.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="98.65625">dan status akun</text></g><g class="entity"><polygon points="1231.0,958.0 1451.0,1038.0 1231.0,1118.0 1011.0,1038.0" fill="white" stroke="black"/><text x="1231.0" y="1031.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="167.5">Kredensial valid dan akun</text><text x="1231.0" y="1055.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="36.421875">aktif?</text></g><g class="entity"><rect x="1066.0" y="1302.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="1231.0" y="1339.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="172.4375">Rotasi ID sesi; simpan sesi</text></g><g class="entity"><rect x="1066.0" y="1806.0" width="330" height="64" rx="12" fill="white" stroke="black"/><text x="1231.0" y="1843.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="203.484375">Arahkan ke dasbor sesuai peran</text></g><g class="entity"><rect x="1066.0" y="1550.0" width="330" height="72" rx="12" fill="white" stroke="black"/><text x="1231.0" y="1579.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="265.703125">Catat percobaan; tampilkan pesan umum;</text><text x="1231.0" y="1603.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="155.046875">kunci bila batas tercapai</text></g><g class="entity"><polygon points="1231.0,2078.0 1251.0,2098.0 1231.0,2118.0 1211.0,2098.0" fill="white" stroke="black"/></g><g class="entity"><circle cx="1231.0" cy="2322.0" r="13" fill="white" stroke="black"/><circle cx="1231.0" cy="2322.0" r="8" fill="black"/></g><text x="995.0" y="1024.0" font-family="Times New Roman" font-size="16" text-anchor="end" textLength="27.71875">[Ya]</text><text x="1467.0" y="1024.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="47.421875">[Tidak]</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1842px" height="2554px" viewBox="0 0 1842 2554">
+<rect width="1842" height="2554" fill="#FFFFFF"/>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#000000"/></marker></defs>
+<text x="921.0" y="30" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="260.141">Activity Diagram AD02 - Masuk akun</text>
+<rect x="301" y="60" width="620" height="2454" fill="none" stroke="black"/>
+<text x="611.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="214.828">Penyewa / Pemilik Kos / Admin</text>
+<polyline points="301,104 921,104" fill="none" stroke="#000000" stroke-width="1"/>
+<rect x="921" y="60" width="620" height="2454" fill="none" stroke="black"/>
+<text x="1231.0" y="87" font-family="Times New Roman" font-size="16" text-anchor="middle" font-weight="bold" textLength="69.984">PAPIKOS</text>
+<polyline points="921,104 1541,104" fill="none" stroke="#000000" stroke-width="1"/>
+<g class="connectors">
+<polyline points="611.0,260.0 611.0,335.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="757.0,380.0 1231.0,380.0 1231.0,494.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="980.0" y="368.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="17.078">Ya</text>
+<polyline points="611.0,425.0 611.0,494.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="627.0" y="450.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="36.781">Tidak</text>
+<polyline points="1231.0,566.0 1231.0,648.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,712.0 1231.0,798.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,862.0 1231.0,900.0 1450.0,900.0 1450.0,916.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="611.0,566.0 611.0,940.0 1231.0,940.0 1231.0,984.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,1056.0 1231.0,1145.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,1235.0 1231.0,1295.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1247.0" y="1265.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="17.078">Ya</text>
+<polyline points="1405.0,1190.0 1650.0,1190.0 1650.0,1304.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1500.0" y="1178.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="36.781">Tidak</text>
+<polyline points="1106.0,1340.0 611.0,1340.0 611.0,1454.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="850.0" y="1328.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="36.781">Tidak</text>
+<polyline points="1231.0,1385.0 1231.0,1458.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1247.0" y="1418.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="17.078">Ya</text>
+<polyline points="1231.0,1522.0 1231.0,1565.0 611.0,1565.0 611.0,1608.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="611.0,1672.0 611.0,1715.0 1231.0,1715.0 1231.0,1758.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,1822.0 1231.0,1915.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,2005.0 1231.0,2078.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1247.0" y="2030.0" font-family="Times New Roman" font-size="16" text-anchor="start" textLength="17.078">Ya</text>
+<polyline points="1356.0,1960.0 1650.0,1960.0 1650.0,2074.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="1500.0" y="1948.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="36.781">Tidak</text>
+<polyline points="1231.0,2142.0 1231.0,2228.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1231.0,2292.0 1231.0,2386.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1650.0,1376.0 1650.0,1456.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="611.0,1526.0 611.0,1560.0 800.0,1560.0 800.0,1666.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+<polyline points="1650.0,2146.0 1650.0,2226.0" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+</g>
+<g class="entity">
+<circle cx="611.0" cy="250.0" r="10" fill="black"/>
+</g>
+<g class="entity">
+<polygon points="611.0,335.0 757.0,380.0 611.0,425.0 465.0,380.0" fill="white" stroke="black"/>
+<text x="611.0" y="386.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="152.031">Masuk dengan Google?</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="494.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="523.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="147.375">Validasi state + PKCE;</text>
+<text x="1231.0" y="547.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="118.234">hanya akun tertaut</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="648.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="686.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="98.734">Buat sesi; audit</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="798.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="836.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="246.75">Cookie sesi aman; dasbor sesuai peran</text>
+</g>
+<g class="entity">
+<circle cx="1450.0" cy="930.0" r="14" fill="white" stroke="black"/>
+<circle cx="1450.0" cy="930.0" r="8" fill="black"/>
+</g>
+<g class="entity">
+<rect x="446.0" y="494.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="611.0" y="523.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="178.734">Masukkan email, kata sandi</text>
+<text x="611.0" y="547.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="101.828">dan CAPTCHA</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="984.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="1013.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="222.812">Verifikasi CAPTCHA, hash, status</text>
+<text x="1231.0" y="1037.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="129.781">dan batas percobaan</text>
+</g>
+<g class="entity">
+<polygon points="1231.0,1145.0 1405.0,1190.0 1231.0,1235.0 1057.0,1190.0" fill="white" stroke="black"/>
+<text x="1231.0" y="1196.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="208.047">Kredensial valid dan akun aktif?</text>
+</g>
+<g class="entity">
+<rect x="1485.0" y="1304.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1650.0" y="1333.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="197.828">Catat percobaan; pesan umum;</text>
+<text x="1650.0" y="1357.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="155.156">kunci bila batas tercapai</text>
+</g>
+<g class="entity">
+<circle cx="1650.0" cy="1470.0" r="14" fill="white" stroke="black"/>
+<circle cx="1650.0" cy="1470.0" r="8" fill="black"/>
+</g>
+<g class="entity">
+<polygon points="1231.0,1295.0 1356.0,1340.0 1231.0,1385.0 1106.0,1340.0" fill="white" stroke="black"/>
+<text x="1231.0" y="1346.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="109.688">OTP email aktif?</text>
+</g>
+<g class="entity">
+<rect x="446.0" y="1454.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="611.0" y="1483.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="152.516">Buat sesi; cookie aman;</text>
+<text x="611.0" y="1507.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="125.359">dasbor sesuai peran</text>
+</g>
+<g class="entity">
+<circle cx="800.0" cy="1680.0" r="14" fill="white" stroke="black"/>
+<circle cx="800.0" cy="1680.0" r="8" fill="black"/>
+</g>
+<g class="entity">
+<rect x="1066.0" y="1458.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="1496.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="214.203">Minta OTP email; belum ada sesi</text>
+</g>
+<g class="entity">
+<rect x="446.0" y="1608.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="611.0" y="1646.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="136.047">Masukkan kode OTP</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="1758.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="1796.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="248.031">Cek hash, tenggat dan batas percobaan</text>
+</g>
+<g class="entity">
+<polygon points="1231.0,1915.0 1356.0,1960.0 1231.0,2005.0 1106.0,1960.0" fill="white" stroke="black"/>
+<text x="1231.0" y="1966.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="67.125">Kode sah?</text>
+</g>
+<g class="entity">
+<rect x="1485.0" y="2074.0" width="330" height="72" rx="12" fill="white" stroke="black"/>
+<text x="1650.0" y="2103.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="188.234">Tambah percobaan; tawarkan</text>
+<text x="1650.0" y="2127.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="189.844">kirim ulang setelah cooldown</text>
+</g>
+<g class="entity">
+<circle cx="1650.0" cy="2240.0" r="14" fill="white" stroke="black"/>
+<circle cx="1650.0" cy="2240.0" r="8" fill="black"/>
+</g>
+<g class="entity">
+<rect x="1066.0" y="2078.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="2116.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="203.703">Konsumsi OTP; buat sesi; audit</text>
+</g>
+<g class="entity">
+<rect x="1066.0" y="2228.0" width="330" height="64" rx="12" fill="white" stroke="black"/>
+<text x="1231.0" y="2266.0" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="246.75">Cookie sesi aman; dasbor sesuai peran</text>
+</g>
+<g class="entity">
+<circle cx="1231.0" cy="2400.0" r="14" fill="white" stroke="black"/>
+<circle cx="1231.0" cy="2400.0" r="8" fill="black"/>
+</g>
+<text x="921.0" y="2536" font-family="Times New Roman" font-size="16" text-anchor="middle" textLength="651.562">Google tertaut tidak memakai OTP; OTP email hanya untuk login sandi; tanpa sesi sebelum OTP sah.</text>
+</svg>

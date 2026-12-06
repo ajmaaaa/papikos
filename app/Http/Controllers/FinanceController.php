@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Services\{BookingService,BusinessEvents,StatePresenter};
+use App\Services\{BookingService,BusinessEvents,PayoutEligibility,StatePresenter};
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -38,7 +38,10 @@ class FinanceController extends Controller
         $path=$r->file('proof')->store('pencairan','local');
         try{DB::transaction(function()use($r,$d,$path,$events){
             $a=DB::table('percobaan_pembayaran')->where('id',$d['attemptId'])->lockForUpdate()->firstOrFail();$bill=DB::table('tagihan')->find($a->tagihan_id);
-            if($bill->status!=='lunas'||!in_array($a->status,['settlement','capture'])||DB::table('kasus_refund')->where('percobaan_id',$a->id)->whereNotIn('status',['ditolak','berhasil'])->exists())BookingService::reject('Dana tidak layak dicairkan karena status pembayaran atau kasus refund.');
+            $lease=DB::table('sewa')->where('pemesanan_id',$bill->pemesanan_id)->first();
+            $cancellation=$lease?->status==='dibatalkan'?DB::table('pemesanan')->where('id',$bill->pemesanan_id)->value('hasil_pembatalan_snapshot'):null;
+            $cases=DB::table('kasus_refund')->where('percobaan_id',$a->id)->get(['id','status']);
+            if(!PayoutEligibility::allows($bill,$a,$lease,$cancellation,$cases))BookingService::reject('Pencairan belum tersedia untuk status sewa, pembayaran, atau refund ini.');
             $net=(int)DB::table('buku_besar')->where('percobaan_id',$a->id)->where('akun','utang_pemilik')->sum('kredit')-(int)DB::table('buku_besar')->where('percobaan_id',$a->id)->where('akun','utang_pemilik')->sum('debit');
             if($d['amount']>$net)BookingService::reject('Pencairan melebihi hak sewa yang belum dicairkan. Deposit tidak termasuk hak pemilik.');
             $owner=DB::table('pemesanan')->join('tipe_kamar','tipe_kamar.id','=','pemesanan.tipe_kamar_id')->join('kos','kos.id','=','tipe_kamar.kos_id')->where('pemesanan.id',$bill->pemesanan_id)->value('kos.pemilik_id');

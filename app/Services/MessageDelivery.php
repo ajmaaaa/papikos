@@ -20,8 +20,41 @@ class MessageDelivery
     }
     public function email(string $email, string $subject, string $message): void
     {
+        $this->sendEmail($email, $subject, $message, ['body' => $message]);
+    }
+
+    public function emailCode(string $email, string $code, int $minutes): void
+    {
+        $body = 'Masukkan kode ini untuk melanjutkan di PAPIKOS.';
+        $notice = "Berlaku {$minutes} menit. Jangan bagikan kode ini.";
+        $this->sendEmail($email, 'Kode verifikasi PAPIKOS', "Kode Anda: {$code}. {$notice}", compact('body', 'code', 'notice'));
+    }
+
+    public function resetEmail(string $email, string $resetUrl, int $minutes): void
+    {
+        $body = "Tautan ini berlaku {$minutes} menit sejak permintaan dibuat.";
+        $notice = 'Jika Anda tidak meminta pengaturan ulang sandi, abaikan email ini.';
+        $this->sendEmail($email, 'Atur ulang sandi PAPIKOS', "{$body}\n\n{$resetUrl}\n\n{$notice}", compact('body', 'resetUrl', 'notice'));
+    }
+
+    private function sendEmail(string $email, string $subject, string $text, array $data): void
+    {
+        $view = 'emails.transactional';
+        $data['subject'] = $subject;
+        if ($key = config('papikos.email_api_key')) {
+            $response = Http::withToken($key)->acceptJson()->connectTimeout(5)->timeout(10)->post('https://api.resend.com/emails', [
+                'from' => config('mail.from.name').' <'.config('mail.from.address').'>',
+                'to' => [$email],
+                'subject' => $subject,
+                'html' => view($view, $data)->render(),
+                'text' => $text,
+            ]);
+            abort_unless($response->successful(), 503, 'Pengiriman email belum tersedia.');
+            return;
+        }
+
         abort_if(app()->environment('production') && in_array(config('mail.default'), ['log', 'array']), 503, 'Pengiriman email produksi belum tersedia.');
-        Mail::raw($message, fn ($m) => $m->to($email)->subject($subject));
+        Mail::send(['html' => $view, 'raw' => $text], $data, fn ($m) => $m->to($email)->subject($subject));
     }
     public function whatsapp(string $phone, string $message): void
     {
