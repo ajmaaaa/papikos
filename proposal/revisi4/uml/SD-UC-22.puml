@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-22 - Tangani pengaduan
+actor "Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Pihak Terkait" as PIHAK
+autonumber
+activate UI
+activate S
+U -> UI : Buka detail pengaduan
+UI -> S : detailPengaduan(id)
+S -> DB ++ : Cek admin; ambil transaksi, bukti dan tindak lanjut
+DB --> S -- : Detail privat
+S --> UI : Detail
+U -> UI : Minta klarifikasi kedua pihak
+UI -> S : mintaKlarifikasi(id, pertanyaan)
+S -> DB ++ : Simpan tindak lanjut; outbox untuk pihak terkait
+DB --> S -- : Hasil operasi
+PIHAK -> S : Tanggapan melalui kanal yang disimpan admin
+S -> DB ++ : Simpan tanggapan dengan sumber dan waktu
+DB --> S -- : Hasil operasi
+U -> UI : Keputusan / tetap diproses
+UI -> S : putuskanPengaduan(id, versi, status, catatan)
+alt bukti cukup dan keputusan sah
+  S -> DB ++ : TX: selesai/ditolak; alasan/hasil; audit; outbox
+  DB --> S -- : Hasil operasi
+  opt perlu koreksi keuangan
+    S -> DB ++ : Buat kasus refund terpisah; belum berarti dana dikirim
+    DB --> S -- : Hasil operasi
+  end
+  S --> UI : Hasil tersimpan
+else belum cukup / stale / alasan tidak lengkap
+  S -> DB ++ : Simpan tindak lanjut yang sah; tetap diproses
+  DB --> S -- : Hasil operasi
+  S --> UI : Minta klarifikasi / muat ulang
+end
+deactivate S
+deactivate UI
+@enduml

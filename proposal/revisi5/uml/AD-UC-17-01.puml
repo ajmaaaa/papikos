@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-17-01 - Ajukan pengaduan
+|Penyewa / Pemilik Kos|
+start
+:Pilih transaksi; isi pengaduan dan bukti;
+|PAPIKOS|
+:Cek pengaju pihak transaksi
+validasi keterangan dan berkas;
+if (Pengaduan sah?) then ([Ya])
+  |Penyimpanan Media|
+  :Simpan bukti privat;
+  |PAPIKOS|
+  if (Unggah berhasil?) then ([Ya])
+    :TX: simpan diproses dan referensi bukti
+outbox admin dan pengaju;
+    :Tampilkan nomor pengaduan;
+  else ([Tidak])
+    :Tolak finalisasi; tawarkan retry;
+  endif
+else ([Tidak])
+  :Tolak pengajuan;
+endif
+stop
+@enduml

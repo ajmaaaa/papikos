@@ -1,0 +1,63 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram SQ0401 - Ubah profil
+actor "Penyewa / Pemilik Kos / Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Pesan" as MAIL
+autonumber
+activate UI
+activate S
+opt pengguna memilih Lengkapi akun
+ U -> UI : Isi nama sesuai KTP, NIK dan HP
+ UI -> S : lengkapiAkun(data)
+ ref over U, UI, S, DB
+ Verifikasi identitas dan OTP (UC18)
+ end ref
+ S --> UI : Status kelengkapan profil
+end
+U -> UI : Isi perubahan profil
+UI -> S : Ubah profil(data)
+S -> DB ++ : Cek sesi, field yang diizinkan\nserta keunikan kontak
+DB --> S -- : Hasil validasi
+opt email atau HP berubah
+ S -> MAIL ++ : Kirim bukti verifikasi kontak baru
+ MAIL --> S -- : Status pengiriman
+ S --> UI : Minta bukti
+ U -> UI : Masukkan bukti
+ UI -> S : verifikasiKontak(bukti)
+ S -> DB ++ : Periksa bukti dan tenggat
+ DB --> S -- : Hasil verifikasi
+end
+alt bukti dan data sah
+ S -> DB ++ : Simpan field yang diizinkan
+ DB --> S -- : Perubahan tersimpan
+ S --> UI : Berhasil
+else bukti atau data tidak sah
+ S --> UI : Tolak perubahan
+end
+UI --> U : Tampilkan hasil
+deactivate S
+deactivate UI
+@enduml

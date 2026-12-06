@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-04
+Verifikasi kos
+end title
+actor "Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+U -> UI ++ : Tinjau kos; kirim keputusan dan alasan
+UI -> S ++ : verifikasiKos(id, versi, keputusan, alasan)
+S -> DB ++ : Cek admin, status menunggu dan versi data
+DB -->> S -- : Keputusan dapat diproses / ditolak
+alt keputusan sah
+  S -> DB ++ : Simpan disetujui atau ditolak; audit dan outbox
+  DB -->> S -- : Commit
+else versi berubah / alasan penolakan kosong
+  S -> S : Tolak; minta muat ulang atau lengkapi alasan
+end
+S -->> UI -- : Hasil verifikasi
+UI -->> U -- : Tampilkan hasil
+@enduml

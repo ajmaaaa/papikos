@@ -1,0 +1,372 @@
+{
+  "id": "AD1802",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1255.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Buat hash OTP dan tenggat",
+      "x": 1255.0,
+      "y": 486.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Buat hash OTP dan tenggat"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "Gateway OTP",
+      "label": "Kirim kode ke HP",
+      "x": 1875.0,
+      "y": 734.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Kirim kode ke HP"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "action",
+      "lane": "Penyewa / Pemilik Kos",
+      "label": "Masukkan kode",
+      "x": 635.0,
+      "y": 982.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Masukkan kode"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Cek hash, waktu dan percobaan",
+      "x": 1255.0,
+      "y": 1230.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Cek hash, waktu dan percobaan"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "OTP sah?",
+      "x": 1255.0,
+      "y": 1526.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "OTP sah?"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Konsumsi OTP; tandai HP terverifikasi",
+      "x": 1255.0,
+      "y": 1822.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Konsumsi OTP; tandai HP terverifikasi"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Profil belum lengkap; tawarkan coba ulang terbatas",
+      "x": 1255.0,
+      "y": 2074.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Profil belum lengkap; tawarkan coba",
+        "ulang terbatas"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1255.0,
+      "y": 2338.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 9,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1255.0,
+      "y": 2562.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          270.0
+        ],
+        [
+          1255.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          518.0
+        ],
+        [
+          1255.0,
+          550.0
+        ],
+        [
+          1875.0,
+          550.0
+        ],
+        [
+          1875.0,
+          702.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1875.0,
+          766.0
+        ],
+        [
+          1875.0,
+          798.0
+        ],
+        [
+          635.0,
+          798.0
+        ],
+        [
+          635.0,
+          950.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          635.0,
+          1014.0
+        ],
+        [
+          635.0,
+          1046.0
+        ],
+        [
+          1255.0,
+          1046.0
+        ],
+        [
+          1255.0,
+          1198.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          1262.0
+        ],
+        [
+          1255.0,
+          1446.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 6,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1035.0,
+          1526.0
+        ],
+        [
+          160,
+          1526.0
+        ],
+        [
+          160,
+          1758.0
+        ],
+        [
+          1255.0,
+          1758.0
+        ],
+        [
+          1255.0,
+          1790.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 7,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1475.0,
+          1526.0
+        ],
+        [
+          2301,
+          1526.0
+        ],
+        [
+          2301,
+          2006.0
+        ],
+        [
+          1255.0,
+          2006.0
+        ],
+        [
+          1255.0,
+          2038.0
+        ]
+      ]
+    },
+    {
+      "source": 6,
+      "target": 8,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          1854.0
+        ],
+        [
+          1255.0,
+          1886.0
+        ],
+        [
+          2277,
+          1886.0
+        ],
+        [
+          2277,
+          2286.0
+        ],
+        [
+          1251.0,
+          2286.0
+        ],
+        [
+          1251.0,
+          2322.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          2110.0
+        ],
+        [
+          1255.0,
+          2142.0
+        ],
+        [
+          2253,
+          2142.0
+        ],
+        [
+          2253,
+          2262.0
+        ],
+        [
+          1259.0,
+          2262.0
+        ],
+        [
+          1259.0,
+          2322.0
+        ]
+      ]
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1255.0,
+          2358.0
+        ],
+        [
+          1255.0,
+          2542.0
+        ]
+      ]
+    }
+  ]
+}

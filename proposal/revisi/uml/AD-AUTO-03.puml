@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AUTO-03 — Pengiriman notifikasi setelah commit
+|Worker Internal|
+start
+:Ambil outbox setelah transaksi commit;
+|Sistem|
+:Buat notifikasi aplikasi
+unik penerima + event;
+:Buat pengiriman kanal yang dikonfigurasi;
+|Layanan Pesan|
+:Kirim email / WhatsApp;
+|Sistem|
+if (Pengiriman berhasil?) then (Ya)
+  :Tandai terkirim;
+else (Tidak)
+  :Retry dengan backoff terbatas
+setelah batas, antre penanganan;
+endif
+:Notifikasi aplikasi tetap ada
+kegagalan kanal tidak membatalkan pembayaran;
+stop
+@enduml

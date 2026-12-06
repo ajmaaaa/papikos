@@ -1,0 +1,90 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-13 - Kelola penghuni dan deposit
+|Pemilik Kos|
+start
+:Buka penghuni; pilih tindakan;
+|PAPIKOS|
+:Cek kepemilikan dan status sewa;
+if (Akses sah?) then ([Ya])
+else ([Tidak])
+ :Tolak tindakan;
+ stop
+endif
+if (Tindakan: Keputusan\npengajuan keluar?) then ([Ya])
+  |Pemilik Kos|
+  :Terima / tolak; setujui
+pengecualian H-30 jika diperlukan;
+  |PAPIKOS|
+  :Simpan keputusan dan tanggal efektif
+kamar tetap dialokasikan;
+else ([Tidak])
+if (Tindakan: Tindak lanjut\ntunggakan?) then ([Ya])
+  :Cek tagihan terlambat dan
+ambang pemutusan yang disepakati;
+  |Pemilik Kos|
+  :Kirim peringatan /
+jadwalkan pemutusan beralasan;
+  |PAPIKOS|
+  :Simpan tindakan jika sah
+kamar tetap dialokasikan;
+else ([Tidak])
+if (Tindakan: Konfirmasi\nkeluar efektif?) then ([Ya])
+  |Pemilik Kos|
+  :Konfirmasi penghuni sudah keluar
+periksa kondisi kamar;
+  |PAPIKOS|
+  if (Tanggal efektif dan\nkeluar fisik sah?) then ([Ya])
+    :TX: sewa selesai; lepas alokasi
+stop periode tagihan setelah akhir;
+    if (Ada deposit diterima?) then ([Ya])
+      |Pemilik Kos|
+      :Isi nominal kembali, potongan dan alasan;
+      |PAPIKOS|
+      if (Total dan alasan sah?) then ([Ya])
+        if (Nominal kembali lebih\ndari nol?) then ([Ya])
+          :Simpan keputusan menunggu_transfer;
+          |Pemilik Kos|
+          :Lakukan transfer dan catat bukti;
+          |PAPIKOS|
+          :Catat hasil nyata dan notifikasi;
+        else ([Tidak])
+          :Catat selesai_tanpa_transfer\ndengan alasan potongan; notifikasi;
+        endif
+      else ([Tidak])
+        :Tolak keputusan; minta perbaikan;
+      endif
+    else ([Tidak])
+      :Tidak ada pengembalian deposit;
+    endif
+  else ([Tidak])
+    :Tolak penyelesaian dini;
+  endif
+else ([Pilihan tidak sah])
+:Tolak pilihan;
+stop
+endif
+endif
+endif
+stop
+@enduml

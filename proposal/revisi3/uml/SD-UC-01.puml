@@ -1,0 +1,111 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-01
+Kelola akun
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Identitas" as ID
+participant "Layanan Pesan" as MSG
+autonumber
+U -> UI : Pilih layanan akun
+alt registrasi
+  U -> UI ++ : Kirim data registrasi dan identitas
+  UI -> S ++ : daftar(data, request_key)
+  S -> DB ++ : Cek unik; simpan akun tertunda dan hash
+  DB -->> S -- : Valid / duplikat
+  opt data valid
+    S -> ID ++ : Verifikasi NIK dan nama
+    ID -->> S -- : Sesuai / tidak sesuai / layanan gagal
+    opt identitas sesuai
+      S -> MSG ++ : Kirim OTP dengan tenggat
+      MSG -->> S -- : Status pengiriman
+    end
+  end
+  S -->> UI -- : Minta OTP / perbaikan / layanan gagal
+  UI -->> U -- : Tampilkan tahapan registrasi
+  opt akun tertunda dengan identitas valid
+    U -> UI ++ : Masukkan OTP yang diterima
+    UI -> S ++ : verifikasiOTP(kode)
+    S -> DB ++ : Cek hash, waktu dan percobaan; konsumsi jika sah
+    DB -->> S -- : Aktif / tetap tertunda
+    S -->> UI -- : Hasil verifikasi
+    UI -->> U -- : Akun aktif / input atau kirim ulang terbatas
+  end
+else masuk
+  U -> UI ++ : Kirim email atau HP dan sandi
+  UI -> S ++ : masuk(identifier, sandi)
+  S -> DB ++ : Ambil hash, status dan batas percobaan
+  DB -->> S -- : Data autentikasi
+  S -> S : Verifikasi sandi dan akun aktif
+  S -> DB ++ : Buat sesi jika sah; catat hasil percobaan
+  DB -->> S -- : Sesi baru / masuk ditolak
+  S -->> UI -- : Hasil autentikasi
+  UI -->> U -- : Dasbor / masuk ditolak
+else profil / ganti / reset sandi
+  U -> UI ++ : Kirim perubahan atau permintaan reset
+  UI -> S ++ : prosesProfilAtauSandi(operasi, data)
+  S -> DB ++ : Validasi akses, sandi lama atau token sekali pakai
+  DB -->> S -- : Hasil validasi
+  opt reset / kontak baru membutuhkan pesan
+    S -> MSG ++ : Kirim tautan reset / bukti kontak baru
+    MSG -->> S -- : Status pengiriman
+  end
+  S -> DB ++ : Simpan hanya perubahan sah; cabut sesi jika perlu
+  DB -->> S -- : Hasil perubahan
+  S -->> UI -- : Hasil / tunggu bukti verifikasi
+  UI -->> U -- : Tampilkan hasil atau tautan reset
+else keluar
+  U -> UI ++ : Pilih Keluar
+  UI -> S ++ : keluar(sesi)
+  S -> DB ++ : Cabut sesi yang masih berlaku
+  DB -->> S -- : Sesi dicabut / sudah tidak berlaku
+  S -->> UI -- : Hapus cookie
+  UI -->> U -- : Halaman publik
+end
+@enduml

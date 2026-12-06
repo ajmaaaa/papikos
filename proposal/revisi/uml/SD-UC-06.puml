@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-06 — Kelola kos
+actor "Pemilik Kos" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Layanan Peta" as MAP
+participant "Penyimpanan Media" as MEDIA
+autonumber
+U -> UI : Pilih operasi kos
+UI -> S : kelolaKos(id, operasi, data)
+S -> DB : Cek peran, kepemilikan, kapasitas dan alokasi
+alt tambah / ubah
+  S -> S : Validasi field, foto <= 10, JPG/PNG <= 2 MB
+  alt data valid
+    S -> MAP : Validasi koordinat pilihan pengguna
+    MAP --> S : Koordinat / gagal
+    S -> MEDIA : Unggah dan optimasi foto
+    MEDIA --> S : URL foto / gagal
+    alt layanan dan data sah
+      S -> DB : TX: simpan kos, tipe, URL; status peninjauan jika material
+      S -> DB : Simpan outbox admin
+      S --> UI : Tersimpan; menunggu verifikasi bila diperlukan
+    else gagal
+      S --> UI : Jangan publish; retry; bersihkan unggahan yatim
+    end
+  else data tidak valid
+    S --> UI : Kesalahan; kapasitas tidak boleh < alokasi + hold
+  end
+else nonaktifkan
+  S -> DB : Matikan visibilitas; pertahankan layanan sewa
+  S --> UI : Kos tidak ditampilkan
+else hapus
+  alt ada pemesanan / hold / sewa / kewajiban berjalan
+    S --> UI : Tolak hapus
+  else tidak ada proses berjalan
+    S -> DB : Arsipkan kos dan audit; pertahankan FK/riwayat
+    S --> UI : Kos diarsipkan
+  end
+end
+@enduml

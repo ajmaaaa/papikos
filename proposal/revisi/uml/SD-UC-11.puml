@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-11 — Batalkan pemesanan
+actor "Penyewa" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Midtrans" as PAY
+autonumber
+U -> UI : Batalkan pemesanan
+UI -> S : batalkan(id)
+S -> DB : Lock; cek pemilik, status, tagihan dan attempt
+alt belum dibayar dan memenuhi aturan
+  S -> DB : Pembatalan_diproses; blok attempt baru; commit
+  opt ada transaksi Midtrans
+    S -> PAY : GET status; cancel/expire jika belum sukses
+    PAY --> S : Sukses / terminal tidak dibayar / tidak pasti
+  end
+  alt sukses
+    S -> DB : Proses sukses idempoten; pembatalan ditolak
+    S --> UI : Sudah dibayar; gunakan jalur keluar/refund
+  else tidak pasti
+    S -> DB : Pertahankan hold; antrekan rekonsiliasi
+    S --> UI : Pembatalan diproses; belum final
+  else tidak ada attempt / dipastikan terminal tidak dibayar
+    S -> DB : TX: dibatalkan; tutup tagihan; lepas hold; outbox
+    S --> UI : Pembatalan berhasil
+  end
+else tidak memenuhi aturan
+  S --> UI : Tolak pembatalan
+end
+@enduml

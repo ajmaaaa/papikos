@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram SQ08 - Verifikasi kos
+actor "Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Buka antrean verifikasi
+UI -> S : detailKosMenunggu(id)
+S -> DB ++ : Ambil data, lokasi, foto dan versi
+DB --> S -- : Detail kos
+S --> UI : Detail untuk ditinjau
+U -> UI : Setujui / tolak dan alasan
+UI -> S : putuskan(id, versi, keputusan, alasan)
+S -> DB ++ : TX: cek status menunggu dan versi terkunci
+DB --> S -- : Hasil operasi
+alt sah
+  S -> DB ++ : Update verifikasi; audit; outbox pemilik
+  DB --> S -- : Hasil operasi
+  S --> UI : Keputusan tersimpan
+else stale / alasan penolakan kosong
+  S --> UI : Tolak; muat ulang / lengkapi alasan
+end
+deactivate S
+deactivate UI
+@enduml

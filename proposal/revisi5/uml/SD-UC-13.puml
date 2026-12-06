@@ -1,0 +1,86 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-13 - Kelola penghuni dan deposit
+actor "Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Pilih tindakan penghuni
+UI -> S : kelolaPenghuni(lease_id, tindakan, data)
+S -> DB ++ : Cek pemilik, status dan aturan sewa
+DB --> S -- : Hasil operasi
+alt keputusan keluar
+  S -> DB ++ : Simpan terima/tolak + tanggal efektif + pengecualian
+  DB --> S -- : Hasil operasi
+  S -> DB ++ : Outbox; pertahankan alokasi dan tagihan sampai efektif
+  DB --> S -- : Hasil operasi
+  S --> UI : Keputusan tersimpan
+else tunggakan
+  S -> DB ++ : Ambil tunggakan dan ambang kebijakan snapshot
+  DB --> S -- : Hasil operasi
+  alt syarat terpenuhi
+    S -> DB ++ : Simpan peringatan / jadwal pemutusan beralasan; audit
+    DB --> S -- : Hasil operasi
+    S --> UI : Tindakan tersimpan; hunian tetap dialokasikan
+  else belum memenuhi syarat
+    S --> UI : Tolak pemutusan
+  end
+else keluar efektif
+  S -> DB ++ : Lock sewa; cek tanggal dan bukti keluar fisik
+  DB --> S -- : Hasil operasi
+  alt sah
+    S -> DB ++ : TX: selesai; lepas alokasi; hentikan periode setelah akhir
+    DB --> S -- : Hasil operasi
+    S --> UI : Hunian selesai; isi keputusan deposit
+    opt deposit pernah diterima
+      U -> UI : Nominal kembali, potongan dan alasan
+      UI -> S : putuskanDeposit(data)
+      S -> DB ++ : Cek jumlah=deposit, nonnegatif, alasan potongan
+      DB --> S -- : Hasil operasi
+      alt data tidak sah
+        S --> UI : Tolak keputusan; minta perbaikan
+      else nominal kembali nol
+        S -> DB ++ : Simpan selesai_tanpa_transfer; alasan; outbox
+        DB --> S -- : Hasil operasi
+        S --> UI : Keputusan nihil; tidak ada transfer dana
+      else nominal kembali positif
+        S -> DB ++ : Simpan keputusan menunggu_transfer
+        DB --> S -- : Hasil operasi
+        S --> UI : Dicatat; belum berarti dana terkirim
+        U -> UI : Catat bukti transfer / kegagalan
+        UI -> S : catatTransferDeposit(bukti, hasil)
+        S -> DB ++ : Update hasil nyata; outbox
+        DB --> S -- : Hasil operasi
+        S --> UI : Status pengembalian faktual
+      end
+    end
+  else belum efektif / belum keluar
+    S --> UI : Tolak pelepasan kamar
+  end
+end
+deactivate S
+deactivate UI
+@enduml

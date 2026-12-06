@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-10
+Lihat riwayat dan laporan
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+U -> UI ++ : Pilih riwayat, periode dan filter
+UI -> S ++ : laporan(sesi, filter)
+S -> DB ++ : Ambil sesuai peran dan kepemilikan; agregasi ledger
+DB -->> S -- : Sewa, deposit, komisi, refund dan pencairan terpisah
+S -->> UI -- : Laporan / keadaan kosong
+UI -->> U -- : Tampilkan riwayat dan laporan
+opt ekspor diminta
+  U -> UI ++ : Pilih PDF atau Excel
+  UI -> S ++ : ekspor(filter, format)
+  S -> DB ++ : Cek akses ulang; ambil snapshot sesuai filter
+  DB -->> S -- : Data yang diizinkan
+  S -> S : Buat berkas dan sanitasi formula spreadsheet
+  S -->> UI -- : Unduhan aman / akses ditolak
+  UI -->> U -- : Tampilkan hasil ekspor
+end
+@enduml

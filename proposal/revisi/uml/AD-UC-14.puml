@@ -1,0 +1,88 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-14 — Kelola penghuni dan deposit
+|Pemilik Kos|
+start
+:Buka penghuni; pilih tindakan;
+|Sistem|
+:Cek kepemilikan dan status sewa;
+switch (Tindakan)
+case (Keputusan pengajuan keluar)
+  |Pemilik Kos|
+  :Terima / tolak; setujui
+pengecualian H-30 jika diperlukan;
+  |Sistem|
+  :Simpan keputusan dan tanggal efektif
+kamar tetap dialokasikan;
+case (Tindak lanjut tunggakan)
+  :Cek tagihan terlambat dan
+ambang pemutusan yang disepakati;
+  |Pemilik Kos|
+  :Kirim peringatan /
+jadwalkan pemutusan beralasan;
+  |Sistem|
+  :Simpan tindakan jika sah
+kamar tetap dialokasikan;
+case (Konfirmasi keluar efektif)
+  |Pemilik Kos|
+  :Konfirmasi penghuni sudah keluar
+periksa kondisi kamar;
+  |Sistem|
+  if (Tanggal efektif dan keluar fisik sah?) then (Ya)
+    :TX: sewa selesai; lepas alokasi
+stop periode tagihan setelah akhir;
+    if (Ada deposit diterima?) then (Ya)
+      |Pemilik Kos|
+      :Isi nominal kembali, potongan dan alasan;
+      |Sistem|
+      if (Total dan alasan sah?) then (Ya)
+        if (Nominal kembali lebih dari nol?) then (Ya)
+          :Simpan keputusan menunggu_transfer;
+          |Pemilik Kos|
+          :Lakukan transfer dan catat bukti;
+          |Sistem|
+          :Catat hasil nyata dan notifikasi;
+        else (Tidak)
+          :Catat selesai_tanpa_transfer\ndengan alasan potongan; notifikasi;
+        endif
+      else (Tidak)
+        :Tolak keputusan; minta perbaikan;
+      endif
+    else (Tidak)
+      :Tidak ada pengembalian deposit;
+    endif
+  else (Tidak)
+    :Tolak penyelesaian dini;
+  endif
+endswitch
+stop
+@enduml

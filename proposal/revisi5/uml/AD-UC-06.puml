@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-06 - Kelola pengguna
+|Admin|
+start
+:Lihat pengguna; pilih akun
+ubah aktif/nonaktif dan isi alasan;
+|PAPIKOS|
+:Validasi kewenangan dan
+perlindungan admin terakhir;
+if (Perubahan diizinkan?) then ([Ya])
+  :Simpan status dan audit;
+  :Jika nonaktif, cabut sesi
+pertahankan transaksi dan hunian;
+else ([Tidak])
+  :Tolak perubahan;
+endif
+stop
+@enduml

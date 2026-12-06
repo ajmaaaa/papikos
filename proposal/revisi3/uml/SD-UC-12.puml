@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-12
+Kelola pengaduan
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Penyimpanan Media" as MEDIA
+autonumber
+U -> UI ++ : Kirim tindakan pengaduan
+UI -> S ++ : kelolaPengaduan(operasi, data)
+alt pengajuan oleh pihak transaksi
+  S -> DB ++ : Cek pengaju merupakan pihak dalam transaksi
+  DB -->> S -- : Berhak / ditolak
+  opt data dan akses sah
+    S -> MEDIA ++ : Simpan bukti privat yang lolos validasi
+    MEDIA -->> S -- : Referensi privat / gagal
+    S -> DB ++ : Simpan diproses jika lengkap; outbox
+    DB -->> S -- : Nomor pengaduan / belum difinalisasi
+  end
+else penanganan oleh admin
+  S -> DB ++ : Cek admin; ambil detail dan bukti privat
+  DB -->> S -- : Detail / akses ditolak
+  S -> DB ++ : Catat klarifikasi kedua pihak dan versi
+  DB -->> S -- : Hasil peninjauan
+  alt keputusan sah dan lengkap
+    S -> DB ++ : Simpan selesai atau ditolak dengan hasil dan alasan
+    DB -->> S -- : Commit
+    opt diperlukan refund
+      S -> DB ++ : Buka kasus keuangan; belum menyatakan transfer sukses
+      DB -->> S -- : Kasus untuk ditindaklanjuti
+    end
+  else belum cukup / versi berubah
+    S -> DB ++ : Simpan tindak lanjut sah; tetap diproses
+    DB -->> S -- : Hasil
+  end
+end
+S -->> UI -- : Status pengaduan
+UI -->> U -- : Tampilkan hasil dan alasan
+@enduml

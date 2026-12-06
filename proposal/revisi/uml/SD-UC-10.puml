@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-10 — Tanggapi pemesanan
+actor "Pemilik Kos" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Tinjau; terima / tolak
+UI -> S : tanggapi(booking_id, keputusan, alasan)
+S -> DB : BEGIN; lock pemesanan; cek pemilik/status/tenggat
+alt belum lewat tenggat dan menunggu
+  alt terima
+    S -> DB : Lock tipe; cek total - alokasi - hold aktif
+    alt masih tersedia
+      S -> DB : Buat hold; tagihan awal + rincian; dikonfirmasi; outbox
+      S -> DB : COMMIT
+      S --> UI : Diterima; menunggu pembayaran
+    else kapasitas habis
+      S -> DB : ROLLBACK
+      S --> UI : Konfirmasi gagal; kapasitas berubah
+    end
+  else tolak dengan alasan
+    S -> DB : Ditolak; alasan; outbox; COMMIT
+    S --> UI : Penolakan tersimpan
+  end
+else stale / lewat tenggat / akses tidak sah
+  S -> DB : Akhiri TX; expire secara sah jika diperlukan
+  S --> UI : Aksi tidak dapat diproses
+end
+@enduml

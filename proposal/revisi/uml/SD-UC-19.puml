@@ -1,0 +1,55 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-19 — Ajukan pengaduan
+actor "Penyewa / Pemilik Kos" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Penyimpanan Media" as MEDIA
+autonumber
+U -> UI : Ajukan keluhan dan bukti untuk pemesanan
+UI -> S : ajukanPengaduan(data, idempotency_key)
+S -> DB : Validasi pihak transaksi dan akses
+S -> S : Validasi teks, tipe/ukuran berkas
+alt sah
+  S -> MEDIA : Unggah bukti privat
+  MEDIA --> S : Referensi privat / gagal
+  alt tersimpan
+    S -> DB : TX: pengaduan diproses + bukti + outbox
+    S --> UI : Nomor pengaduan; belum ada keputusan keuangan
+  else gagal
+    S --> UI : Retry; belum final; bersihkan unggahan yatim
+  end
+else tidak sah
+  S --> UI : Tolak pengaduan
+end
+@enduml

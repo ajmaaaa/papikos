@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-18-02 - Verifikasi OTP
+actor "Penyewa / Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Gateway OTP" as OTP
+autonumber
+activate UI
+activate S
+S -> DB ++ : Buat hash OTP dan tenggat
+DB --> S -- : OTP tersimpan
+S -> OTP ++ : Kirim kode
+OTP --> S -- : Status pengiriman
+S --> UI : Minta OTP
+U -> UI : Masukkan kode
+UI -> S : verifikasiOTP(kode)
+S -> DB ++ : Cek hash, waktu dan percobaan; konsumsi; tandai HP terverifikasi jika sah
+DB --> S -- : Sah / tidak sah
+S --> UI : Hasil verifikasi
+deactivate S
+deactivate UI
+@enduml

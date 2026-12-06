@@ -1,0 +1,170 @@
+[
+  {
+    "file": "SD-UC-01.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-02.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-03.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-04-01.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-04-02.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-05.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-06.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-07.puml",
+    "max_nested_alt": 3,
+    "nested_conditions": [
+      "data valid",
+      "layanan dan data sah",
+      "ada pemesanan / hold / sewa / kewajiban berjalan"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-08.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-09.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-10-01.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-10-02.puml",
+    "max_nested_alt": 2,
+    "nested_conditions": [
+      "masih tersedia"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-10-03.puml",
+    "max_nested_alt": 2,
+    "nested_conditions": [
+      "sukses"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-11.puml",
+    "max_nested_alt": 3,
+    "nested_conditions": [
+      "token tersedia",
+      "sukses dan belum dilunasi",
+      "awal dengan hold sudah dilepas"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-12.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-13.puml",
+    "max_nested_alt": 3,
+    "nested_conditions": [
+      "syarat terpenuhi",
+      "sah",
+      "data tidak sah"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-14.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-15.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-16-01.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-16-02.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-17-01.puml",
+    "max_nested_alt": 2,
+    "nested_conditions": [
+      "tersimpan"
+    ],
+    "assessment": "Nested alt is allowed; inner guards apply within the enclosing operand. Role/operation/status branches are preserved."
+  },
+  {
+    "file": "SD-UC-17-02.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-18-01.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-18-02.puml",
+    "max_nested_alt": 0,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  },
+  {
+    "file": "SD-UC-19.puml",
+    "max_nested_alt": 1,
+    "nested_conditions": [],
+    "assessment": "No nested alt."
+  }
+]

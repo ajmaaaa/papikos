@@ -1,0 +1,288 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Relasi Antar Tabel PAPIKOS
+end title
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 70
+entity "AUDIT_LOG" as audit_log {
+ id <<PK>>
+ pelaku_id <<FK>>
+ aksi
+ objek
+}
+entity "BUKTI_PENGADUAN" as bukti_pengaduan {
+ id <<PK>>
+ pengaduan_id <<FK>>
+ storage_key_privat
+ jenis
+}
+entity "BUKU_BESAR" as buku_besar {
+ id <<PK>>
+ percobaan_id <<FK>>
+ akun
+ debit
+ kredit
+}
+entity "DEPOSIT" as deposit {
+ id <<PK>>
+ sewa_id <<FK>>
+ nominal_diterima
+}
+entity "EVENT_PEMBAYARAN" as event_pembayaran {
+ id <<PK>>
+ percobaan_id <<FK>>
+ dedupe_key
+ status_gateway
+}
+entity "FOTO_KOS" as foto_kos {
+ id <<PK>>
+ kos_id <<FK>>
+ tipe_kamar_id <<FK>>
+ url
+ urutan
+}
+entity "KASUS_REFUND" as kasus_refund {
+ id <<PK>>
+ percobaan_id <<FK>>
+ alasan
+ nominal
+}
+entity "KOS" as kos {
+ id <<PK>>
+ pemilik_id <<FK>>
+ nama
+ lat
+ lng
+ verifikasi
+ terlihat
+}
+entity "KUITANSI" as kuitansi {
+ id <<PK>>
+ tagihan_id <<FK>>
+ percobaan_id <<FK>>
+ nomor
+ issued_at
+}
+entity "NOTIFIKASI" as notifikasi {
+ id <<PK>>
+ penerima_id <<FK>>
+ event_key
+ pesan
+}
+entity "OUTBOX" as outbox {
+ id <<PK>>
+ event_key
+ jenis
+}
+entity "PEMESANAN" as pemesanan {
+ id <<PK>>
+ penyewa_id <<FK>>
+ tipe_kamar_id <<FK>>
+ kode
+ tanggal_mulai
+ status
+ tenggat_bayar
+}
+entity "PENCAIRAN" as pencairan {
+ id <<PK>>
+ pemilik_id <<FK>>
+ percobaan_id <<FK>>
+ nominal
+ reference
+}
+entity "PENGADUAN" as pengaduan {
+ id <<PK>>
+ pemesanan_id <<FK>>
+ pengaju_id <<FK>>
+ keterangan
+ status
+}
+entity "PENGAJUAN_KELUAR" as pengajuan_keluar {
+ id <<PK>>
+ sewa_id <<FK>>
+ tanggal_pengajuan
+ tanggal_usulan
+}
+entity "PENGEMBALIAN_DEPOSIT" as pengembalian_deposit {
+ id <<PK>>
+ deposit_id <<FK>>
+ nominal_kembali
+ nominal_potongan
+ status
+}
+entity "PENGGUNA" as pengguna {
+ id <<PK>>
+ nama
+ email
+ hp
+ peran
+ status
+}
+entity "PENGIRIMAN_NOTIFIKASI" as pengiriman_notifikasi {
+ id <<PK>>
+ notifikasi_id <<FK>>
+ kanal
+ status
+}
+entity "PERCOBAAN_PEMBAYARAN" as percobaan_pembayaran {
+ id <<PK>>
+ tagihan_id <<FK>>
+ order_id
+ nominal
+ status
+}
+entity "RESERVASI_KAMAR" as reservasi_kamar {
+ id <<PK>>
+ pemesanan_id <<FK>>
+ status
+ expires_at
+}
+entity "RINCIAN_TAGIHAN" as rincian_tagihan {
+ id <<PK>>
+ tagihan_id <<FK>>
+ jenis
+ nominal
+}
+entity "SESI" as sesi {
+ id <<PK>>
+ pengguna_id <<FK>>
+ token_hash
+ expires_at
+}
+entity "SEWA" as sewa {
+ id <<PK>>
+ pemesanan_id <<FK>>
+ status
+ tanggal_mulai
+ tanggal_keluar_aktual
+}
+entity "TAGIHAN" as tagihan {
+ id <<PK>>
+ pemesanan_id <<FK>>
+ sewa_id <<FK>>
+ jenis
+ periode
+ nominal
+ status
+ due_at
+}
+entity "TINDAK_LANJUT_PENGADUAN" as tindak_lanjut_pengaduan {
+ id <<PK>>
+ pengaduan_id <<FK>>
+ pelaku_id <<FK>>
+ catatan
+ created_at
+}
+entity "TIPE_KAMAR" as tipe_kamar {
+ id <<PK>>
+ kos_id <<FK>>
+ nama
+ kapasitas
+ harga_bulanan
+ deposit
+}
+entity "TOKEN_AKUN" as token_akun {
+ id <<PK>>
+ pengguna_id <<FK>>
+ jenis
+ token_hash
+}
+entity "ULASAN" as ulasan {
+ id <<PK>>
+ sewa_id <<FK>>
+ rating
+ status
+}
+entity "VERIFIKASI_IDENTITAS" as verifikasi_identitas {
+ id <<PK>>
+ pengguna_id <<FK>>
+ provider
+ mode
+}
+pengguna |o..o{ audit_log
+pengaduan ||..o{ bukti_pengaduan
+percobaan_pembayaran ||..o{ buku_besar
+sewa ||..o| deposit
+percobaan_pembayaran ||..o{ event_pembayaran
+tipe_kamar |o..o{ foto_kos
+kos ||..o{ foto_kos
+percobaan_pembayaran ||..o{ kasus_refund
+pengguna ||..o{ kos
+percobaan_pembayaran ||..o{ kuitansi
+tagihan ||..o| kuitansi
+pengguna ||..o{ notifikasi
+tipe_kamar ||..o{ pemesanan
+pengguna ||..o{ pemesanan
+percobaan_pembayaran ||..o{ pencairan
+pengguna ||..o{ pencairan
+pengguna ||..o{ pengaduan
+pemesanan ||..o{ pengaduan
+sewa ||..o{ pengajuan_keluar
+deposit ||..o| pengembalian_deposit
+notifikasi ||..o{ pengiriman_notifikasi
+tagihan ||..o{ percobaan_pembayaran
+pemesanan ||..o| reservasi_kamar
+tagihan ||..o{ rincian_tagihan
+pengguna ||..o{ sesi
+pemesanan ||..o| sewa
+sewa |o..o{ tagihan
+pemesanan ||..o{ tagihan
+pengguna ||..o{ tindak_lanjut_pengaduan
+pengaduan ||..o{ tindak_lanjut_pengaduan
+kos ||..o{ tipe_kamar
+pengguna ||..o{ token_akun
+sewa ||..o| ulasan
+pengguna ||..o{ verifikasi_identitas
+legend bottom
+PK = primary key; FK = foreign key
+|| = satu wajib; o| = nol atau satu; o{ = nol atau banyak
+Garis putus = relasi non-identifying
+Semua tabel dan FK ditampilkan; atribut lengkap ada pada kamus data
+endlegend
+@enduml

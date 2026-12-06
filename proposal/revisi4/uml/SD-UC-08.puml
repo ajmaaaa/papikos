@@ -1,0 +1,71 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-08 - Kelola kos
+actor "Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Peta" as MAP
+participant "Penyimpanan Media" as MEDIA
+autonumber
+activate UI
+activate S
+U -> UI : Pilih operasi kos
+UI -> S : kelolaKos(id, operasi, data)
+S -> DB ++ : Cek peran, kepemilikan, kapasitas dan alokasi
+DB --> S -- : Hasil operasi
+alt tambah / ubah
+  S -> S : Validasi field, foto <= 10, JPG/PNG <= 2 MB
+  alt data valid
+    S -> MAP ++ : Validasi koordinat pilihan pengguna
+    MAP --> S -- : Koordinat / gagal
+    S -> MEDIA ++ : Unggah dan optimasi foto
+    MEDIA --> S -- : URL foto / gagal
+    alt layanan dan data sah
+      S -> DB ++ : TX: simpan kos, tipe, URL; status peninjauan jika material
+      DB --> S -- : Hasil operasi
+      S -> DB ++ : Simpan outbox admin
+      DB --> S -- : Hasil operasi
+      S --> UI : Tersimpan; menunggu verifikasi bila diperlukan
+    else gagal
+      S --> UI : Jangan publish; retry; bersihkan unggahan yatim
+    end
+  else data tidak valid
+    S --> UI : Kesalahan; kapasitas tidak boleh < alokasi + hold
+  end
+else nonaktifkan
+  S -> DB ++ : Matikan visibilitas; pertahankan layanan sewa
+  DB --> S -- : Hasil operasi
+  S --> UI : Kos tidak ditampilkan
+else hapus
+  alt ada pemesanan / hold / sewa / kewajiban berjalan
+    S --> UI : Tolak hapus
+  else tidak ada proses berjalan
+    S -> DB ++ : Arsipkan kos dan audit; pertahankan FK/riwayat
+    DB --> S -- : Hasil operasi
+    S --> UI : Kos diarsipkan
+  end
+end
+deactivate S
+deactivate UI
+@enduml

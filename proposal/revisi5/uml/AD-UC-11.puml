@@ -1,0 +1,92 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-11 - Bayar tagihan
+|Penyewa|
+start
+:Buka tagihan; klik Bayar;
+|PAPIKOS|
+:Validasi pemilik, status, nominal
+kunci tagihan dan attempt aktif;
+if (Tagihan dan alokasi sah?) then ([Ya])
+  :Gunakan attempt aktif atau
+simpan order_id baru sebelum API;
+else ([Tidak])
+  :Tolak pembayaran baru;
+  stop
+endif
+|Midtrans|
+:Buat token Snap / lanjut transaksi;
+|PAPIKOS|
+if (Token tersedia?) then ([Ya])
+else ([Timeout / gagal])
+  :Rekonsiliasi order_id; jangan
+buat transaksi ganda;
+  stop
+endif
+|Penyewa|
+:Buka Snap; pilih metode
+selesaikan pembayaran;
+|Midtrans|
+:Proses pembayaran; kirim
+webhook status ke server;
+|PAPIKOS|
+:Verifikasi signature, order_id,
+nominal dan status aktual;
+if (Event sah dan belum\nditerapkan?) then ([Ya])
+if (Status aktual: Sukses?) then ([Ya])
+    if (Tagihan awal dan hold\nsudah dilepas?) then ([Ya])
+      :Catat dana diterima; kasus refund
+jangan membuat alokasi baru;
+    else ([Tidak])
+      :TX: lunasi tagihan; kuitansi
+ledger sewa/deposit/komisi; outbox;
+      :Awal: ubah hold menjadi alokasi
+sewa terjadwal / aktif sesuai tanggal;
+    endif
+else ([Tidak])
+if (Status aktual: Pending?) then ([Ya])
+    :Simpan menunggu
+tagihan belum lunas;
+else ([Tidak])
+if (Status aktual: Gagal /\nexpire / cancel?) then ([Ya])
+    :Catat attempt terminal; retry jika sah
+lepas hold hanya lewat rekonsiliasi;
+else ([Tidak])
+if (Status aktual: Refund /\nreversal?) then ([Ya])
+    :Catat koreksi ledger
+antrekan penanganan tanpa melepas hunian;
+else ([Pilihan tidak sah])
+:Tolak pilihan;
+stop
+endif
+endif
+endif
+endif
+else ([Tidak])
+  :Tolak event palsu
+abaikan efek duplikat;
+endif
+:UI mengambil status dari server
+notifikasi dikirim setelah commit;
+stop
+@enduml

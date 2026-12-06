@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-04 — Kelola profil dan kata sandi
+|Pengguna / Pengunjung|
+start
+:Pilih operasi akun;
+|Sistem|
+switch (Operasi)
+case (Ubah profil)
+  :Periksa sesi dan field yang diizinkan;
+  if (Mengubah email/HP?) then (Ya)
+    :Verifikasi kontak baru terlebih dahulu;
+  endif
+  :Validasi; simpan perubahan jika sah;
+case (Ganti kata sandi)
+  :Cek sesi, sandi lama, dan sandi baru;
+  :Jika sah: hash sandi baru
+cabut sesi lama;
+case (Reset kata sandi)
+  :Terima email; respons umum;
+  :Jika akun ada: buat token terbatas;
+  |Layanan Email|
+  :Kirim tautan reset;
+  |Pengguna / Pengunjung|
+  :Buka tautan; isi sandi baru;
+  |Sistem|
+  if (Token dan sandi valid?) then (Ya)
+    :Hash sandi; konsumsi token
+cabut sesi lama;
+  else (Tidak)
+    :Tolak perubahan;
+  endif
+endswitch
+stop
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-24 - Verifikasi OTP
+|PAPIKOS|
+start
+:Buat hash OTP dan tenggat;
+|Gateway OTP|
+:Kirim kode ke HP;
+|Pengunjung|
+:Masukkan kode;
+|PAPIKOS|
+:Cek hash, waktu dan percobaan;
+if (OTP sah?) then ([Ya])
+ :Konsumsi OTP; kembalikan hasil sah;
+else ([Tidak])
+ :Tetap tertunda; tawarkan coba ulang terbatas;
+endif
+stop
+@enduml

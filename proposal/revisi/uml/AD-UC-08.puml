@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-08 — Cari dan lihat kos
+|Pengunjung / Penyewa|
+start
+:Buka penelusuran; isi kata kunci,
+filter dan pengurutan;
+|Sistem|
+if (Urutkan jarak?) then (Ya)
+  |Pengunjung / Penyewa|
+  :Izinkan geolokasi atau pilih titik acuan;
+  |Sistem|
+  :Hitung jarak Haversine
+dari koordinat tersimpan;
+endif
+:Ambil hanya kos publik yang sah
+terapkan filter dan pengurutan;
+if (Ada hasil?) then (Ya)
+  |Pengunjung / Penyewa|
+  :Lihat daftar; pilih kos atau
+ubah kriteria pencarian;
+  |Sistem|
+  if (Memilih kos?) then (Ya)
+    :Cek listing masih publik\ntampilkan detail dan rating terlihat;
+    |Layanan Peta|
+    :Sajikan peta lokasi bila tersedia;
+  else (Ubah kriteria)
+    |Sistem|
+    :Kembali ke pencarian dengan kriteria baru;
+  endif
+else (Tidak)
+  |Sistem|
+  :Tampilkan hasil kosong
+tawarkan ubah kriteria;
+endif
+stop
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram SQ01 - Registrasi akun
+actor "Pengunjung" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Isi nama, email, sandi, peran dan CAPTCHA
+UI -> S : daftar(data)
+S -> DB ++ : Validasi email unik; hash sandi
+DB --> S -- : Valid / tidak valid
+alt data valid
+ S -> DB ++ : Simpan akun aktif; identitas dan HP kosong
+ DB --> S -- : Akun tersimpan
+ S --> UI : Akun dibuat; arahkan login
+ UI --> U : Login untuk menyimpan kos pilihan
+else format, CAPTCHA atau email tidak valid
+ S --> UI : Tampilkan kesalahan
+ UI --> U : Perbaiki formulir
+end
+deactivate S
+deactivate UI
+@enduml

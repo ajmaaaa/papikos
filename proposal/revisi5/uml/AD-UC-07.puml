@@ -1,0 +1,74 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-07 - Kelola kos
+|Pemilik Kos|
+start
+:Pilih tambah / ubah /
+nonaktifkan / hapus kos;
+|PAPIKOS|
+:Periksa sesi dan kepemilikan;
+if (Akses sah?) then ([Ya])
+else ([Tidak])
+ :Tolak tindakan;
+ stop
+endif
+if (Operasi: Tambah / ubah?) then ([Ya])
+  |Pemilik Kos|
+  :Isi data kos, lokasi,
+tipe kamar, harga dan foto;
+  |PAPIKOS|
+  :Validasi koordinat, foto,
+kapasitas terhadap alokasi/hold;
+  if (Data sah?) then ([Ya])
+    |Layanan Peta / Media|
+    :Validasi lokasi; simpan foto;
+    |PAPIKOS|
+    if (Layanan berhasil?) then ([Ya])
+      :Simpan data dan URL foto\nperubahan material: menunggu verifikasi;
+      :Beritahu admin untuk peninjauan;
+    else ([Tidak])
+      :Tidak publish; retry dan bersihkan unggahan yatim;
+    endif
+  else ([Tidak / layanan gagal])
+    :Tampilkan perbaikan
+tidak menerbitkan perubahan;
+  endif
+else ([Tidak])
+if (Operasi: Nonaktifkan?) then ([Ya])
+  :Sembunyikan listing
+pertahankan layanan penghuni;
+else ([Tidak])
+if (Operasi: Hapus?) then ([Ya])
+  if (Ada transaksi atau\nhunian berjalan?) then ([Ya])
+    :Tolak penghapusan;
+  else ([Tidak])
+    :Arsipkan kos; pertahankan riwayat;
+  endif
+else ([Pilihan tidak sah])
+:Tolak pilihan;
+stop
+endif
+endif
+endif
+stop
+@enduml

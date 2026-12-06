@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Use Case Diagram PAPIKOS - UCD-02-KOS
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 100
+actor "Pengunjung" as V
+actor "Penyewa" as T
+rectangle "Sistem PAPIKOS" {
+usecase "UC-08\nKelola kos" as C8
+usecase "UC-09\nVerifikasi kos" as C9
+usecase "UC-10\nCari dan lihat kos" as C10
+usecase "UC-25\nUrutkan berdasarkan jarak" as C25
+}
+actor "Pemilik Kos" as O
+actor "Admin" as A
+C8 -right- O
+C9 -right- A
+V -right- C10
+T -right- C10
+C25 .> C10 : <<extend>>\n[urutan jarak dipilih]
+note bottom of C10
+extension point: pengurutan hasil
+end note
+
+@enduml

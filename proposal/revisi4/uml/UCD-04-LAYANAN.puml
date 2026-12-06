@@ -1,0 +1,52 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Use Case Diagram PAPIKOS - UCD-04-LAYANAN
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 100
+actor "Penyewa" as T
+rectangle "Sistem PAPIKOS" {
+usecase "UC-17\nLihat notifikasi" as C17
+usecase "UC-18\nLihat riwayat dan laporan" as C18
+usecase "UC-19\nBeri ulasan" as C19
+usecase "UC-20\nModerasi ulasan" as C20
+usecase "UC-21\nAjukan pengaduan" as C21
+usecase "UC-22\nTangani pengaduan" as C22
+}
+actor "Pemilik Kos" as O
+actor "Admin" as A
+T -right- C17
+C17 -right- O
+C17 -right- A
+T -right- C18
+C18 -right- O
+C18 -right- A
+T -right- C19
+C20 -right- A
+T -right- C21
+C21 -right- O
+C22 -right- A
+
+@enduml

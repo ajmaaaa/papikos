@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title Use Case — Informasi, reputasi dan pengaduan
+left to right direction
+actor "Admin" as A0
+actor "Pemilik Kos" as A1
+actor "Penyewa" as A2
+rectangle "PAPIKOS — Informasi, reputasi dan pengaduan" {
+usecase "UC-15\nLihat notifikasi" as C15
+usecase "UC-16\nLihat riwayat dan laporan" as C16
+usecase "UC-17\nBeri ulasan" as C17
+usecase "UC-18\nModerasi ulasan" as C18
+usecase "UC-19\nAjukan pengaduan" as C19
+usecase "UC-20\nTangani pengaduan" as C20
+}
+A2 -- C15
+A1 -- C15
+A0 -- C15
+A2 -- C16
+A1 -- C16
+A0 -- C16
+A2 -- C17
+A0 -- C18
+A2 -- C19
+A1 -- C19
+A0 -- C20
+actor "Penyimpanan Media" as X0
+C19 -- X0
+@enduml

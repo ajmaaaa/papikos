@@ -1,0 +1,150 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title RAT — 04 layanan
+hide circle
+skinparam linetype ortho
+entity "audit_log" as audit_log {
+  * id : INTEGER <<PK>>
+   pelaku_id : INTEGER <<FK>>
+  * aksi : TEXT
+  * objek : TEXT
+   alasan : TEXT
+  * created_at : TEXT
+}
+entity "bukti_pengaduan" as bukti_pengaduan {
+  * id : INTEGER <<PK>>
+  * pengaduan_id : INTEGER <<FK>>
+  * storage_key_privat : TEXT
+  * jenis : TEXT
+  * ukuran_byte : INTEGER
+}
+entity "notifikasi" as notifikasi {
+  * id : INTEGER <<PK>>
+  * penerima_id : INTEGER <<FK>>
+  * event_key : TEXT
+  * pesan : TEXT
+   tautan_objek : TEXT
+  * sent_at : TEXT
+   read_at : TEXT
+}
+entity "outbox" as outbox {
+  * id : INTEGER <<PK>>
+  * event_key : TEXT
+  * jenis : TEXT
+  * payload_json : TEXT
+  * created_at : TEXT
+   processed_at : TEXT
+  * attempts : INTEGER
+}
+entity "pemesanan" as pemesanan {
+  * id : INTEGER <<PK>>
+  * penyewa_id : INTEGER <<FK>>
+  * tipe_kamar_id : INTEGER <<FK>>
+  * kode : TEXT
+  * idempotency_key : TEXT
+  * tanggal_mulai : TEXT
+  * harga_snapshot : INTEGER
+  * deposit_snapshot : INTEGER
+  * komisi_basis_poin : INTEGER
+  * status : TEXT
+  * tenggat_konfirmasi : TEXT
+   tenggat_bayar : TEXT
+   alasan : TEXT
+  * versi : INTEGER
+}
+entity "pengaduan" as pengaduan {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+  * pengaju_id : INTEGER <<FK>>
+  * keterangan : TEXT
+  * status : TEXT
+   catatan_hasil : TEXT
+  * versi : INTEGER
+}
+entity "pengguna" as pengguna {
+  * id : INTEGER <<PK>>
+  * nama : TEXT
+  * email : TEXT
+  * hp : TEXT
+  * password_hash : TEXT
+  * peran : TEXT
+  * status : TEXT
+   nik_ciphertext : TEXT
+   nik_lookup_hash : TEXT
+  * created_at : TEXT
+}
+entity "pengiriman_notifikasi" as pengiriman_notifikasi {
+  * id : INTEGER <<PK>>
+  * notifikasi_id : INTEGER <<FK>>
+  * kanal : TEXT
+  * status : TEXT
+  * attempts : INTEGER
+}
+entity "sewa" as sewa {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+  * status : TEXT
+  * tanggal_mulai : TEXT
+   tanggal_akhir_disepakati : TEXT
+   tanggal_keluar_aktual : TEXT
+   alasan_akhir : TEXT
+  * ambang_tunggakan_hari : INTEGER
+}
+entity "tindak_lanjut_pengaduan" as tindak_lanjut_pengaduan {
+  * id : INTEGER <<PK>>
+  * pengaduan_id : INTEGER <<FK>>
+  * pelaku_id : INTEGER <<FK>>
+  * catatan : TEXT
+  * created_at : TEXT
+}
+entity "ulasan" as ulasan {
+  * id : INTEGER <<PK>>
+  * sewa_id : INTEGER <<FK>>
+  * rating : INTEGER
+  * teks : TEXT
+  * status : TEXT
+   alasan_moderasi : TEXT
+  * versi : INTEGER
+}
+pengguna |o--o{ audit_log : pelaku_id
+pengaduan ||--o{ bukti_pengaduan : pengaduan_id
+pengguna ||--o{ notifikasi : penerima_id
+pengguna ||--o{ pemesanan : penyewa_id
+pengguna ||--o{ pengaduan : pengaju_id
+pemesanan ||--o{ pengaduan : pemesanan_id
+notifikasi ||--o{ pengiriman_notifikasi : notifikasi_id
+pemesanan ||--o| sewa : pemesanan_id
+pengguna ||--o{ tindak_lanjut_pengaduan : pelaku_id
+pengaduan ||--o{ tindak_lanjut_pengaduan : pengaduan_id
+sewa ||--o| ulasan : sewa_id
+@enduml

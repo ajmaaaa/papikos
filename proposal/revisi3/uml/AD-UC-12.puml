@@ -1,0 +1,75 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-12
+Kelola pengaduan
+end title
+|Pengaju atau Admin|
+start
+:Pilih tindakan pengaduan;
+|PAPIKOS|
+if (Mengajukan sebagai pihak transaksi?) then ([Ya])
+  :Cek kepemilikan transaksi;\nvalidasi keterangan dan bukti privat;
+  if (Data dan unggahan valid?) then ([Ya])
+    :Simpan pengaduan diproses;\nberitahu admin dan pengaju;
+  else ([Tidak])
+    :Tolak finalisasi; minta perbaikan;
+  endif
+else ([Menangani sebagai admin])
+  :Cek admin; tampilkan bukti privat;
+  |Pengaju atau Admin|
+  :Admin meninjau dan mencatat\nklarifikasi kedua pihak;
+  |PAPIKOS|
+  if (Bukti dan keputusan lengkap?) then ([Ya])
+    :Simpan selesai atau ditolak\nbeserta hasil dan alasan;
+    :Koreksi dana membuka kasus\nrefund yang terpisah;
+  else ([Tidak])
+    :Simpan tindak lanjut;\ntetap diproses;
+  endif
+endif
+|Pengaju atau Admin|
+:Lihat status pengaduan;
+stop
+@enduml

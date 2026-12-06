@@ -1,0 +1,72 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-11
+Kelola ulasan
+end title
+|Penyewa atau Admin|
+start
+:Pilih tindakan ulasan;
+|PAPIKOS|
+if (Memberi ulasan sebagai penyewa?) then ([Ya])
+  :Cek sewa milik sendiri telah selesai;\nrating 1 sampai 5; satu ulasan per sewa;
+  if (Ulasan valid?) then ([Ya])
+    :Simpan ulasan terlihat;
+  else ([Tidak])
+    :Tolak ulasan;
+  endif
+else ([Moderasi oleh admin])
+  :Cek admin, versi dan alasan;
+  if (Keputusan valid?) then ([Ya])
+    :Sembunyikan atau hapus logis;\nsimpan alasan dan audit;
+  else ([Tidak])
+    :Tolak moderasi;
+  endif
+endif
+:Rating hanya menghitung\nulasan yang terlihat;
+|Penyewa atau Admin|
+:Lihat hasil pengelolaan ulasan;
+stop
+@enduml

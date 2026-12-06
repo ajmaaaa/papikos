@@ -1,0 +1,72 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-06 — Kelola kos
+|Pemilik Kos|
+start
+:Pilih tambah / ubah /
+nonaktifkan / hapus kos;
+|Sistem|
+:Periksa sesi dan kepemilikan;
+switch (Operasi)
+case (Tambah / ubah)
+  |Pemilik Kos|
+  :Isi data kos, lokasi,
+tipe kamar, harga dan foto;
+  |Sistem|
+  :Validasi koordinat, foto,
+kapasitas terhadap alokasi/hold;
+  if (Data sah?) then (Ya)
+    |Layanan Peta / Media|
+    :Validasi lokasi; simpan foto;
+    |Sistem|
+    if (Layanan berhasil?) then (Ya)
+      :Simpan data dan URL foto\nperubahan material: menunggu verifikasi;
+      :Beritahu admin untuk peninjauan;
+    else (Tidak)
+      :Tidak publish; retry dan bersihkan unggahan yatim;
+    endif
+  else (Tidak / layanan gagal)
+    :Tampilkan perbaikan
+tidak menerbitkan perubahan;
+  endif
+case (Nonaktifkan)
+  :Sembunyikan listing
+pertahankan layanan penghuni;
+case (Hapus)
+  if (Ada transaksi atau hunian berjalan?) then (Ya)
+    :Tolak penghapusan;
+  else (Tidak)
+    :Arsipkan kos; pertahankan riwayat;
+  endif
+endswitch
+stop
+@enduml

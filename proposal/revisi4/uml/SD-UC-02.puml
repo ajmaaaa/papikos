@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-02 - Masuk akun
+actor "Penyewa / Pemilik Kos / Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Isi email/HP dan kata sandi
+UI -> S : masuk(identifier, password)
+S -> DB ++ : Ambil akun dan jumlah percobaan
+DB --> S -- : Hash, status, peran, pembatasan
+S -> S : Bandingkan hash; cek aktif dan rate limit
+alt valid dan aktif
+  S -> DB ++ : Simpan sesi baru; reset percobaan; audit
+  DB --> S -- : Hasil operasi
+  S --> UI : Cookie sesi aman; dasbor sesuai peran
+else gagal / terkunci / nonaktif
+  S -> DB ++ : Tambah percobaan; audit kegagalan
+  DB --> S -- : Hasil operasi
+  S --> UI : Pesan umum; tanpa sesi baru
+end
+deactivate S
+deactivate UI
+@enduml

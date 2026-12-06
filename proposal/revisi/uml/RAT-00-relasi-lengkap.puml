@@ -1,0 +1,191 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title RAT — 00 relasi lengkap
+hide circle
+skinparam linetype ortho
+entity "audit_log" as audit_log {
+  * id : INTEGER <<PK>>
+   pelaku_id : INTEGER <<FK>>
+}
+entity "bukti_pengaduan" as bukti_pengaduan {
+  * id : INTEGER <<PK>>
+  * pengaduan_id : INTEGER <<FK>>
+}
+entity "buku_besar" as buku_besar {
+  * id : INTEGER <<PK>>
+  * percobaan_id : INTEGER <<FK>>
+}
+entity "deposit" as deposit {
+  * id : INTEGER <<PK>>
+  * sewa_id : INTEGER <<FK>>
+}
+entity "event_pembayaran" as event_pembayaran {
+  * id : INTEGER <<PK>>
+  * percobaan_id : INTEGER <<FK>>
+}
+entity "foto_kos" as foto_kos {
+  * id : INTEGER <<PK>>
+  * kos_id : INTEGER <<FK>>
+   tipe_kamar_id : INTEGER <<FK>>
+}
+entity "kasus_refund" as kasus_refund {
+  * id : INTEGER <<PK>>
+  * percobaan_id : INTEGER <<FK>>
+}
+entity "kos" as kos {
+  * id : INTEGER <<PK>>
+  * pemilik_id : INTEGER <<FK>>
+}
+entity "kuitansi" as kuitansi {
+  * id : INTEGER <<PK>>
+  * tagihan_id : INTEGER <<FK>>
+  * percobaan_id : INTEGER <<FK>>
+}
+entity "notifikasi" as notifikasi {
+  * id : INTEGER <<PK>>
+  * penerima_id : INTEGER <<FK>>
+}
+entity "outbox" as outbox {
+  * id : INTEGER <<PK>>
+}
+entity "pemesanan" as pemesanan {
+  * id : INTEGER <<PK>>
+  * penyewa_id : INTEGER <<FK>>
+  * tipe_kamar_id : INTEGER <<FK>>
+}
+entity "pencairan" as pencairan {
+  * id : INTEGER <<PK>>
+  * pemilik_id : INTEGER <<FK>>
+  * percobaan_id : INTEGER <<FK>>
+}
+entity "pengaduan" as pengaduan {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+  * pengaju_id : INTEGER <<FK>>
+}
+entity "pengajuan_keluar" as pengajuan_keluar {
+  * id : INTEGER <<PK>>
+  * sewa_id : INTEGER <<FK>>
+}
+entity "pengembalian_deposit" as pengembalian_deposit {
+  * id : INTEGER <<PK>>
+  * deposit_id : INTEGER <<FK>>
+}
+entity "pengguna" as pengguna {
+  * id : INTEGER <<PK>>
+}
+entity "pengiriman_notifikasi" as pengiriman_notifikasi {
+  * id : INTEGER <<PK>>
+  * notifikasi_id : INTEGER <<FK>>
+}
+entity "percobaan_pembayaran" as percobaan_pembayaran {
+  * id : INTEGER <<PK>>
+  * tagihan_id : INTEGER <<FK>>
+}
+entity "reservasi_kamar" as reservasi_kamar {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+}
+entity "rincian_tagihan" as rincian_tagihan {
+  * id : INTEGER <<PK>>
+  * tagihan_id : INTEGER <<FK>>
+}
+entity "sesi" as sesi {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+}
+entity "sewa" as sewa {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+}
+entity "tagihan" as tagihan {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+   sewa_id : INTEGER <<FK>>
+}
+entity "tindak_lanjut_pengaduan" as tindak_lanjut_pengaduan {
+  * id : INTEGER <<PK>>
+  * pengaduan_id : INTEGER <<FK>>
+  * pelaku_id : INTEGER <<FK>>
+}
+entity "tipe_kamar" as tipe_kamar {
+  * id : INTEGER <<PK>>
+  * kos_id : INTEGER <<FK>>
+}
+entity "token_akun" as token_akun {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+}
+entity "ulasan" as ulasan {
+  * id : INTEGER <<PK>>
+  * sewa_id : INTEGER <<FK>>
+}
+entity "verifikasi_identitas" as verifikasi_identitas {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+}
+pengguna |o--o{ audit_log : pelaku_id
+pengaduan ||--o{ bukti_pengaduan : pengaduan_id
+percobaan_pembayaran ||--o{ buku_besar : percobaan_id
+sewa ||--o| deposit : sewa_id
+percobaan_pembayaran ||--o{ event_pembayaran : percobaan_id
+tipe_kamar |o--o{ foto_kos : tipe_kamar_id
+kos ||--o{ foto_kos : kos_id
+percobaan_pembayaran ||--o{ kasus_refund : percobaan_id
+pengguna ||--o{ kos : pemilik_id
+percobaan_pembayaran ||--o{ kuitansi : percobaan_id
+tagihan ||--o| kuitansi : tagihan_id
+pengguna ||--o{ notifikasi : penerima_id
+tipe_kamar ||--o{ pemesanan : tipe_kamar_id
+pengguna ||--o{ pemesanan : penyewa_id
+percobaan_pembayaran ||--o{ pencairan : percobaan_id
+pengguna ||--o{ pencairan : pemilik_id
+pengguna ||--o{ pengaduan : pengaju_id
+pemesanan ||--o{ pengaduan : pemesanan_id
+sewa ||--o{ pengajuan_keluar : sewa_id
+deposit ||--o| pengembalian_deposit : deposit_id
+notifikasi ||--o{ pengiriman_notifikasi : notifikasi_id
+tagihan ||--o{ percobaan_pembayaran : tagihan_id
+pemesanan ||--o| reservasi_kamar : pemesanan_id
+tagihan ||--o{ rincian_tagihan : tagihan_id
+pengguna ||--o{ sesi : pengguna_id
+pemesanan ||--o| sewa : pemesanan_id
+sewa |o--o{ tagihan : sewa_id
+pemesanan ||--o{ tagihan : pemesanan_id
+pengguna ||--o{ tindak_lanjut_pengaduan : pelaku_id
+pengaduan ||--o{ tindak_lanjut_pengaduan : pengaduan_id
+kos ||--o{ tipe_kamar : kos_id
+pengguna ||--o{ token_akun : pengguna_id
+sewa ||--o| ulasan : sewa_id
+pengguna ||--o{ verifikasi_identitas : pengguna_id
+@enduml

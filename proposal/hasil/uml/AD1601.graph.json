@@ -1,0 +1,345 @@
+{
+  "id": "AD1601",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Penyewa",
+      "label": "",
+      "x": 611.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Penyewa",
+      "label": "Buka riwayat sewa selesai isi rating dan teks ulasan",
+      "x": 611.0,
+      "y": 490.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Buka riwayat sewa selesai isi rating",
+        "dan teks ulasan"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Cek kepemilikan, selesai, rating 1-5 dan keunikan sewa",
+      "x": 1231.0,
+      "y": 746.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Cek kepemilikan, selesai, rating 1-5",
+        "dan keunikan sewa"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Ulasan sah?",
+      "x": 1231.0,
+      "y": 1046.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Ulasan sah?"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Simpan ulasan; hitung rating dari ulasan yang terlihat",
+      "x": 1231.0,
+      "y": 1346.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Simpan ulasan; hitung rating dari",
+        "ulasan yang terlihat"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tampilkan konfirmasi",
+      "x": 1231.0,
+      "y": 1846.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tampilkan konfirmasi"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tolak dan jelaskan alasan",
+      "x": 1231.0,
+      "y": 1598.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tolak dan jelaskan alasan"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1231.0,
+      "y": 2106.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 8,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1231.0,
+      "y": 2330.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          611.0,
+          270.0
+        ],
+        [
+          611.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          611.0,
+          526.0
+        ],
+        [
+          611.0,
+          558.0
+        ],
+        [
+          1231.0,
+          558.0
+        ],
+        [
+          1231.0,
+          710.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1231.0,
+          782.0
+        ],
+        [
+          1231.0,
+          966.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1011.0,
+          1046.0
+        ],
+        [
+          112,
+          1046.0
+        ],
+        [
+          112,
+          1278.0
+        ],
+        [
+          1231.0,
+          1278.0
+        ],
+        [
+          1231.0,
+          1310.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1231.0,
+          1382.0
+        ],
+        [
+          1231.0,
+          1414.0
+        ],
+        [
+          1681,
+          1414.0
+        ],
+        [
+          1681,
+          1782.0
+        ],
+        [
+          1231.0,
+          1782.0
+        ],
+        [
+          1231.0,
+          1814.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 6,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1451.0,
+          1046.0
+        ],
+        [
+          1657,
+          1046.0
+        ],
+        [
+          1657,
+          1534.0
+        ],
+        [
+          1231.0,
+          1534.0
+        ],
+        [
+          1231.0,
+          1566.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 7,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1231.0,
+          1878.0
+        ],
+        [
+          1231.0,
+          1910.0
+        ],
+        [
+          1633,
+          1910.0
+        ],
+        [
+          1633,
+          2054.0
+        ],
+        [
+          1227.0,
+          2054.0
+        ],
+        [
+          1227.0,
+          2090.0
+        ]
+      ]
+    },
+    {
+      "source": 6,
+      "target": 7,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1231.0,
+          1630.0
+        ],
+        [
+          1231.0,
+          1662.0
+        ],
+        [
+          1609,
+          1662.0
+        ],
+        [
+          1609,
+          2030.0
+        ],
+        [
+          1235.0,
+          2030.0
+        ],
+        [
+          1235.0,
+          2090.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1231.0,
+          2126.0
+        ],
+        [
+          1231.0,
+          2310.0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-07 — Verifikasi kos
+|Admin|
+start
+:Buka antrean; tinjau data,
+lokasi, tipe kamar dan foto;
+:Pilih keputusan dan alasan;
+|Sistem|
+:Cek status serta versi data;
+if (Keputusan sah?) then (Ya)
+  if (Disetujui?) then (Ya)
+    :Status terverifikasi
+tayang jika visibilitas aktif;
+  else (Tidak)
+    :Status ditolak; simpan alasan;
+  endif
+  :Audit; kirim hasil kepada pemilik;
+else (Tidak)
+  :Tolak keputusan; muat ulang data;
+endif
+stop
+@enduml

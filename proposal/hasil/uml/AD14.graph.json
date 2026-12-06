@@ -1,0 +1,215 @@
+{
+  "id": "AD14",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Pengguna",
+      "label": "",
+      "x": 539.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Pengguna",
+      "label": "Buka pusat notifikasi",
+      "x": 539.0,
+      "y": 486.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Buka pusat notifikasi"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Ambil notifikasi penerima sendiri",
+      "x": 1159.0,
+      "y": 734.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Ambil notifikasi penerima sendiri"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tampilkan daftar atau keadaan kosong",
+      "x": 1159.0,
+      "y": 982.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tampilkan daftar atau keadaan kosong"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "Pengguna",
+      "label": "Pilih notifikasi untuk dibaca",
+      "x": 539.0,
+      "y": 1230.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Pilih notifikasi untuk dibaca"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Validasi penerima; tandai dibaca validasi akses objek tujuan",
+      "x": 1159.0,
+      "y": 1482.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Validasi penerima; tandai dibaca",
+        "validasi akses objek tujuan"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1159.0,
+      "y": 1722.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          539.0,
+          270.0
+        ],
+        [
+          539.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          539.0,
+          518.0
+        ],
+        [
+          539.0,
+          550.0
+        ],
+        [
+          1159.0,
+          550.0
+        ],
+        [
+          1159.0,
+          702.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1159.0,
+          766.0
+        ],
+        [
+          1159.0,
+          950.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1159.0,
+          1014.0
+        ],
+        [
+          1159.0,
+          1046.0
+        ],
+        [
+          539.0,
+          1046.0
+        ],
+        [
+          539.0,
+          1198.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          539.0,
+          1262.0
+        ],
+        [
+          539.0,
+          1294.0
+        ],
+        [
+          1159.0,
+          1294.0
+        ],
+        [
+          1159.0,
+          1446.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 6,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1159.0,
+          1518.0
+        ],
+        [
+          1159.0,
+          1702.0
+        ]
+      ]
+    }
+  ]
+}

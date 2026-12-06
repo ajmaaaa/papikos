@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-07 — Verifikasi kos
+actor "Admin" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Buka antrean verifikasi
+UI -> S : detailKosMenunggu(id)
+S -> DB : Ambil data, lokasi, foto dan versi
+DB --> S : Detail kos
+S --> UI : Detail untuk ditinjau
+U -> UI : Setujui / tolak dan alasan
+UI -> S : putuskan(id, versi, keputusan, alasan)
+S -> DB : TX: cek status menunggu dan versi terkunci
+alt sah
+  S -> DB : Update verifikasi; audit; outbox pemilik
+  S --> UI : Keputusan tersimpan
+else stale / alasan penolakan kosong
+  S --> UI : Tolak; muat ulang / lengkapi alasan
+end
+@enduml

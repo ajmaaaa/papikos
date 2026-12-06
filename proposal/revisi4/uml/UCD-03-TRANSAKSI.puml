@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Use Case Diagram PAPIKOS - UCD-03-TRANSAKSI
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 100
+actor "Penyewa" as T
+rectangle "Sistem PAPIKOS" {
+usecase "UC-11\nAjukan pemesanan" as C11
+usecase "UC-12\nTanggapi pemesanan" as C12
+usecase "UC-13\nBatalkan pemesanan" as C13
+usecase "UC-14\nBayar tagihan" as C14
+usecase "UC-15\nAjukan keluar kos" as C15
+usecase "UC-16\nKelola penghuni dan deposit" as C16
+}
+actor "Pemilik Kos" as O
+actor "Midtrans" as M
+C14 -right- M
+T -right- C11
+C12 -right- O
+T -right- C13
+T -right- C14
+T -right- C15
+C16 -right- O
+
+@enduml

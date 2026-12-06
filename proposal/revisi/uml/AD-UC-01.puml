@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-01 — Daftar akun
+|Pengunjung|
+start
+:Isi data diri, NIK, peran
+setujui penggunaan data;
+|Sistem|
+:Validasi format dan keunikan
+hash kata sandi;
+if (Data valid dan unik?) then (Ya)
+else (Tidak)
+  :Tampilkan kesalahan;
+  stop
+endif
+:Simpan akun tertunda;
+|Layanan Identitas|
+:Verifikasi NIK dan nama;
+|Sistem|
+if (Identitas sesuai?) then (Ya)
+else (Tidak / timeout)
+  :Akun tetap tertunda
+minta perbaikan / coba ulang;
+  stop
+endif
+:Buat OTP berumur terbatas;
+|Gateway OTP|
+:Kirim OTP ke nomor HP;
+|Pengunjung|
+:Masukkan OTP;
+|Sistem|
+if (OTP valid dan belum dipakai?) then (Ya)
+  :Aktifkan akun secara atomik
+konsumsi OTP;
+else (Tidak)
+  :Tolak aktivasi; tawarkan input
+atau kirim ulang terbatas;
+endif
+stop
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-08 — Cari dan lihat kos
+actor "Pengunjung / Penyewa" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Layanan Peta" as MAP
+autonumber
+U -> UI : Cari/filter/sort kos
+opt urutkan jarak
+  UI -> U : Minta izin geolokasi / pilih titik acuan
+  U --> UI : Koordinat / titik acuan jika izin ditolak
+end
+UI -> S : telusur(kriteria, titik_acuan)
+S -> DB : Query kos sah + kapasitas + rating terlihat
+DB --> S : Hasil; koordinat tersimpan
+S -> S : Haversine bila ada acuan; urutkan hasil
+S --> UI : Daftar / hasil kosong
+opt pengguna memilih kos
+  U -> UI : Buka detail
+  UI -> S : detailKos(id)
+  S -> DB : Cek publik; ambil tipe, foto, ulasan terlihat
+  DB --> S : Detail / tidak lagi tersedia
+  S --> UI : Detail atau hentikan akses publik
+  UI -> MAP : Minta peta dengan koordinat publik
+  MAP --> UI : Peta / gagal
+  UI -> UI : Jika gagal, tetap tampilkan alamat dan koordinat
+end
+@enduml

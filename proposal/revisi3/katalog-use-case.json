@@ -1,0 +1,557 @@
+[
+  {
+    "id": "UC-01",
+    "title": "Kelola akun",
+    "actors": [
+      "Pengunjung",
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tables": [
+      "audit_log",
+      "outbox",
+      "pengguna",
+      "sesi",
+      "token_akun",
+      "verifikasi_identitas"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-01",
+        "title": "Daftar akun",
+        "pre": "Belum memiliki akun; peran yang dipilih hanya Penyewa atau Pemilik Kos.",
+        "post": "Akun aktif setelah identitas dan OTP valid; akun tertunda tidak dapat bertransaksi.",
+        "alternatives": [
+          "Format salah atau email/HP/NIK duplikat: perbaiki data.",
+          "Dukcapil tidak sesuai: perbaiki identitas; timeout: tetap tertunda, dapat dicoba ulang.",
+          "OTP salah/kedaluwarsa: input ulang atau kirim ulang dengan batas percobaan; tidak mengaktifkan akun."
+        ]
+      },
+      {
+        "id": "SK-02",
+        "title": "Masuk akun",
+        "pre": "Memiliki akun terdaftar.",
+        "post": "Sesi baru dibuat hanya untuk akun aktif dengan kredensial valid.",
+        "alternatives": [
+          "Kredensial salah, akun nonaktif/tertunda, atau percobaan terkunci: tidak ada sesi baru."
+        ]
+      },
+      {
+        "id": "SK-03",
+        "title": "Keluar akun",
+        "pre": "Ada sesi atau cookie sebelumnya.",
+        "post": "Sesi dicabut; cookie dihapus; permintaan terlindungi berikutnya ditolak.",
+        "alternatives": [
+          "Sesi sudah habis: operasi tetap aman dan hasilnya tetap keluar."
+        ]
+      },
+      {
+        "id": "SK-04",
+        "title": "Kelola profil dan kata sandi",
+        "pre": "Profil/ganti sandi memerlukan sesi aktif; reset sandi dapat dimulai tanpa login.",
+        "post": "Perubahan tersimpan setelah validasi; token reset sekali pakai; sandi berubah mencabut sesi lama.",
+        "alternatives": [
+          "Email/HP baru wajib diverifikasi sebelum menggantikan kontak lama.",
+          "Identitas/peran tidak dapat diubah sendiri.",
+          "Token reset salah/kedaluwarsa: ditolak; alamat tidak terdaftar tetap mendapat respons umum."
+        ]
+      }
+    ],
+    "activity": "|Pengguna|\nstart\n:Pilih layanan akun;\n|PAPIKOS|\nswitch (Layanan)\ncase ([Registrasi])\n  :Validasi format dan keunikan;\n  if (Data valid dan unik?) then ([Ya])\n    :Hash sandi; simpan akun tertunda;\n    :Verifikasi NIK dan OTP\\nmelalui layanan pendukung;\n    if (Identitas dan OTP valid?) then ([Ya])\n      :Aktifkan akun;\n    else ([Tidak])\n      :Tetap tertunda; minta\\nperbaikan atau coba ulang;\n    endif\n  else ([Tidak])\n    :Tolak registrasi; minta perbaikan;\n  endif\ncase ([Masuk])\n  :Cek sandi, status akun\\ndan batas percobaan;\n  if (Masuk diizinkan?) then ([Ya])\n    :Buat sesi aman;\\nbuka dasbor sesuai peran;\n  else ([Tidak])\n    :Tolak masuk; catat percobaan;\n  endif\ncase ([Profil atau sandi])\n  :Validasi sesi atau token reset;\\nverifikasi kontak bila berubah;\n  if (Perubahan valid?) then ([Ya])\n    :Simpan perubahan; cabut sesi\\nlama jika sandi berubah;\n  else ([Tidak])\n    :Tolak perubahan;\n  endif\ncase ([Keluar])\n  :Cabut sesi; hapus cookie;\nendswitch\n|Pengguna|\n:Lihat hasil layanan akun;\nstop",
+    "sequence": "U -> UI : Pilih layanan akun\nalt registrasi\n  U -> UI ++ : Kirim data registrasi dan identitas\n  UI -> S ++ : daftar(data, request_key)\n  S -> DB ++ : Cek unik; simpan akun tertunda dan hash\n  DB -->> S -- : Valid / duplikat\n  opt data valid\n    S -> ID ++ : Verifikasi NIK dan nama\n    ID -->> S -- : Sesuai / tidak sesuai / layanan gagal\n    opt identitas sesuai\n      S -> MSG ++ : Kirim OTP dengan tenggat\n      MSG -->> S -- : Status pengiriman\n    end\n  end\n  S -->> UI -- : Minta OTP / perbaikan / layanan gagal\n  UI -->> U -- : Tampilkan tahapan registrasi\n  opt akun tertunda dengan identitas valid\n    U -> UI ++ : Masukkan OTP yang diterima\n    UI -> S ++ : verifikasiOTP(kode)\n    S -> DB ++ : Cek hash, waktu dan percobaan; konsumsi jika sah\n    DB -->> S -- : Aktif / tetap tertunda\n    S -->> UI -- : Hasil verifikasi\n    UI -->> U -- : Akun aktif / input atau kirim ulang terbatas\n  end\nelse masuk\n  U -> UI ++ : Kirim email atau HP dan sandi\n  UI -> S ++ : masuk(identifier, sandi)\n  S -> DB ++ : Ambil hash, status dan batas percobaan\n  DB -->> S -- : Data autentikasi\n  S -> S : Verifikasi sandi dan akun aktif\n  S -> DB ++ : Buat sesi jika sah; catat hasil percobaan\n  DB -->> S -- : Sesi baru / masuk ditolak\n  S -->> UI -- : Hasil autentikasi\n  UI -->> U -- : Dasbor / masuk ditolak\nelse profil / ganti / reset sandi\n  U -> UI ++ : Kirim perubahan atau permintaan reset\n  UI -> S ++ : prosesProfilAtauSandi(operasi, data)\n  S -> DB ++ : Validasi akses, sandi lama atau token sekali pakai\n  DB -->> S -- : Hasil validasi\n  opt reset / kontak baru membutuhkan pesan\n    S -> MSG ++ : Kirim tautan reset / bukti kontak baru\n    MSG -->> S -- : Status pengiriman\n  end\n  S -> DB ++ : Simpan hanya perubahan sah; cabut sesi jika perlu\n  DB -->> S -- : Hasil perubahan\n  S -->> UI -- : Hasil / tunggu bukti verifikasi\n  UI -->> U -- : Tampilkan hasil atau tautan reset\nelse keluar\n  U -> UI ++ : Pilih Keluar\n  UI -> S ++ : keluar(sesi)\n  S -> DB ++ : Cabut sesi yang masih berlaku\n  DB -->> S -- : Sesi dicabut / sudah tidak berlaku\n  S -->> UI -- : Hapus cookie\n  UI -->> U -- : Halaman publik\nend",
+    "external": {
+      "ID": "Layanan Identitas",
+      "MSG": "Layanan Pesan"
+    }
+  },
+  {
+    "id": "UC-02",
+    "title": "Kelola pengguna",
+    "actors": [
+      "Admin"
+    ],
+    "fr": [
+      7
+    ],
+    "tables": [
+      "audit_log",
+      "pengguna",
+      "sesi"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-05",
+        "title": "Kelola pengguna",
+        "pre": "Admin aktif dan memiliki kewenangan pengelolaan pengguna.",
+        "post": "Status akun diperbarui dan diaudit; transaksi/hunian tidak dihapus.",
+        "alternatives": [
+          "Admin tidak boleh menonaktifkan admin terakhir; kewajiban transaksi akun nonaktif tetap dapat ditangani lewat admin."
+        ]
+      }
+    ],
+    "activity": "|Admin|\nstart\n:Lihat pengguna; pilih akun\nubah aktif/nonaktif dan isi alasan;\n|PAPIKOS|\n:Validasi kewenangan dan\nperlindungan admin terakhir;\nif (Perubahan diizinkan?) then (Ya)\n  :Simpan status dan audit;\n  :Jika nonaktif, cabut sesi\npertahankan transaksi dan hunian;\nelse (Tidak)\n  :Tolak perubahan;\nendif\nstop",
+    "sequence": "U -> UI ++ : Ubah status pengguna beserta alasan\nUI -> S ++ : ubahStatusPengguna(id, status, alasan)\nS -> DB ++ : Cek kewenangan dan perlindungan admin terakhir\nDB -->> S -- : Perubahan sah / ditolak\nalt perubahan sah\n  S -> DB ++ : Simpan status; cabut sesi bila nonaktif; audit\n  DB -->> S -- : Tersimpan; transaksi dan hunian dipertahankan\nelse perubahan tidak sah\n  S -> S : Pertahankan akun dan sesi\nend\nS -->> UI -- : Hasil perubahan status\nUI -->> U -- : Tampilkan hasil",
+    "external": {}
+  },
+  {
+    "id": "UC-03",
+    "title": "Kelola kos",
+    "actors": [
+      "Pemilik Kos"
+    ],
+    "fr": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "tables": [
+      "foto_kos",
+      "kos",
+      "outbox",
+      "pemesanan",
+      "reservasi_kamar",
+      "sewa",
+      "tipe_kamar"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-06",
+        "title": "Kelola kos",
+        "pre": "Pemilik aktif; setiap mutasi memerlukan kepemilikan objek.",
+        "post": "Kos lengkap diajukan untuk verifikasi; stok dihitung dari kapasitas, alokasi, dan hold; penghapusan berupa arsip.",
+        "alternatives": [
+          "Formulir/foto/koordinat tidak sah: perbaiki tanpa menerbitkan kos.",
+          "Kos ditolak dapat direvisi dan diajukan ulang.",
+          "Perubahan material perlu verifikasi ulang; nonaktif tidak mengakhiri hunian.",
+          "Tidak boleh mengurangi kapasitas di bawah alokasi/hold atau menghapus kos dengan transaksi/hunian berjalan."
+        ]
+      }
+    ],
+    "activity": "|Pemilik Kos|\nstart\n:Pilih operasi kos;\n|PAPIKOS|\n:Cek sesi dan kepemilikan;\nif (Akses dan status diizinkan?) then ([Ya])\nelse ([Tidak])\n  :Tolak tindakan;\n  stop\nendif\nswitch (Operasi)\ncase ([Tambah atau ubah])\n  |Pemilik Kos|\n  :Isi data kos, lokasi,\\ntipe kamar, harga dan foto;\n  |PAPIKOS|\n  :Validasi data, berkas\\ndan kapasitas terhadap alokasi;\n  if (Data dan layanan media valid?) then ([Ya])\n    :Simpan data; ajukan verifikasi\\nbila baru atau perubahan material;\n  else ([Tidak])\n    :Tolak finalisasi; minta perbaikan;\n  endif\ncase ([Nonaktifkan])\n  :Sembunyikan listing;\\nlayanan penghuni tetap berjalan;\ncase ([Arsipkan])\n  if (Ada proses atau kewajiban berjalan?) then ([Ya])\n    :Tolak pengarsipan;\n  else ([Tidak])\n    :Arsipkan kos; pertahankan riwayat;\n  endif\nendswitch\n|Pemilik Kos|\n:Lihat hasil pengelolaan;\nstop",
+    "sequence": "U -> UI ++ : Kirim operasi dan data kos\nUI -> S ++ : kelolaKos(id, operasi, data)\nS -> DB ++ : Cek pemilik, alokasi kamar dan kewajiban\nDB -->> S -- : Hasil pemeriksaan\nalt tambah / ubah dengan akses sah\n  S -> MAP ++ : Validasi koordinat yang dipilih\n  MAP -->> S -- : Koordinat / gagal layanan\n  S -> MEDIA ++ : Simpan foto yang memenuhi batas berkas\n  MEDIA -->> S -- : Referensi foto / gagal unggah\n  alt data dan layanan valid\n    S -> DB ++ : Simpan kos, tipe, foto dan status peninjauan\n    DB -->> S -- : Tersimpan\n  else tidak valid\n    S -> S : Jangan terbitkan perubahan; bersihkan berkas yatim\n  end\nelse nonaktifkan dengan akses sah\n  S -> DB ++ : Matikan visibilitas; pertahankan data sewa\n  DB -->> S -- : Tersimpan\nelse arsipkan\n  S -> DB ++ : Arsipkan hanya jika tidak ada proses berjalan\n  DB -->> S -- : Diarsipkan / ditolak\nelse akses tidak sah\n  S -> S : Tolak operasi\nend\nS -->> UI -- : Hasil pengelolaan\nUI -->> U -- : Tampilkan hasil",
+    "external": {
+      "MAP": "Layanan Peta",
+      "MEDIA": "Penyimpanan Media"
+    }
+  },
+  {
+    "id": "UC-04",
+    "title": "Verifikasi kos",
+    "actors": [
+      "Admin"
+    ],
+    "fr": [
+      14
+    ],
+    "tables": [
+      "audit_log",
+      "kos",
+      "outbox"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-07",
+        "title": "Verifikasi kos",
+        "pre": "Ada kos dengan status menunggu verifikasi.",
+        "post": "Disetujui menjadi terverifikasi; ditolak tetap tidak tayang dan menyimpan alasan.",
+        "alternatives": [
+          "Penolakan wajib beralasan; keputusan berulang atau versi data telah berubah tidak menimpa keputusan terbaru."
+        ]
+      }
+    ],
+    "activity": "|Admin|\nstart\n:Buka antrean; tinjau data,\nlokasi, tipe kamar dan foto;\n:Pilih keputusan dan alasan;\n|PAPIKOS|\n:Cek status serta versi data;\nif (Keputusan sah?) then (Ya)\n  if (Disetujui?) then (Ya)\n    :Status terverifikasi\ntayang jika visibilitas aktif;\n  else (Tidak)\n    :Status ditolak; simpan alasan;\n  endif\n  :Audit; kirim hasil kepada pemilik;\nelse (Tidak)\n  :Tolak keputusan; muat ulang data;\nendif\nstop",
+    "sequence": "U -> UI ++ : Tinjau kos; kirim keputusan dan alasan\nUI -> S ++ : verifikasiKos(id, versi, keputusan, alasan)\nS -> DB ++ : Cek admin, status menunggu dan versi data\nDB -->> S -- : Keputusan dapat diproses / ditolak\nalt keputusan sah\n  S -> DB ++ : Simpan disetujui atau ditolak; audit dan outbox\n  DB -->> S -- : Commit\nelse versi berubah / alasan penolakan kosong\n  S -> S : Tolak; minta muat ulang atau lengkapi alasan\nend\nS -->> UI -- : Hasil verifikasi\nUI -->> U -- : Tampilkan hasil",
+    "external": {}
+  },
+  {
+    "id": "UC-05",
+    "title": "Cari dan lihat kos",
+    "actors": [
+      "Pengunjung",
+      "Penyewa"
+    ],
+    "fr": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      46
+    ],
+    "tables": [
+      "foto_kos",
+      "kos",
+      "reservasi_kamar",
+      "sewa",
+      "tipe_kamar",
+      "ulasan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-08",
+        "title": "Cari dan lihat kos",
+        "pre": "Akses publik; geolokasi hanya dengan izin.",
+        "post": "Daftar/detail hanya untuk kos terverifikasi, terlihat dan tidak diarsipkan; jarak garis lurus diberi label.",
+        "alternatives": [
+          "Hasil kosong: ubah kriteria.",
+          "Geolokasi ditolak: titik acuan; peta gagal: alamat/koordinat tetap tersedia.",
+          "Listing tidak lagi tayang: hentikan pemesanan; rating tanpa ulasan ditampilkan belum ada ulasan."
+        ]
+      }
+    ],
+    "activity": "|Pengunjung atau Penyewa|\nstart\n:Isi kata kunci, filter\\ndan urutan pencarian;\n|PAPIKOS|\nif (Urutkan menurut jarak?) then ([Ya])\n  |Pengunjung atau Penyewa|\n  :Izinkan geolokasi atau\\npilih titik acuan;\n  |PAPIKOS|\n  :Hitung jarak garis lurus;\nendif\n:Cari hanya kos terverifikasi,\\nterlihat dan tidak diarsipkan;\nif (Ada hasil?) then ([Ya])\n  |Pengunjung atau Penyewa|\n  :Lihat daftar hasil;\n  if (Memilih kos?) then ([Ya])\n    |PAPIKOS|\n    :Cek ulang visibilitas;\\ntampilkan detail dan ulasan terlihat;\n    :Tampilkan peta bila tersedia;\\nalamat tetap ada jika peta gagal;\n  else ([Tidak])\n    :Kembali ke daftar atau ubah kriteria;\n  endif\nelse ([Tidak])\n  :Tampilkan hasil kosong;\nendif\nstop",
+    "sequence": "U -> UI ++ : Cari kos dengan kriteria dan titik acuan\nUI -> S ++ : cariKos(kriteria, koordinat)\nS -> DB ++ : Cari listing sah; ambil harga, kapasitas dan rating\nDB -->> S -- : Daftar hasil / kosong\nS -> S : Hitung jarak garis lurus jika ada acuan\nS -->> UI -- : Hasil terfilter dan terurut\nUI -->> U -- : Tampilkan daftar / keadaan kosong\nopt pengguna memilih kos\n  U -> UI ++ : Buka detail kos\n  UI -> S ++ : detailKos(id)\n  S -> DB ++ : Cek publik; ambil tipe, foto dan ulasan terlihat\n  DB -->> S -- : Detail / listing tidak lagi tersedia\n  S -->> UI -- : Data detail / akses dihentikan\n  UI -> MAP ++ : Minta peta berdasarkan koordinat publik\n  MAP -->> UI -- : Peta / gagal layanan\n  UI -->> U -- : Detail; alamat tetap tampil jika peta gagal\nend",
+    "external": {
+      "MAP": "Layanan Peta"
+    }
+  },
+  {
+    "id": "UC-06",
+    "title": "Kelola pemesanan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos"
+    ],
+    "fr": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      35
+    ],
+    "tables": [
+      "kos",
+      "outbox",
+      "pemesanan",
+      "percobaan_pembayaran",
+      "reservasi_kamar",
+      "rincian_tagihan",
+      "sewa",
+      "tagihan",
+      "tipe_kamar"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-09",
+        "title": "Ajukan pemesanan",
+        "pre": "Penyewa aktif; kos publik; tanggal tidak di masa lalu; kapasitas saat ini ada.",
+        "post": "Pemesanan menunggu konfirmasi dengan tenggat pemilik; belum menahan kamar dan belum membuat tagihan.",
+        "alternatives": [
+          "Kapasitas habis atau listing berubah: tolak.",
+          "Kirim ulang request dengan idempotency key yang sama menghasilkan pemesanan yang sama."
+        ]
+      },
+      {
+        "id": "SK-10",
+        "title": "Tanggapi pemesanan",
+        "pre": "Pemesanan milik kos pemilik; masih menunggu dan belum lewat tenggat.",
+        "post": "Penerimaan menahan satu kapasitas dan membuat tagihan awal dalam transaksi yang sama; penolakan menyimpan alasan.",
+        "alternatives": [
+          "Persetujuan bersamaan kamar terakhir: hanya satu commit berhasil.",
+          "Tenggat lewat: kedaluwarsa; kapasitas hilang: tawarkan penolakan/tipe lain tanpa konfirmasi palsu."
+        ]
+      },
+      {
+        "id": "SK-11",
+        "title": "Batalkan pemesanan",
+        "pre": "Pemesanan milik penyewa belum dibayar; status menunggu/dikonfirmasi.",
+        "post": "Dibatalkan setelah dipastikan tidak sukses di gateway; hold dilepas dan tagihan ditutup.",
+        "alternatives": [
+          "Pembayaran sukses bersamaan: pembatalan ditolak.",
+          "Gateway tidak pasti: pembatalan_diproses; hold tetap; jangan menampilkan batal sukses."
+        ]
+      }
+    ],
+    "activity": "|Penyewa atau Pemilik|\nstart\n:Pilih tindakan pemesanan;\n|PAPIKOS|\n:Validasi peran, objek dan status;\nif (Akses dan status diizinkan?) then ([Ya])\nelse ([Tidak])\n  :Tolak tindakan;\n  stop\nendif\nswitch (Tindakan)\ncase ([Ajukan oleh penyewa])\n  :Cek listing, tanggal dan kapasitas;\n  if (Pengajuan sah?) then ([Ya])\n    :Simpan menunggu konfirmasi\\ndengan snapshot; belum ada hold;\n  else ([Tidak])\n    :Tolak pengajuan;\n  endif\ncase ([Tanggapi oleh pemilik])\n  if (Diterima sebelum tenggat?) then ([Ya])\n    :Kunci dan cek ulang kapasitas;\n    if (Kapasitas tersedia?) then ([Ya])\n      :Simpan konfirmasi, hold\\ndan tagihan awal secara atomik;\n    else ([Tidak])\n      :Tolak konfirmasi; kapasitas habis;\n    endif\n  else ([Ditolak atau lewat tenggat])\n    :Catat penolakan beralasan\\natau kedaluwarsa yang sah;\n  endif\ncase ([Batalkan oleh penyewa])\n  :Blok checkout baru; cek\\nstatus gateway jika ada attempt;\n  if (Pasti belum dibayar?) then ([Ya])\n    :Batalkan; tutup tagihan; lepas hold;\n  else ([Tidak atau belum pasti])\n    :Sudah sukses: tolak pembatalan;\\nbelum pasti: tetap rekonsiliasi;\n  endif\nendswitch\n:Simpan notifikasi setelah commit;\n|Penyewa atau Pemilik|\n:Lihat status pemesanan;\nstop",
+    "sequence": "U -> UI ++ : Kirim tindakan pemesanan\nUI -> S ++ : prosesPemesanan(operasi, data)\nS -> DB ++ : Cek peran, kepemilikan, status dan tenggat\nDB -->> S -- : Hasil pemeriksaan\nalt pengajuan penyewa valid\n  S -> DB ++ : Simpan menunggu konfirmasi dan snapshot; tanpa hold\n  DB -->> S -- : Pemesanan baru / hasil request idempoten\nelse tanggapan pemilik\n  alt menerima sebelum tenggat\n    S -> DB ++ : Lock tipe; hitung ulang kapasitas; buat hold dan tagihan\n    DB -->> S -- : Commit dikonfirmasi / konflik kapasitas\n  else menolak atau lewat tenggat\n    S -> DB ++ : Simpan alasan penolakan / status kedaluwarsa\n    DB -->> S -- : Hasil\n  end\nelse pembatalan penyewa eligible\n  S -> DB ++ : Blok attempt baru; simpan pembatalan diproses\n  DB -->> S -- : Status tersimpan\n  opt ada attempt gateway\n    S -> PAY ++ : Ambil status; tutup transaksi bila sah\n    PAY -->> S -- : Sukses / belum dibayar / tidak pasti\n  end\n  S -> DB ++ : Terapkan hasil; lepas hold hanya jika pasti unpaid\n  DB -->> S -- : Batal final / ditolak / tetap rekonsiliasi\nelse tidak memenuhi prasyarat\n  S -> S : Tolak tindakan tanpa perubahan bisnis\nend\nS -> DB ++ : Simpan outbox hasil yang belum dikirim\nDB -->> S -- : Hasil penyimpanan\nS -->> UI -- : Status pemesanan dari server\nUI -->> U -- : Tampilkan status dan alasan",
+    "external": {
+      "PAY": "Midtrans"
+    }
+  },
+  {
+    "id": "UC-07",
+    "title": "Bayar tagihan",
+    "actors": [
+      "Penyewa"
+    ],
+    "fr": [
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      37
+    ],
+    "tables": [
+      "buku_besar",
+      "event_pembayaran",
+      "kuitansi",
+      "outbox",
+      "pencairan",
+      "percobaan_pembayaran",
+      "reservasi_kamar",
+      "rincian_tagihan",
+      "sewa",
+      "tagihan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-12",
+        "title": "Bayar tagihan",
+        "pre": "Tagihan milik penyewa belum lunas; tagihan awal memerlukan hold sah; tagihan bulanan memerlukan sewa berjalan.",
+        "post": "Sukses diverifikasi server melunasi satu tagihan; kuitansi sekali; tagihan awal membuat sewa terjadwal, hunian aktif pada tanggal mulai.",
+        "alternatives": [
+          "Pending/ditutup pengguna: belum lunas, bisa lanjut token yang sama.",
+          "Timeout buat token: rekonsiliasi order_id sebelum membuat attempt baru.",
+          "Deny/failure/expire/cancel: attempt terminal; retry bila tagihan dan hold masih berlaku.",
+          "Webhook palsu/duplikat/terlambat/tidak berurutan: validasi, deduplikasi dan rekonsiliasi.",
+          "Sukses setelah hold dilepas: catat pembayaran dan kasus refund, jangan membuat alokasi ganda."
+        ]
+      }
+    ],
+    "activity": "|Penyewa|\nstart\n:Buka tagihan; pilih Bayar;\n|PAPIKOS|\n:Cek pemilik, nominal,\\nstatus tagihan dan alokasi;\nif (Pembayaran diizinkan?) then ([Ya])\n  :Gunakan attempt berjalan atau\\nsimpan order pembayaran unik;\nelse ([Tidak])\n  :Tolak checkout;\n  stop\nendif\n|Midtrans|\n:Buat token pembayaran Snap;\n|PAPIKOS|\nif (Token tersedia?) then ([Ya])\nelse ([Tidak atau belum pasti])\n  :Rekonsiliasi order yang sama;\\njangan buat transaksi ganda;\n  stop\nendif\n|Penyewa|\n:Buka Snap; pilih metode;\\nselesaikan pembayaran;\n|Midtrans|\n:Kirim status pembayaran ke server;\n|PAPIKOS|\n:Validasi signature, order, nominal\\ndan status aktual; deduplikasi event;\nif (Event sah?) then ([Ya])\nelse ([Tidak])\n  :Tolak event; tanpa perubahan tagihan;\n  stop\nendif\nif (Sukses terverifikasi?) then ([Ya])\n  if (Alokasi masih sah?) then ([Ya])\n    :Lunasi satu tagihan; catat ledger\\ndan terbitkan satu kuitansi;\n    :Tagihan awal membentuk sewa;\\nbulanan tidak menambah alokasi;\n  else ([Tidak])\n    :Catat dana dan kasus refund;\\njangan lakukan overbooking;\n  endif\nelse ([Belum sukses])\n  :Catat pending, gagal atau koreksi;\\nretry dan rekonsiliasi sesuai status;\nendif\n|Penyewa|\n:Lihat status server dan kuitansi;\nstop",
+    "sequence": "U -> UI ++ : Bayar tagihan yang dipilih\nUI -> S ++ : checkout(invoice_id, request_key)\nS -> DB ++ : Lock tagihan; cek pemilik, nominal, hold dan attempt\nDB -->> S -- : Eligible / ditolak; attempt yang dapat dipakai\nalt eligible\n  S -> DB ++ : Simpan order unik atau gunakan attempt berjalan\n  DB -->> S -- : order_id dan nominal server\n  S -> PAY ++ : Minta token Snap(order_id, nominal)\n  PAY -->> S -- : Token / timeout / error\n  S -> DB ++ : Simpan token atau status perlu rekonsiliasi\n  DB -->> S -- : Hasil\nelse tidak eligible\n  S -> S : Tolak pembayaran baru\nend\nS -->> UI -- : Token / checkout ditolak / sedang diproses\nUI -->> U -- : Buka pembayaran atau tampilkan hasil\nopt token tersedia\n  U -> PAY ++ : Pilih metode pada Snap; lakukan pembayaran\n  PAY -->> U -- : Instruksi dan hasil tampilan sementara\nend\n== Konfirmasi terpisah dari callback browser ==\nPAY ->> S : Webhook untuk order yang telah dibuat\nactivate S\nS -> S : Cek signature, order, nominal dan keaslian event\nalt event tidak sah\n  S -> S : Tolak event tanpa perubahan keuangan\nelse event sah\nopt status perlu rekonsiliasi\n  S -> PAY ++ : GET Status(order_id)\n  PAY -->> S -- : Status aktual / belum pasti\nend\nS -> DB ++ : Lock invoice; catat event dan deduplikasi\nDB -->> S -- : Event baru / ulang; tagihan dan hold aktual\nalt sukses sah dan belum pernah diterapkan\n  S -> DB ++ : Lunasi; ledger; kuitansi; konversi hold bila awal\n  DB -->> S -- : Commit / kasus refund jika alokasi sudah dilepas\nelse pending / terminal gagal / koreksi\n  S -> DB ++ : Simpan status dan koreksi; tanpa alokasi ganda\n  DB -->> S -- : Commit\nelse duplikat\n  S -> S : Duplikat tidak mengulang efek\nend\nend\nS -->> PAY : Respons hasil setelah penerimaan atau penolakan\ndeactivate S\nU -> UI ++ : Lihat status tagihan\nUI -> S ++ : statusTagihan(invoice_id)\nS -> DB ++ : Ambil status dan kuitansi milik pengguna\nDB -->> S -- : Status server\nS -->> UI -- : Lunas / menunggu / gagal / kasus koreksi\nUI -->> U -- : Tampilkan status yang terverifikasi",
+    "external": {
+      "PAY": "Midtrans"
+    }
+  },
+  {
+    "id": "UC-08",
+    "title": "Kelola masa sewa",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos"
+    ],
+    "fr": [
+      13,
+      32,
+      33,
+      34,
+      38
+    ],
+    "tables": [
+      "audit_log",
+      "deposit",
+      "outbox",
+      "pengajuan_keluar",
+      "pengembalian_deposit",
+      "sewa",
+      "tagihan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-13",
+        "title": "Ajukan keluar kos",
+        "pre": "Sewa aktif; pengguna adalah penghuni terkait.",
+        "post": "Pengajuan keluar tersimpan; hunian, alokasi kamar, dan tagihan berjalan tetap ada sampai keluar efektif.",
+        "alternatives": [
+          "Pemberitahuan kurang 30 hari: minta persetujuan pengecualian pemilik; tanpa persetujuan tidak efektif.",
+          "Pengajuan aktif duplikat ditolak/reuse; penolakan pemilik tidak mengakhiri sewa."
+        ]
+      },
+      {
+        "id": "SK-14",
+        "title": "Kelola penghuni dan deposit",
+        "pre": "Pemilik mengelola sewa kosnya sendiri; keputusan keluar/tunggakan memiliki alasan dan bukti.",
+        "post": "Keputusan keluar menjadwalkan akhir; keluar fisik efektif menyelesaikan sewa; keputusan deposit dan transfer dicatat terpisah. Tidak ada deposit tidak memerlukan refund; nominal kembali nol dicatat selesai_tanpa_transfer.",
+        "alternatives": [
+          "Ditolak: sewa tetap berjalan.",
+          "Tunggakan hanya dapat diputus sesuai ambang kebijakan; tidak langsung membebaskan kamar.",
+          "Refund deposit tidak boleh melebihi deposit; potongan wajib beralasan; keputusan belum berarti transfer berhasil.",
+          "Deposit tidak ada: lewati pengembalian. Nominal kembali nol karena seluruh deposit dipotong secara sah: selesai_tanpa_transfer, bukan transfer uang yang dibuat-buat."
+        ]
+      }
+    ],
+    "activity": "|Penyewa atau Pemilik|\nstart\n:Pilih tindakan pada sewa;\n|PAPIKOS|\n:Cek kepemilikan, peran\\ndan status sewa;\nif (Akses dan status diizinkan?) then ([Ya])\nelse ([Tidak])\n  :Tolak tindakan;\n  stop\nendif\nswitch (Tindakan)\ncase ([Ajukan keluar])\n  :Simpan tanggal usulan dan alasan;\\nH-30 atau minta pengecualian;\ncase ([Keputusan pemilik])\n  :Catat persetujuan atau penolakan;\\nkamar belum dilepas;\ncase ([Tunggakan])\n  :Cek jatuh tempo dan kebijakan;\\nperingatan atau jadwalkan akhir;\ncase ([Keluar efektif])\n  if (Tanggal tiba dan penghuni keluar?) then ([Ya])\n    :Selesaikan sewa; lepas alokasi;\\nhentikan tagihan periode berikutnya;\n    if (Ada deposit diterima?) then ([Ya])\n      :Validasi nominal kembali,\\npotongan dan alasan;\n      if (Keputusan deposit valid?) then ([Ya])\n        if (Nominal kembali positif?) then ([Ya])\n          :Catat menunggu transfer;\\nhasil nyata berdasar bukti;\n        else ([Tidak])\n          :Catat selesai tanpa transfer\\ndengan alasan potongan sah;\n        endif\n      else ([Tidak])\n        :Tolak keputusan deposit; minta perbaikan;\n      endif\n    endif\n  else ([Tidak])\n    :Tolak pelepasan kamar;\n  endif\nendswitch\n:Catat audit dan notifikasi;\n|Penyewa atau Pemilik|\n:Lihat status sewa dan deposit;\nstop",
+    "sequence": "U -> UI ++ : Kirim tindakan sewa\nUI -> S ++ : kelolaSewa(operasi, data)\nS -> DB ++ : Cek peran, kepemilikan, sewa dan kebijakan\nDB -->> S -- : Data dan izin tindakan\nalt pengajuan keluar oleh penyewa\n  S -> DB ++ : Simpan usulan dan pengecualian H-30 jika perlu\n  DB -->> S -- : Menunggu keputusan; alokasi tetap ada\nelse keputusan keluar atau tunggakan oleh pemilik\n  S -> DB ++ : Simpan keputusan sah, alasan dan tanggal akhir\n  DB -->> S -- : Disetujui / ditolak; belum melepas alokasi\nelse keluar efektif dengan bukti fisik dan tanggal sah\n  S -> DB ++ : Selesaikan sewa; lepas alokasi; stop periode mendatang\n  DB -->> S -- : Commit; utang terdahulu tetap tercatat\n  opt ada deposit diterima\n    S -> DB ++ : Validasi keputusan deposit; simpan status faktual\n    DB -->> S -- : Menunggu transfer / nihil / data ditolak\n  end\nelse belum memenuhi syarat\n  S -> S : Tolak tindakan dan pertahankan kamar\nend\nS -->> UI -- : Hasil pengelolaan masa sewa\nUI -->> U -- : Tampilkan status dan alasan\nopt pengembalian deposit positif dengan keputusan sah\n  U -> UI ++ : Pemilik mencatat bukti transfer atau kegagalan\n  UI -> S ++ : catatTransferDeposit(bukti, hasil)\n  S -> DB ++ : Simpan bukti dan hasil nyata; audit\n  DB -->> S -- : Berhasil / gagal / bukti tidak sah\n  S -->> UI -- : Status transfer faktual\n  UI -->> U -- : Tampilkan hasil\nend\n== Pekerjaan internal sesuai waktu ==\nJOB -> S ++ : prosesPeriodeDanTanggal()\nS -> DB ++ : Aktifkan terjadwal saat mulai; buat tagihan unik per periode\nDB -->> S -- : Commit; tidak membuat attempt gateway otomatis\nS -->> JOB -- : Hasil; tidak menambah alokasi kedua",
+    "external": {
+      "JOB": "Penjadwal Internal"
+    }
+  },
+  {
+    "id": "UC-09",
+    "title": "Lihat notifikasi",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "tables": [
+      "notifikasi",
+      "outbox",
+      "pengiriman_notifikasi"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-15",
+        "title": "Lihat notifikasi",
+        "pre": "Pengguna memiliki sesi aktif; hanya notifikasi penerima sendiri.",
+        "post": "Daftar notifikasi ditampilkan; penandaan baca tidak mengubah transaksi asal.",
+        "alternatives": [
+          "Daftar kosong; ID notifikasi orang lain ditolak; email gagal tetap menyisakan notifikasi dalam aplikasi."
+        ]
+      }
+    ],
+    "activity": "|Pengguna|\nstart\n:Buka pusat notifikasi;\n|PAPIKOS|\n:Ambil hanya notifikasi\\nuntuk penerima yang login;\n:Tampilkan daftar atau keadaan kosong;\n|Pengguna|\nif (Membuka notifikasi?) then ([Ya])\n  |PAPIKOS|\n  :Validasi penerima; tandai dibaca;\\ncek hak akses objek tujuan;\nendif\nstop",
+    "sequence": "U -> UI ++ : Buka pusat notifikasi\nUI -> S ++ : daftarNotifikasi(sesi)\nS -> DB ++ : Ambil notifikasi milik penerima\nDB -->> S -- : Daftar / kosong\nS -->> UI -- : Daftar sudah atau belum dibaca\nUI -->> U -- : Tampilkan daftar\nopt pengguna membuka notifikasi\n  U -> UI ++ : Pilih notifikasi\n  UI -> S ++ : tandaiBaca(id)\n  S -> DB ++ : Cek penerima; update baca; cek objek tujuan\n  DB -->> S -- : Dibaca / akses ditolak\n  S -->> UI -- : Hasil\n  UI -->> U -- : Tampilkan hasil\nend\n== Pengiriman latar belakang ==\nJOB -> S ++ : prosesOutboxCommitted()\nS -> DB ++ : Upsert notifikasi unik penerima dan event\nDB -->> S -- : Tersimpan\nS -> MSG ++ : Kirim salinan melalui kanal yang dikonfigurasi\nMSG -->> S -- : Terkirim / gagal / belum pasti\nS -> DB ++ : Simpan hasil kanal; retry tanpa mengulang transaksi\nDB -->> S -- : Tersimpan\nS -->> JOB -- : Notifikasi aplikasi tetap tersedia",
+    "external": {
+      "JOB": "Worker Internal",
+      "MSG": "Layanan Pesan"
+    }
+  },
+  {
+    "id": "UC-10",
+    "title": "Lihat riwayat dan laporan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      31,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "tables": [
+      "buku_besar",
+      "pemesanan",
+      "pencairan",
+      "pengaduan",
+      "percobaan_pembayaran",
+      "sewa",
+      "tagihan",
+      "ulasan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-16",
+        "title": "Lihat riwayat dan laporan",
+        "pre": "Sesi aktif; lingkup data mengikuti peran dan kepemilikan.",
+        "post": "Riwayat/laporan benar menurut transaksi dan ledger; ekspor dengan filter dan lingkup yang sama.",
+        "alternatives": [
+          "Tidak ada data: keadaan kosong.",
+          "Ekspor data orang lain ditolak; belum dicairkan tidak ditulis sudah diterima pemilik.",
+          "Pendapatan, deposit titipan, refund, tunggakan dan okupansi dibedakan."
+        ]
+      }
+    ],
+    "activity": "|Pengguna|\nstart\n:Buka riwayat/laporan; pilih periode;\n|PAPIKOS|\n:Tentukan lingkup Penyewa / Pemilik / Admin;\n:Ambil riwayat dan agregasi ledger\npisahkan sewa, deposit, komisi dan pencairan;\n:Tampilkan data / keadaan kosong;\n|Pengguna|\nif (Minta ekspor?) then (Ya)\n  |PAPIKOS|\n  :Validasi akses ulang; buat PDF/Excel\ndengan filter dan lingkup yang sama;\n  :Sediakan unduhan aman;\nendif\nstop",
+    "sequence": "U -> UI ++ : Pilih riwayat, periode dan filter\nUI -> S ++ : laporan(sesi, filter)\nS -> DB ++ : Ambil sesuai peran dan kepemilikan; agregasi ledger\nDB -->> S -- : Sewa, deposit, komisi, refund dan pencairan terpisah\nS -->> UI -- : Laporan / keadaan kosong\nUI -->> U -- : Tampilkan riwayat dan laporan\nopt ekspor diminta\n  U -> UI ++ : Pilih PDF atau Excel\n  UI -> S ++ : ekspor(filter, format)\n  S -> DB ++ : Cek akses ulang; ambil snapshot sesuai filter\n  DB -->> S -- : Data yang diizinkan\n  S -> S : Buat berkas dan sanitasi formula spreadsheet\n  S -->> UI -- : Unduhan aman / akses ditolak\n  UI -->> U -- : Tampilkan hasil ekspor\nend",
+    "external": {}
+  },
+  {
+    "id": "UC-11",
+    "title": "Kelola ulasan",
+    "actors": [
+      "Penyewa",
+      "Admin"
+    ],
+    "fr": [
+      45,
+      46,
+      47
+    ],
+    "tables": [
+      "audit_log",
+      "outbox",
+      "sewa",
+      "ulasan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-17",
+        "title": "Beri ulasan",
+        "pre": "Sewa milik penyewa benar-benar selesai; satu ulasan per sewa.",
+        "post": "Ulasan rating 1–5 tersimpan; rata-rata menghitung hanya ulasan terlihat.",
+        "alternatives": [
+          "Sewa belum selesai, rating salah, atau ulasan duplikat: ditolak; tidak memengaruhi rating."
+        ]
+      },
+      {
+        "id": "SK-18",
+        "title": "Moderasi ulasan",
+        "pre": "Admin aktif; ulasan dilaporkan/ditandai melanggar ketentuan.",
+        "post": "Ulasan disembunyikan/dihapus logis dengan alasan; agregasi rating mengecualikannya.",
+        "alternatives": [
+          "Tanpa alasan atau versi stale: ditolak; riwayat audit tetap tersimpan."
+        ]
+      }
+    ],
+    "activity": "|Penyewa atau Admin|\nstart\n:Pilih tindakan ulasan;\n|PAPIKOS|\nif (Memberi ulasan sebagai penyewa?) then ([Ya])\n  :Cek sewa milik sendiri telah selesai;\\nrating 1 sampai 5; satu ulasan per sewa;\n  if (Ulasan valid?) then ([Ya])\n    :Simpan ulasan terlihat;\n  else ([Tidak])\n    :Tolak ulasan;\n  endif\nelse ([Moderasi oleh admin])\n  :Cek admin, versi dan alasan;\n  if (Keputusan valid?) then ([Ya])\n    :Sembunyikan atau hapus logis;\\nsimpan alasan dan audit;\n  else ([Tidak])\n    :Tolak moderasi;\n  endif\nendif\n:Rating hanya menghitung\\nulasan yang terlihat;\n|Penyewa atau Admin|\n:Lihat hasil pengelolaan ulasan;\nstop",
+    "sequence": "U -> UI ++ : Kirim ulasan atau keputusan moderasi\nUI -> S ++ : kelolaUlasan(operasi, data)\nalt pemberian ulasan oleh penyewa\n  S -> DB ++ : Cek sewa selesai, kepemilikan dan ulasan unik\n  DB -->> S -- : Eligible / ditolak\n  S -> S : Validasi rating 1 sampai 5 dan teks\n  S -> DB ++ : Simpan hanya jika sah; agregasi ulasan terlihat\n  DB -->> S -- : Tersimpan / konflik duplikat\nelse moderasi oleh admin\n  S -> DB ++ : Cek admin, versi dan alasan keputusan\n  DB -->> S -- : Keputusan sah / ditolak\n  S -> DB ++ : Jika sah: ubah status, audit dan refresh rating\n  DB -->> S -- : Hasil moderasi\nend\nS -->> UI -- : Hasil; hanya ulasan terlihat memengaruhi rating\nUI -->> U -- : Tampilkan hasil",
+    "external": {}
+  },
+  {
+    "id": "UC-12",
+    "title": "Kelola pengaduan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      48,
+      49
+    ],
+    "tables": [
+      "audit_log",
+      "bukti_pengaduan",
+      "outbox",
+      "pemesanan",
+      "pengaduan",
+      "tindak_lanjut_pengaduan"
+    ],
+    "scenarios": [
+      {
+        "id": "SK-19",
+        "title": "Ajukan pengaduan",
+        "pre": "Pengaju merupakan pihak dalam pemesanan/transaksi terkait.",
+        "post": "Pengaduan diproses tersimpan dengan bukti privat; penerimaan bukan keputusan refund.",
+        "alternatives": [
+          "Bukan pihak transaksi atau bukti tidak sah: ditolak.",
+          "Unggah gagal: pengajuan belum lengkap; bersihkan berkas yatim; akses bukti privat."
+        ]
+      },
+      {
+        "id": "SK-20",
+        "title": "Tangani pengaduan",
+        "pre": "Admin aktif; pengaduan diproses tersedia; akses bukti diaudit.",
+        "post": "Status diproses/selesai/ditolak sesuai hasil; klarifikasi, alasan dan tindak lanjut tersimpan.",
+        "alternatives": [
+          "Bukti belum cukup: tetap diproses, minta klarifikasi.",
+          "Ditolak wajib alasan; selesai wajib hasil; perubahan keuangan memerlukan prosedur refund terpisah."
+        ]
+      }
+    ],
+    "activity": "|Pengaju atau Admin|\nstart\n:Pilih tindakan pengaduan;\n|PAPIKOS|\nif (Mengajukan sebagai pihak transaksi?) then ([Ya])\n  :Cek kepemilikan transaksi;\\nvalidasi keterangan dan bukti privat;\n  if (Data dan unggahan valid?) then ([Ya])\n    :Simpan pengaduan diproses;\\nberitahu admin dan pengaju;\n  else ([Tidak])\n    :Tolak finalisasi; minta perbaikan;\n  endif\nelse ([Menangani sebagai admin])\n  :Cek admin; tampilkan bukti privat;\n  |Pengaju atau Admin|\n  :Admin meninjau dan mencatat\\nklarifikasi kedua pihak;\n  |PAPIKOS|\n  if (Bukti dan keputusan lengkap?) then ([Ya])\n    :Simpan selesai atau ditolak\\nbeserta hasil dan alasan;\n    :Koreksi dana membuka kasus\\nrefund yang terpisah;\n  else ([Tidak])\n    :Simpan tindak lanjut;\\ntetap diproses;\n  endif\nendif\n|Pengaju atau Admin|\n:Lihat status pengaduan;\nstop",
+    "sequence": "U -> UI ++ : Kirim tindakan pengaduan\nUI -> S ++ : kelolaPengaduan(operasi, data)\nalt pengajuan oleh pihak transaksi\n  S -> DB ++ : Cek pengaju merupakan pihak dalam transaksi\n  DB -->> S -- : Berhak / ditolak\n  opt data dan akses sah\n    S -> MEDIA ++ : Simpan bukti privat yang lolos validasi\n    MEDIA -->> S -- : Referensi privat / gagal\n    S -> DB ++ : Simpan diproses jika lengkap; outbox\n    DB -->> S -- : Nomor pengaduan / belum difinalisasi\n  end\nelse penanganan oleh admin\n  S -> DB ++ : Cek admin; ambil detail dan bukti privat\n  DB -->> S -- : Detail / akses ditolak\n  S -> DB ++ : Catat klarifikasi kedua pihak dan versi\n  DB -->> S -- : Hasil peninjauan\n  alt keputusan sah dan lengkap\n    S -> DB ++ : Simpan selesai atau ditolak dengan hasil dan alasan\n    DB -->> S -- : Commit\n    opt diperlukan refund\n      S -> DB ++ : Buka kasus keuangan; belum menyatakan transfer sukses\n      DB -->> S -- : Kasus untuk ditindaklanjuti\n    end\n  else belum cukup / versi berubah\n    S -> DB ++ : Simpan tindak lanjut sah; tetap diproses\n    DB -->> S -- : Hasil\n  end\nend\nS -->> UI -- : Status pengaduan\nUI -->> U -- : Tampilkan hasil dan alasan",
+    "external": {
+      "MEDIA": "Penyimpanan Media"
+    }
+  }
+]

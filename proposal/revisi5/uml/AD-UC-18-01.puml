@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-18-01 - Verifikasi identitas
+|PAPIKOS|
+start
+:Terima NIK dan nama;
+|Layanan Identitas|
+:Periksa kecocokan;
+|PAPIKOS|
+if (Identitas sesuai?) then ([Ya])
+ :Catat verifikasi sah;
+else ([Tidak / gagal])
+ :Catat hasil gagal; akun tetap tertunda;
+endif
+:Kembalikan hasil ke registrasi;
+stop
+@enduml

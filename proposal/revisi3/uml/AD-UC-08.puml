@@ -1,0 +1,89 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-08
+Kelola masa sewa
+end title
+|Penyewa atau Pemilik|
+start
+:Pilih tindakan pada sewa;
+|PAPIKOS|
+:Cek kepemilikan, peran\ndan status sewa;
+if (Akses dan status diizinkan?) then ([Ya])
+else ([Tidak])
+  :Tolak tindakan;
+  stop
+endif
+switch (Tindakan)
+case ([Ajukan keluar])
+  :Simpan tanggal usulan dan alasan;\nH-30 atau minta pengecualian;
+case ([Keputusan pemilik])
+  :Catat persetujuan atau penolakan;\nkamar belum dilepas;
+case ([Tunggakan])
+  :Cek jatuh tempo dan kebijakan;\nperingatan atau jadwalkan akhir;
+case ([Keluar efektif])
+  if (Tanggal tiba dan penghuni keluar?) then ([Ya])
+    :Selesaikan sewa; lepas alokasi;\nhentikan tagihan periode berikutnya;
+    if (Ada deposit diterima?) then ([Ya])
+      :Validasi nominal kembali,\npotongan dan alasan;
+      if (Keputusan deposit valid?) then ([Ya])
+        if (Nominal kembali positif?) then ([Ya])
+          :Catat menunggu transfer;\nhasil nyata berdasar bukti;
+        else ([Tidak])
+          :Catat selesai tanpa transfer\ndengan alasan potongan sah;
+        endif
+      else ([Tidak])
+        :Tolak keputusan deposit; minta perbaikan;
+      endif
+    endif
+  else ([Tidak])
+    :Tolak pelepasan kamar;
+  endif
+endswitch
+:Catat audit dan notifikasi;
+|Penyewa atau Pemilik|
+:Lihat status sewa dan deposit;
+stop
+@enduml

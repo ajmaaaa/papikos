@@ -1,0 +1,823 @@
+[
+  {
+    "id": "UC-01",
+    "title": "Registrasi akun",
+    "actors": [
+      "Pengunjung"
+    ],
+    "fr": [
+      1
+    ],
+    "tables": [
+      "outbox",
+      "pengguna",
+      "token_akun",
+      "verifikasi_identitas"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Daftar akun",
+        "actors": [
+          "Pengunjung"
+        ],
+        "pre": "Belum memiliki akun; peran yang dipilih hanya Penyewa atau Pemilik Kos.",
+        "post": "Akun aktif untuk login dan menyimpan kos; identitas dan HP dilengkapi sebelum pengajuan.",
+        "alternatives": [
+          "CAPTCHA salah, format tidak valid atau email sudah dipakai: tampilkan kesalahan."
+        ],
+        "id": "SK-UC-01",
+        "sequence": "SD-UC-01",
+        "activity": "AD-UC-01"
+      }
+    ]
+  },
+  {
+    "id": "UC-02",
+    "title": "Login",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      4
+    ],
+    "tables": [
+      "audit_log",
+      "pengguna",
+      "sesi"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Masuk akun",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Memiliki akun terdaftar.",
+        "post": "Sesi baru dibuat hanya untuk akun aktif dengan kredensial valid.",
+        "alternatives": [
+          "Kredensial salah, akun nonaktif/tertunda, atau percobaan terkunci: tidak ada sesi baru."
+        ],
+        "id": "SK-UC-02",
+        "sequence": "SD-UC-02",
+        "activity": "AD-UC-02"
+      }
+    ]
+  },
+  {
+    "id": "UC-03",
+    "title": "Logout",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      5
+    ],
+    "tables": [
+      "audit_log",
+      "sesi"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Keluar akun",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Ada sesi atau cookie sebelumnya.",
+        "post": "Sesi dicabut; cookie dihapus; permintaan terlindungi berikutnya ditolak.",
+        "alternatives": [
+          "Sesi sudah habis: operasi tetap aman dan hasilnya tetap keluar."
+        ],
+        "id": "SK-UC-03",
+        "sequence": "SD-UC-03",
+        "activity": "AD-UC-03"
+      }
+    ]
+  },
+  {
+    "id": "UC-04",
+    "title": "Kelola profil dan sandi",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      6
+    ],
+    "tables": [
+      "outbox",
+      "pengguna",
+      "sesi",
+      "token_akun"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Ubah profil",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Sesi aktif; pengisian identitas pertama tersedia melalui Lengkapi akun.",
+        "post": "Profil tersimpan; kelengkapan identitas dan HP ditampilkan. Nama yang berubah memerlukan verifikasi identitas ulang.",
+        "alternatives": [
+          "Data atau bukti tidak sah: tampilkan penolakan; tidak mengubah akun."
+        ],
+        "id": "SK-UC-04-01",
+        "sequence": "SD-UC-04-01",
+        "activity": "AD-UC-04-01"
+      },
+      {
+        "title": "Ganti kata sandi",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Sesi aktif; sandi lama benar.",
+        "post": "Hash sandi baru; cabut sesi lama",
+        "alternatives": [
+          "Data atau bukti tidak sah: tampilkan penolakan; tidak mengubah akun."
+        ],
+        "id": "SK-UC-04-02",
+        "sequence": "SD-UC-04-02",
+        "activity": "AD-UC-04-02"
+      }
+    ]
+  },
+  {
+    "id": "UC-05",
+    "title": "Reset kata sandi",
+    "actors": [
+      "Pengunjung"
+    ],
+    "fr": [
+      6
+    ],
+    "tables": [
+      "outbox",
+      "pengguna",
+      "sesi",
+      "token_akun"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Reset kata sandi",
+        "actors": [
+          "Pengunjung"
+        ],
+        "pre": "Dapat dimulai tanpa login; token valid diperlukan untuk mengganti sandi.",
+        "post": "Hash sandi; konsumsi token\ncabut sesi lama",
+        "alternatives": [
+          "Data atau bukti tidak sah: tampilkan penolakan; tidak mengubah akun."
+        ],
+        "id": "SK-UC-05",
+        "sequence": "SD-UC-05",
+        "activity": "AD-UC-05"
+      }
+    ]
+  },
+  {
+    "id": "UC-06",
+    "title": "Kelola pengguna",
+    "actors": [
+      "Admin"
+    ],
+    "fr": [
+      7
+    ],
+    "tables": [
+      "audit_log",
+      "pengguna",
+      "sesi"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Kelola pengguna",
+        "actors": [
+          "Admin"
+        ],
+        "pre": "Admin aktif dan memiliki kewenangan pengelolaan pengguna.",
+        "post": "Status akun diperbarui dan diaudit; transaksi/hunian tidak dihapus.",
+        "alternatives": [
+          "Admin tidak boleh menonaktifkan admin terakhir; kewajiban transaksi akun nonaktif tetap dapat ditangani lewat admin."
+        ],
+        "id": "SK-UC-06",
+        "sequence": "SD-UC-06",
+        "activity": "AD-UC-06"
+      }
+    ]
+  },
+  {
+    "id": "UC-07",
+    "title": "Kelola kos",
+    "actors": [
+      "Pemilik Kos"
+    ],
+    "fr": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "tables": [
+      "foto_kos",
+      "kos",
+      "outbox",
+      "pemesanan",
+      "reservasi_kamar",
+      "sewa",
+      "tipe_kamar"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Kelola kos",
+        "actors": [
+          "Pemilik Kos"
+        ],
+        "pre": "Pemilik aktif; setiap mutasi memerlukan kepemilikan objek.",
+        "post": "Kos lengkap diajukan untuk verifikasi; stok dihitung dari kapasitas, alokasi, dan hold; penghapusan berupa arsip.",
+        "alternatives": [
+          "Formulir/foto/koordinat tidak sah: perbaiki tanpa menerbitkan kos.",
+          "Kos ditolak dapat direvisi dan diajukan ulang.",
+          "Perubahan material perlu verifikasi ulang; nonaktif tidak mengakhiri hunian.",
+          "Tidak boleh mengurangi kapasitas di bawah alokasi/hold atau menghapus kos dengan transaksi/hunian berjalan."
+        ],
+        "id": "SK-UC-07",
+        "sequence": "SD-UC-07",
+        "activity": "AD-UC-07"
+      }
+    ]
+  },
+  {
+    "id": "UC-08",
+    "title": "Verifikasi kos",
+    "actors": [
+      "Admin"
+    ],
+    "fr": [
+      14
+    ],
+    "tables": [
+      "audit_log",
+      "kos",
+      "outbox"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Verifikasi kos",
+        "actors": [
+          "Admin"
+        ],
+        "pre": "Ada kos dengan status menunggu verifikasi.",
+        "post": "Disetujui menjadi terverifikasi; ditolak tetap tidak tayang dan menyimpan alasan.",
+        "alternatives": [
+          "Penolakan wajib beralasan; keputusan berulang atau versi data telah berubah tidak menimpa keputusan terbaru."
+        ],
+        "id": "SK-UC-08",
+        "sequence": "SD-UC-08",
+        "activity": "AD-UC-08"
+      }
+    ]
+  },
+  {
+    "id": "UC-09",
+    "title": "Cari dan lihat kos",
+    "actors": [
+      "Pengunjung",
+      "Penyewa"
+    ],
+    "fr": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      46
+    ],
+    "tables": [
+      "foto_kos",
+      "kos",
+      "reservasi_kamar",
+      "sewa",
+      "tipe_kamar",
+      "ulasan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Cari dan lihat kos",
+        "actors": [
+          "Pengunjung",
+          "Penyewa"
+        ],
+        "pre": "Akses publik; geolokasi hanya dengan izin.",
+        "post": "Daftar/detail hanya untuk kos terverifikasi, terlihat dan tidak diarsipkan; jarak garis lurus diberi label. Setelah login, simpan atau hapus kos pilihan; daftar Kos Tersimpan terikat akun dan bertahan setelah logout/login.",
+        "alternatives": [
+          "Hasil kosong: ubah kriteria.",
+          "Geolokasi ditolak: titik acuan; peta gagal: alamat/koordinat tetap tersedia.",
+          "Listing tidak lagi tayang: hentikan pemesanan; rating tanpa ulasan ditampilkan belum ada ulasan.",
+          "Simpan saat belum login: minta login, lalu simpan pilihan semula. Kos tidak lagi publik ditandai tidak tersedia."
+        ],
+        "id": "SK-UC-09",
+        "sequence": "SD-UC-09",
+        "activity": "AD-UC-09"
+      }
+    ]
+  },
+  {
+    "id": "UC-10",
+    "title": "Kelola pemesanan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos"
+    ],
+    "fr": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      35
+    ],
+    "tables": [
+      "kos",
+      "outbox",
+      "pemesanan",
+      "percobaan_pembayaran",
+      "reservasi_kamar",
+      "rincian_tagihan",
+      "sewa",
+      "tagihan",
+      "tipe_kamar"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Ajukan pemesanan",
+        "actors": [
+          "Penyewa"
+        ],
+        "pre": "Penyewa aktif; kos publik; tanggal tidak di masa lalu; kapasitas saat ini ada. Identitas dan nomor HP sudah terverifikasi.",
+        "post": "Pemesanan menunggu konfirmasi dengan tenggat pemilik; belum menahan kamar dan belum membuat tagihan.",
+        "alternatives": [
+          "Kapasitas habis atau listing berubah: tolak.",
+          "Kirim ulang request dengan idempotency key yang sama menghasilkan pemesanan yang sama.",
+          "Profil belum lengkap: tampilkan Lengkapi akun; pengajuan belum dibuat. Riwayat seluruh status tersedia pada Pengajuan & Hunian."
+        ],
+        "id": "SK-UC-10-01",
+        "sequence": "SD-UC-10-01",
+        "activity": "AD-UC-10-01"
+      },
+      {
+        "title": "Tanggapi pemesanan",
+        "actors": [
+          "Pemilik Kos"
+        ],
+        "pre": "Pemesanan milik kos pemilik; masih menunggu dan belum lewat tenggat.",
+        "post": "Penerimaan menahan satu kapasitas dan membuat tagihan awal dalam transaksi yang sama; penolakan menyimpan alasan.",
+        "alternatives": [
+          "Persetujuan bersamaan kamar terakhir: hanya satu commit berhasil.",
+          "Tenggat lewat: kedaluwarsa; kapasitas hilang: tawarkan penolakan/tipe lain tanpa konfirmasi palsu."
+        ],
+        "id": "SK-UC-10-02",
+        "sequence": "SD-UC-10-02",
+        "activity": "AD-UC-10-02"
+      },
+      {
+        "title": "Batalkan pemesanan",
+        "actors": [
+          "Penyewa"
+        ],
+        "pre": "Pemesanan milik penyewa belum dibayar; status menunggu/dikonfirmasi.",
+        "post": "Dibatalkan setelah dipastikan tidak sukses di gateway; hold dilepas dan tagihan ditutup.",
+        "alternatives": [
+          "Pembayaran sukses bersamaan: pembatalan ditolak.",
+          "Gateway tidak pasti: pembatalan_diproses; hold tetap; jangan menampilkan batal sukses."
+        ],
+        "id": "SK-UC-10-03",
+        "sequence": "SD-UC-10-03",
+        "activity": "AD-UC-10-03"
+      }
+    ]
+  },
+  {
+    "id": "UC-11",
+    "title": "Bayar tagihan",
+    "actors": [
+      "Penyewa"
+    ],
+    "fr": [
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      37
+    ],
+    "tables": [
+      "buku_besar",
+      "event_pembayaran",
+      "kuitansi",
+      "outbox",
+      "pencairan",
+      "percobaan_pembayaran",
+      "reservasi_kamar",
+      "rincian_tagihan",
+      "sewa",
+      "tagihan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Bayar tagihan",
+        "actors": [
+          "Penyewa"
+        ],
+        "pre": "Tagihan milik penyewa belum lunas; tagihan awal memerlukan hold sah; tagihan bulanan memerlukan sewa berjalan.",
+        "post": "Sukses diverifikasi server melunasi satu tagihan; kuitansi sekali; tagihan awal membuat sewa terjadwal, hunian aktif pada tanggal mulai.",
+        "alternatives": [
+          "Pending/ditutup pengguna: belum lunas, bisa lanjut token yang sama.",
+          "Timeout buat token: rekonsiliasi order_id sebelum membuat attempt baru.",
+          "Deny/failure/expire/cancel: attempt terminal; retry bila tagihan dan hold masih berlaku.",
+          "Webhook palsu/duplikat/terlambat/tidak berurutan: validasi, deduplikasi dan rekonsiliasi.",
+          "Sukses setelah hold dilepas: catat pembayaran dan kasus refund, jangan membuat alokasi ganda."
+        ],
+        "id": "SK-UC-11",
+        "sequence": "SD-UC-11",
+        "activity": "AD-UC-11"
+      }
+    ]
+  },
+  {
+    "id": "UC-12",
+    "title": "Ajukan keluar kos",
+    "actors": [
+      "Penyewa"
+    ],
+    "fr": [
+      32,
+      38
+    ],
+    "tables": [
+      "outbox",
+      "pengajuan_keluar",
+      "sewa"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Ajukan keluar kos",
+        "actors": [
+          "Penyewa"
+        ],
+        "pre": "Sewa aktif; pengguna adalah penghuni terkait.",
+        "post": "Pengajuan keluar tersimpan; hunian, alokasi kamar, dan tagihan berjalan tetap ada sampai keluar efektif.",
+        "alternatives": [
+          "Pemberitahuan kurang 30 hari: minta persetujuan pengecualian pemilik; tanpa persetujuan tidak efektif.",
+          "Pengajuan aktif duplikat ditolak/reuse; penolakan pemilik tidak mengakhiri sewa."
+        ],
+        "id": "SK-UC-12",
+        "sequence": "SD-UC-12",
+        "activity": "AD-UC-12"
+      }
+    ]
+  },
+  {
+    "id": "UC-13",
+    "title": "Kelola penghuni dan deposit",
+    "actors": [
+      "Pemilik Kos"
+    ],
+    "fr": [
+      13,
+      32,
+      33,
+      34,
+      38
+    ],
+    "tables": [
+      "audit_log",
+      "deposit",
+      "outbox",
+      "pengajuan_keluar",
+      "pengembalian_deposit",
+      "sewa",
+      "tagihan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Kelola penghuni dan deposit",
+        "actors": [
+          "Pemilik Kos"
+        ],
+        "pre": "Pemilik mengelola sewa kosnya sendiri; keputusan keluar/tunggakan memiliki alasan dan bukti.",
+        "post": "Keputusan keluar menjadwalkan akhir; keluar fisik efektif menyelesaikan sewa; keputusan deposit dan transfer dicatat terpisah. Tidak ada deposit tidak memerlukan refund; nominal kembali nol dicatat selesai_tanpa_transfer.",
+        "alternatives": [
+          "Ditolak: sewa tetap berjalan.",
+          "Tunggakan hanya dapat diputus sesuai ambang kebijakan; tidak langsung membebaskan kamar.",
+          "Refund deposit tidak boleh melebihi deposit; potongan wajib beralasan; keputusan belum berarti transfer berhasil.",
+          "Deposit tidak ada: lewati pengembalian. Nominal kembali nol karena seluruh deposit dipotong secara sah: selesai_tanpa_transfer, bukan transfer uang yang dibuat-buat."
+        ],
+        "id": "SK-UC-13",
+        "sequence": "SD-UC-13",
+        "activity": "AD-UC-13"
+      }
+    ]
+  },
+  {
+    "id": "UC-14",
+    "title": "Lihat notifikasi",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "tables": [
+      "notifikasi",
+      "outbox",
+      "pengiriman_notifikasi"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Lihat notifikasi",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Pengguna memiliki sesi aktif; hanya notifikasi penerima sendiri.",
+        "post": "Daftar notifikasi ditampilkan; penandaan baca tidak mengubah transaksi asal.",
+        "alternatives": [
+          "Daftar kosong; ID notifikasi orang lain ditolak; email gagal tetap menyisakan notifikasi dalam aplikasi."
+        ],
+        "id": "SK-UC-14",
+        "sequence": "SD-UC-14",
+        "activity": "AD-UC-14"
+      }
+    ]
+  },
+  {
+    "id": "UC-15",
+    "title": "Lihat riwayat dan laporan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      31,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "tables": [
+      "buku_besar",
+      "pemesanan",
+      "pencairan",
+      "pengaduan",
+      "percobaan_pembayaran",
+      "sewa",
+      "tagihan",
+      "ulasan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Lihat riwayat dan laporan",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos",
+          "Admin"
+        ],
+        "pre": "Sesi aktif; lingkup data mengikuti peran dan kepemilikan.",
+        "post": "Riwayat/laporan benar menurut transaksi dan ledger; ekspor dengan filter dan lingkup yang sama.",
+        "alternatives": [
+          "Tidak ada data: keadaan kosong.",
+          "Ekspor data orang lain ditolak; belum dicairkan tidak ditulis sudah diterima pemilik.",
+          "Pendapatan, deposit titipan, refund, tunggakan dan okupansi dibedakan."
+        ],
+        "id": "SK-UC-15",
+        "sequence": "SD-UC-15",
+        "activity": "AD-UC-15"
+      }
+    ]
+  },
+  {
+    "id": "UC-16",
+    "title": "Kelola ulasan",
+    "actors": [
+      "Penyewa",
+      "Admin"
+    ],
+    "fr": [
+      45,
+      46,
+      47
+    ],
+    "tables": [
+      "audit_log",
+      "outbox",
+      "sewa",
+      "ulasan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Beri ulasan",
+        "actors": [
+          "Penyewa"
+        ],
+        "pre": "Sewa milik penyewa benar-benar selesai; satu ulasan per sewa.",
+        "post": "Ulasan rating 1–5 tersimpan; rata-rata menghitung hanya ulasan terlihat.",
+        "alternatives": [
+          "Sewa belum selesai, rating salah, atau ulasan duplikat: ditolak; tidak memengaruhi rating."
+        ],
+        "id": "SK-UC-16-01",
+        "sequence": "SD-UC-16-01",
+        "activity": "AD-UC-16-01"
+      },
+      {
+        "title": "Moderasi ulasan",
+        "actors": [
+          "Admin"
+        ],
+        "pre": "Admin aktif; ulasan dilaporkan/ditandai melanggar ketentuan.",
+        "post": "Ulasan disembunyikan/dihapus logis dengan alasan; agregasi rating mengecualikannya.",
+        "alternatives": [
+          "Tanpa alasan atau versi stale: ditolak; riwayat audit tetap tersimpan."
+        ],
+        "id": "SK-UC-16-02",
+        "sequence": "SD-UC-16-02",
+        "activity": "AD-UC-16-02"
+      }
+    ]
+  },
+  {
+    "id": "UC-17",
+    "title": "Kelola pengaduan",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos",
+      "Admin"
+    ],
+    "fr": [
+      48,
+      49
+    ],
+    "tables": [
+      "audit_log",
+      "bukti_pengaduan",
+      "outbox",
+      "pemesanan",
+      "pengaduan",
+      "tindak_lanjut_pengaduan"
+    ],
+    "kind": "tujuan utama",
+    "scenarios": [
+      {
+        "title": "Ajukan pengaduan",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos"
+        ],
+        "pre": "Pengaju merupakan pihak dalam pemesanan/transaksi terkait.",
+        "post": "Pengaduan diproses tersimpan dengan bukti privat; penerimaan bukan keputusan refund.",
+        "alternatives": [
+          "Bukan pihak transaksi atau bukti tidak sah: ditolak.",
+          "Unggah gagal: pengajuan belum lengkap; bersihkan berkas yatim; akses bukti privat."
+        ],
+        "id": "SK-UC-17-01",
+        "sequence": "SD-UC-17-01",
+        "activity": "AD-UC-17-01"
+      },
+      {
+        "title": "Tangani pengaduan",
+        "actors": [
+          "Admin"
+        ],
+        "pre": "Admin aktif; pengaduan diproses tersedia; akses bukti diaudit.",
+        "post": "Status diproses/selesai/ditolak sesuai hasil; klarifikasi, alasan dan tindak lanjut tersimpan.",
+        "alternatives": [
+          "Bukti belum cukup: tetap diproses, minta klarifikasi.",
+          "Ditolak wajib alasan; selesai wajib hasil; perubahan keuangan memerlukan prosedur refund terpisah."
+        ],
+        "id": "SK-UC-17-02",
+        "sequence": "SD-UC-17-02",
+        "activity": "AD-UC-17-02"
+      }
+    ]
+  },
+  {
+    "id": "UC-18",
+    "title": "Verifikasi akun",
+    "actors": [
+      "Penyewa",
+      "Pemilik Kos"
+    ],
+    "fr": [
+      2,
+      3
+    ],
+    "tables": [
+      "pengguna",
+      "token_akun",
+      "verifikasi_identitas"
+    ],
+    "kind": "perilaku pendukung",
+    "scenarios": [
+      {
+        "title": "Verifikasi identitas",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos"
+        ],
+        "pre": "Sesi aktif; pengguna memilih Lengkapi akun melalui pengaturan atau sebelum pengajuan.",
+        "post": "Bukti identitas atau HP terverifikasi tersimpan; akun tetap dapat login bila belum lengkap.",
+        "alternatives": [
+          "Hasil tidak sah atau layanan gagal: kembalikan kegagalan tanpa efek sukses."
+        ],
+        "id": "SK-UC-18-01",
+        "sequence": "SD-UC-18-01",
+        "activity": "AD-UC-18-01"
+      },
+      {
+        "title": "Verifikasi OTP",
+        "actors": [
+          "Penyewa",
+          "Pemilik Kos"
+        ],
+        "pre": "Sesi aktif; pengguna memilih Lengkapi akun melalui pengaturan atau sebelum pengajuan.",
+        "post": "Bukti identitas atau HP terverifikasi tersimpan; akun tetap dapat login bila belum lengkap.",
+        "alternatives": [
+          "Hasil tidak sah atau layanan gagal: kembalikan kegagalan tanpa efek sukses."
+        ],
+        "id": "SK-UC-18-02",
+        "sequence": "SD-UC-18-02",
+        "activity": "AD-UC-18-02"
+      }
+    ]
+  },
+  {
+    "id": "UC-19",
+    "title": "Urutkan berdasarkan jarak",
+    "actors": [
+      "Pengunjung",
+      "Penyewa"
+    ],
+    "fr": [
+      18
+    ],
+    "tables": [
+      "kos"
+    ],
+    "kind": "perilaku pendukung",
+    "scenarios": [
+      {
+        "title": "Urutkan berdasarkan jarak",
+        "actors": [
+          "Pengunjung",
+          "Penyewa"
+        ],
+        "pre": "Dipanggil oleh use case dasar pada kondisi yang dinyatakan.",
+        "post": "Hasil dikembalikan ke use case dasar.",
+        "alternatives": [
+          "Hasil tidak sah atau layanan gagal: kembalikan kegagalan tanpa efek sukses."
+        ],
+        "id": "SK-UC-19",
+        "sequence": "SD-UC-19",
+        "activity": "AD-UC-19"
+      }
+    ]
+  }
+]

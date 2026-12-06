@@ -1,0 +1,47 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-18 - Lihat riwayat dan laporan
+actor "Penyewa / Pemilik Kos / Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Buka riwayat/laporan(period, filter)
+UI -> S : laporan(sesi, filter)
+S -> S : Tentukan lingkup berdasarkan peran
+S -> DB ++ : Query riwayat; agregasi ledger dan okupansi
+DB --> S -- : Data sewa, deposit, komisi, refund, payout
+S --> UI : Laporan / kosong; status pencairan faktual
+opt ekspor diminta
+  U -> UI : Pilih PDF / Excel
+  UI -> S : ekspor(filter, format)
+  S -> DB ++ : Validasi ulang akses; query snapshot yang sama
+  DB --> S -- : Data laporan
+  S -> S : Buat berkas; sanitasi formula spreadsheet
+  S --> UI : Unduhan aman terbatas masa berlaku
+end
+deactivate S
+deactivate UI
+@enduml

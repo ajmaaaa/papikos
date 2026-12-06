@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-10-02 - Tanggapi pemesanan
+actor "Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Tinjau; terima / tolak
+UI -> S : tanggapi(booking_id, keputusan, alasan)
+S -> DB ++ : BEGIN; lock pemesanan; cek pemilik/status/tenggat
+DB --> S -- : Hasil operasi
+break stale / lewat tenggat / akses tidak sah
+  S -> DB ++ : Akhiri TX; expire secara sah jika diperlukan
+  DB --> S -- : Hasil operasi
+  S --> UI : Aksi tidak dapat diproses
+end
+  alt terima
+    S -> DB ++ : Lock tipe; cek total - alokasi - hold aktif
+    DB --> S -- : Hasil operasi
+    alt masih tersedia
+      S -> DB ++ : Buat hold; tagihan awal + rincian; dikonfirmasi; outbox
+      DB --> S -- : Hasil operasi
+      S -> DB ++ : COMMIT
+      DB --> S -- : Hasil operasi
+      S --> UI : Diterima; menunggu pembayaran
+    else kapasitas habis
+      S -> DB ++ : ROLLBACK
+      DB --> S -- : Hasil operasi
+      S --> UI : Konfirmasi gagal; kapasitas berubah
+    end
+  else tolak dengan alasan
+    S -> DB ++ : Ditolak; alasan; outbox; COMMIT
+    DB --> S -- : Hasil operasi
+    S --> UI : Penolakan tersimpan
+  end
+deactivate S
+deactivate UI
+@enduml

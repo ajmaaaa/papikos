@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-11 - Ajukan pemesanan
+|Penyewa|
+start
+:Buka detail; pilih tipe kamar,
+tanggal mulai, dan catatan;
+:Kirim pengajuan;
+|PAPIKOS|
+:Validasi akun, listing, tanggal
+cek kapasitas saat ini;
+if (Pengajuan sah?) then ([Ya])
+  :Simpan menunggu_konfirmasi
+snapshot harga, deposit, tenggat;
+  :Kirim notifikasi pemilik
+tampilkan kode pengajuan;
+else ([Tidak])
+  :Tolak; tampilkan alasan;
+endif
+stop
+@enduml

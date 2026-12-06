@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AUTO-01 — Kedaluwarsa dan rekonsiliasi
+|Penjadwal Internal|
+start
+:Pilih pemesanan melewati tenggat;
+|Sistem|
+:Lock pemesanan dan attempt
+blok checkout baru;
+if (Masih menunggu konfirmasi?) then (Ya)
+  :TX: kedaluwarsa; outbox;
+else (Dikonfirmasi / batal diproses)
+  if (Ada transaksi gateway?) then (Ya)
+    |Midtrans|
+    :Ambil status; expire/cancel bila sah;
+    |Sistem|
+    if (Hasil dipastikan tidak dibayar?) then (Ya)
+      :TX: kedaluwarsa / dibatalkan
+tutup tagihan; lepas hold;
+    else (Sukses / tidak pasti)
+      :Sukses: terapkan SD-UC-12
+tidak pasti: hold direkonsiliasi;
+    endif
+  else (Tidak)
+    :Pastikan tidak ada attempt tidak_pasti
+TX: kedaluwarsa; tutup tagihan; lepas hold;
+  endif
+endif
+:Audit; notifikasi setelah commit;
+stop
+@enduml

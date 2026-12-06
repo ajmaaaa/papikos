@@ -1,0 +1,336 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Relasi Antar Tabel PAPIKOS - skema relasional fisik
+hide circle
+hide methods
+skinparam linetype polyline
+skinparam nodesep 100
+skinparam ranksep 180
+class "audit_log" as audit_log <<table>> {
+ id : INTEGER PK NOT NULL
+ pelaku_id : INTEGER FK NULL
+ aksi : TEXT  NOT NULL
+ objek : TEXT  NOT NULL
+ alasan : TEXT  NULL
+ created_at : TEXT  NOT NULL
+}
+class "bukti_pengaduan" as bukti_pengaduan <<table>> {
+ id : INTEGER PK NOT NULL
+ pengaduan_id : INTEGER FK NOT NULL
+ storage_key_privat : TEXT  NOT NULL
+ jenis : TEXT  NOT NULL
+ ukuran_byte : INTEGER  NOT NULL
+}
+class "buku_besar" as buku_besar <<table>> {
+ id : INTEGER PK NOT NULL
+ percobaan_id : INTEGER FK NOT NULL
+ event_key : TEXT  NOT NULL
+ akun : TEXT  NOT NULL
+ debit : INTEGER  NOT NULL
+ kredit : INTEGER  NOT NULL
+}
+class "deposit" as deposit <<table>> {
+ id : INTEGER PK NOT NULL
+ sewa_id : INTEGER FK NOT NULL
+ nominal_diterima : INTEGER  NOT NULL
+}
+class "event_pembayaran" as event_pembayaran <<table>> {
+ id : INTEGER PK NOT NULL
+ percobaan_id : INTEGER FK NOT NULL
+ dedupe_key : TEXT  NOT NULL
+ status_gateway : TEXT  NOT NULL
+ received_at : TEXT  NOT NULL
+ applied_at : TEXT  NULL
+ valid_signature : INTEGER  NOT NULL
+}
+class "foto_kos" as foto_kos <<table>> {
+ id : INTEGER PK NOT NULL
+ kos_id : INTEGER FK NOT NULL
+ tipe_kamar_id : INTEGER FK NULL
+ url : TEXT  NOT NULL
+ urutan : INTEGER  NOT NULL
+}
+class "kasus_refund" as kasus_refund <<table>> {
+ id : INTEGER PK NOT NULL
+ percobaan_id : INTEGER FK NOT NULL
+ alasan : TEXT  NOT NULL
+ nominal : INTEGER  NOT NULL
+ status : TEXT  NOT NULL
+ reference : TEXT  NULL
+}
+class "kos" as kos <<table>> {
+ id : INTEGER PK NOT NULL
+ pemilik_id : INTEGER FK NOT NULL
+ nama : TEXT  NOT NULL
+ alamat : TEXT  NOT NULL
+ kecamatan : TEXT  NOT NULL
+ tipe : TEXT  NOT NULL
+ deskripsi : TEXT  NOT NULL
+ peraturan : TEXT  NOT NULL
+ kontak : TEXT  NOT NULL
+ lat : REAL  NOT NULL
+ lng : REAL  NOT NULL
+ verifikasi : TEXT  NOT NULL
+ terlihat : INTEGER  NOT NULL
+ alasan_verifikasi : TEXT  NULL
+ versi : INTEGER  NOT NULL
+ archived_at : TEXT  NULL
+}
+class "kuitansi" as kuitansi <<table>> {
+ id : INTEGER PK NOT NULL
+ tagihan_id : INTEGER FK NOT NULL
+ percobaan_id : INTEGER FK NOT NULL
+ nomor : TEXT  NOT NULL
+ issued_at : TEXT  NOT NULL
+}
+class "notifikasi" as notifikasi <<table>> {
+ id : INTEGER PK NOT NULL
+ penerima_id : INTEGER FK NOT NULL
+ event_key : TEXT  NOT NULL
+ pesan : TEXT  NOT NULL
+ tautan_objek : TEXT  NULL
+ sent_at : TEXT  NOT NULL
+ read_at : TEXT  NULL
+}
+class "outbox" as outbox <<table>> {
+ id : INTEGER PK NOT NULL
+ event_key : TEXT  NOT NULL
+ jenis : TEXT  NOT NULL
+ payload_json : TEXT  NOT NULL
+ created_at : TEXT  NOT NULL
+ processed_at : TEXT  NULL
+ attempts : INTEGER  NOT NULL
+}
+class "pemesanan" as pemesanan <<table>> {
+ id : INTEGER PK NOT NULL
+ penyewa_id : INTEGER FK NOT NULL
+ tipe_kamar_id : INTEGER FK NOT NULL
+ kode : TEXT  NOT NULL
+ idempotency_key : TEXT  NOT NULL
+ tanggal_mulai : TEXT  NOT NULL
+ harga_snapshot : INTEGER  NOT NULL
+ deposit_snapshot : INTEGER  NOT NULL
+ komisi_basis_poin : INTEGER  NOT NULL
+ status : TEXT  NOT NULL
+ tenggat_konfirmasi : TEXT  NOT NULL
+ tenggat_bayar : TEXT  NULL
+ alasan : TEXT  NULL
+ versi : INTEGER  NOT NULL
+}
+class "pencairan" as pencairan <<table>> {
+ id : INTEGER PK NOT NULL
+ pemilik_id : INTEGER FK NOT NULL
+ percobaan_id : INTEGER FK NOT NULL
+ nominal : INTEGER  NOT NULL
+ reference : TEXT  NULL
+ status : TEXT  NOT NULL
+ paid_at : TEXT  NULL
+}
+class "pengaduan" as pengaduan <<table>> {
+ id : INTEGER PK NOT NULL
+ pemesanan_id : INTEGER FK NOT NULL
+ pengaju_id : INTEGER FK NOT NULL
+ keterangan : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ catatan_hasil : TEXT  NULL
+ versi : INTEGER  NOT NULL
+}
+class "pengajuan_keluar" as pengajuan_keluar <<table>> {
+ id : INTEGER PK NOT NULL
+ sewa_id : INTEGER FK NOT NULL
+ tanggal_pengajuan : TEXT  NOT NULL
+ tanggal_usulan : TEXT  NOT NULL
+ alasan : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ pengecualian_h30 : INTEGER  NOT NULL
+ tanggal_efektif : TEXT  NULL
+ catatan_pemilik : TEXT  NULL
+}
+class "pengembalian_deposit" as pengembalian_deposit <<table>> {
+ id : INTEGER PK NOT NULL
+ deposit_id : INTEGER FK NOT NULL
+ nominal_kembali : INTEGER  NOT NULL
+ nominal_potongan : INTEGER  NOT NULL
+ alasan_potongan : TEXT  NULL
+ status : TEXT  NOT NULL
+ bukti_privat : TEXT  NULL
+ transferred_at : TEXT  NULL
+}
+class "pengguna" as pengguna <<table>> {
+ id : INTEGER PK NOT NULL
+ nama : TEXT  NOT NULL
+ email : TEXT  NOT NULL
+ hp : TEXT  NOT NULL
+ password_hash : TEXT  NOT NULL
+ peran : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ nik_ciphertext : TEXT  NULL
+ nik_lookup_hash : TEXT  NULL
+ created_at : TEXT  NOT NULL
+}
+class "pengiriman_notifikasi" as pengiriman_notifikasi <<table>> {
+ id : INTEGER PK NOT NULL
+ notifikasi_id : INTEGER FK NOT NULL
+ kanal : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ attempts : INTEGER  NOT NULL
+}
+class "percobaan_pembayaran" as percobaan_pembayaran <<table>> {
+ id : INTEGER PK NOT NULL
+ tagihan_id : INTEGER FK NOT NULL
+ order_id : TEXT  NOT NULL
+ idempotency_key : TEXT  NOT NULL
+ nominal : INTEGER  NOT NULL
+ status : TEXT  NOT NULL
+ gateway_transaction_id : TEXT  NULL
+ snap_token : TEXT  NULL
+ expires_at : TEXT  NOT NULL
+ needs_reconciliation : INTEGER  NOT NULL
+}
+class "reservasi_kamar" as reservasi_kamar <<table>> {
+ id : INTEGER PK NOT NULL
+ pemesanan_id : INTEGER FK NOT NULL
+ status : TEXT  NOT NULL
+ expires_at : TEXT  NOT NULL
+ released_at : TEXT  NULL
+}
+class "rincian_tagihan" as rincian_tagihan <<table>> {
+ id : INTEGER PK NOT NULL
+ tagihan_id : INTEGER FK NOT NULL
+ jenis : TEXT  NOT NULL
+ nominal : INTEGER  NOT NULL
+}
+class "sesi" as sesi <<table>> {
+ id : INTEGER PK NOT NULL
+ pengguna_id : INTEGER FK NOT NULL
+ token_hash : TEXT  NOT NULL
+ expires_at : TEXT  NOT NULL
+ revoked_at : TEXT  NULL
+}
+class "sewa" as sewa <<table>> {
+ id : INTEGER PK NOT NULL
+ pemesanan_id : INTEGER FK NOT NULL
+ status : TEXT  NOT NULL
+ tanggal_mulai : TEXT  NOT NULL
+ tanggal_akhir_disepakati : TEXT  NULL
+ tanggal_keluar_aktual : TEXT  NULL
+ alasan_akhir : TEXT  NULL
+ ambang_tunggakan_hari : INTEGER  NOT NULL
+}
+class "tagihan" as tagihan <<table>> {
+ id : INTEGER PK NOT NULL
+ pemesanan_id : INTEGER FK NOT NULL
+ sewa_id : INTEGER FK NULL
+ jenis : TEXT  NOT NULL
+ periode : TEXT  NOT NULL
+ nominal : INTEGER  NOT NULL
+ status : TEXT  NOT NULL
+ due_at : TEXT  NOT NULL
+ paid_at : TEXT  NULL
+}
+class "tindak_lanjut_pengaduan" as tindak_lanjut_pengaduan <<table>> {
+ id : INTEGER PK NOT NULL
+ pengaduan_id : INTEGER FK NOT NULL
+ pelaku_id : INTEGER FK NOT NULL
+ catatan : TEXT  NOT NULL
+ created_at : TEXT  NOT NULL
+}
+class "tipe_kamar" as tipe_kamar <<table>> {
+ id : INTEGER PK NOT NULL
+ kos_id : INTEGER FK NOT NULL
+ nama : TEXT  NOT NULL
+ fasilitas_json : TEXT  NOT NULL
+ kapasitas : INTEGER  NOT NULL
+ harga_bulanan : INTEGER  NOT NULL
+ deposit : INTEGER  NOT NULL
+ archived_at : TEXT  NULL
+}
+class "token_akun" as token_akun <<table>> {
+ id : INTEGER PK NOT NULL
+ pengguna_id : INTEGER FK NOT NULL
+ jenis : TEXT  NOT NULL
+ token_hash : TEXT  NOT NULL
+ expires_at : TEXT  NOT NULL
+ used_at : TEXT  NULL
+ attempts : INTEGER  NOT NULL
+}
+class "ulasan" as ulasan <<table>> {
+ id : INTEGER PK NOT NULL
+ sewa_id : INTEGER FK NOT NULL
+ rating : INTEGER  NOT NULL
+ teks : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ alasan_moderasi : TEXT  NULL
+ versi : INTEGER  NOT NULL
+}
+class "verifikasi_identitas" as verifikasi_identitas <<table>> {
+ id : INTEGER PK NOT NULL
+ pengguna_id : INTEGER FK NOT NULL
+ provider : TEXT  NOT NULL
+ mode : TEXT  NOT NULL
+ status : TEXT  NOT NULL
+ reference : TEXT  NULL
+ verified_at : TEXT  NULL
+}
+audit_log "0..*" -- "0..1" pengguna : pelaku_id = id
+bukti_pengaduan "0..*" -- "1" pengaduan : pengaduan_id = id
+buku_besar "0..*" -- "1" percobaan_pembayaran : percobaan_id = id
+deposit "0..1" -- "1" sewa : sewa_id = id
+event_pembayaran "0..*" -- "1" percobaan_pembayaran : percobaan_id = id
+foto_kos "0..*" -- "0..1" tipe_kamar : tipe_kamar_id = id
+foto_kos "0..*" -- "1" kos : kos_id = id
+kasus_refund "0..*" -- "1" percobaan_pembayaran : percobaan_id = id
+kos "0..*" -- "1" pengguna : pemilik_id = id
+kuitansi "0..*" -- "1" percobaan_pembayaran : percobaan_id = id
+kuitansi "0..1" -- "1" tagihan : tagihan_id = id
+notifikasi "0..*" -- "1" pengguna : penerima_id = id
+pemesanan "0..*" -- "1" tipe_kamar : tipe_kamar_id = id
+pemesanan "0..*" -- "1" pengguna : penyewa_id = id
+pencairan "0..*" -- "1" percobaan_pembayaran : percobaan_id = id
+pencairan "0..*" -- "1" pengguna : pemilik_id = id
+pengaduan "0..*" -- "1" pengguna : pengaju_id = id
+pengaduan "0..*" -- "1" pemesanan : pemesanan_id = id
+pengajuan_keluar "0..*" -- "1" sewa : sewa_id = id
+pengembalian_deposit "0..1" -- "1" deposit : deposit_id = id
+pengiriman_notifikasi "0..*" -- "1" notifikasi : notifikasi_id = id
+percobaan_pembayaran "0..*" -- "1" tagihan : tagihan_id = id
+reservasi_kamar "0..1" -- "1" pemesanan : pemesanan_id = id
+rincian_tagihan "0..*" -- "1" tagihan : tagihan_id = id
+sesi "0..*" -- "1" pengguna : pengguna_id = id
+sewa "0..1" -- "1" pemesanan : pemesanan_id = id
+tagihan "0..*" -- "0..1" sewa : sewa_id = id
+tagihan "0..*" -- "1" pemesanan : pemesanan_id = id
+tindak_lanjut_pengaduan "0..*" -- "1" pengguna : pelaku_id = id
+tindak_lanjut_pengaduan "0..*" -- "1" pengaduan : pengaduan_id = id
+tipe_kamar "0..*" -- "1" kos : kos_id = id
+token_akun "0..*" -- "1" pengguna : pengguna_id = id
+ulasan "0..1" -- "1" sewa : sewa_id = id
+verifikasi_identitas "0..*" -- "1" pengguna : pengguna_id = id
+legend bottom
+RAT fisik: tabel SQL; PK, FK, tipe dan nullability
+Garis penuh = pemetaan FK anak ke PK induk, bukan alur proses
+1 = satu wajib; 0..1 = opsional; 0..* = nol atau banyak
+UNIQUE dan CHECK lengkap: schema.sql dan kamus data
+endlegend
+@enduml

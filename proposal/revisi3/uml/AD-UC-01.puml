@@ -1,0 +1,87 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-01
+Kelola akun
+end title
+|Pengguna|
+start
+:Pilih layanan akun;
+|PAPIKOS|
+switch (Layanan)
+case ([Registrasi])
+  :Validasi format dan keunikan;
+  if (Data valid dan unik?) then ([Ya])
+    :Hash sandi; simpan akun tertunda;
+    :Verifikasi NIK dan OTP\nmelalui layanan pendukung;
+    if (Identitas dan OTP valid?) then ([Ya])
+      :Aktifkan akun;
+    else ([Tidak])
+      :Tetap tertunda; minta\nperbaikan atau coba ulang;
+    endif
+  else ([Tidak])
+    :Tolak registrasi; minta perbaikan;
+  endif
+case ([Masuk])
+  :Cek sandi, status akun\ndan batas percobaan;
+  if (Masuk diizinkan?) then ([Ya])
+    :Buat sesi aman;\nbuka dasbor sesuai peran;
+  else ([Tidak])
+    :Tolak masuk; catat percobaan;
+  endif
+case ([Profil atau sandi])
+  :Validasi sesi atau token reset;\nverifikasi kontak bila berubah;
+  if (Perubahan valid?) then ([Ya])
+    :Simpan perubahan; cabut sesi\nlama jika sandi berubah;
+  else ([Tidak])
+    :Tolak perubahan;
+  endif
+case ([Keluar])
+  :Cabut sesi; hapus cookie;
+endswitch
+|Pengguna|
+:Lihat hasil layanan akun;
+stop
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-10-02 - Tanggapi pemesanan
+|Pemilik Kos|
+start
+:Buka pengajuan; tinjau penyewa
+pilih terima / tolak;
+|PAPIKOS|
+:Cek kepemilikan, status dan tenggat;
+if (Masih dapat ditanggapi?) then ([Ya])
+  if (Terima?) then ([Ya])
+    :Kunci kapasitas tipe kamar
+cek ulang alokasi dan hold;
+    if (Kapasitas tersedia?) then ([Ya])
+      :TX: buat hold dan tagihan awal
+status dikonfirmasi; simpan outbox;
+    else ([Tidak])
+      :Tolak konfirmasi; kapasitas habis;
+    endif
+  else ([Tolak])
+    :Simpan ditolak beserta alasan
+simpan outbox;
+  endif
+else ([Tidak])
+  :Tolak aksi; kedaluwarsakan jika waktunya;
+endif
+:Kirim hasil setelah commit;
+stop
+@enduml

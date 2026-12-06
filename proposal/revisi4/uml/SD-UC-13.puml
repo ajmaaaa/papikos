@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-13 - Batalkan pemesanan
+actor "Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Midtrans" as PAY
+autonumber
+activate UI
+activate S
+U -> UI : Batalkan pemesanan
+UI -> S : batalkan(id)
+S -> DB ++ : Lock; cek pemilik, status, tagihan dan attempt
+DB --> S -- : Hasil operasi
+alt belum dibayar dan memenuhi aturan
+  S -> DB ++ : Pembatalan_diproses; blok attempt baru; commit
+  DB --> S -- : Hasil operasi
+  opt ada transaksi Midtrans
+    S -> PAY ++ : GET status; cancel/expire jika belum sukses
+    PAY --> S -- : Sukses / terminal tidak dibayar / tidak pasti
+  end
+  alt sukses
+    S -> DB ++ : Proses sukses idempoten; pembatalan ditolak
+    DB --> S -- : Hasil operasi
+    S --> UI : Sudah dibayar; gunakan jalur keluar/refund
+  else tidak pasti
+    S -> DB ++ : Pertahankan hold; antrekan rekonsiliasi
+    DB --> S -- : Hasil operasi
+    S --> UI : Pembatalan diproses; belum final
+  else tidak ada attempt / dipastikan terminal tidak dibayar
+    S -> DB ++ : TX: dibatalkan; tutup tagihan; lepas hold; outbox
+    DB --> S -- : Hasil operasi
+    S --> UI : Pembatalan berhasil
+  end
+else tidak memenuhi aturan
+  S --> UI : Tolak pembatalan
+end
+deactivate S
+deactivate UI
+@enduml

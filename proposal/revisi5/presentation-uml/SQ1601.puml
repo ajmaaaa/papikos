@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram SQ1601 - Beri ulasan
+actor "Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Berikan rating dan teks
+UI -> S : kirimUlasan(lease_id, rating, teks)
+S -> DB ++ : Cek kepemilikan, sewa selesai, unique lease_id
+DB --> S -- : Hasil operasi
+S -> S : Validasi rating 1..5 dan teks
+alt sah
+  S -> DB ++ : TX: simpan ulasan; rating hanya status terlihat
+  DB --> S -- : commit / konflik duplikat
+  S --> UI : Berhasil / ulasan sudah ada
+else tidak sah
+  S --> UI : Tolak ulasan
+end
+deactivate S
+deactivate UI
+@enduml

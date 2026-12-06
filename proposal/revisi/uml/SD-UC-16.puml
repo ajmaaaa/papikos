@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-16 — Lihat riwayat dan laporan
+actor "Penyewa / Pemilik Kos / Admin" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Buka riwayat/laporan(period, filter)
+UI -> S : laporan(sesi, filter)
+S -> S : Tentukan lingkup berdasarkan peran
+S -> DB : Query riwayat; agregasi ledger dan okupansi
+DB --> S : Data sewa, deposit, komisi, refund, payout
+S --> UI : Laporan / kosong; status pencairan faktual
+opt ekspor diminta
+  U -> UI : Pilih PDF / Excel
+  UI -> S : ekspor(filter, format)
+  S -> DB : Validasi ulang akses; query snapshot yang sama
+  DB --> S : Data laporan
+  S -> S : Buat berkas; sanitasi formula spreadsheet
+  S --> UI : Unduhan aman terbatas masa berlaku
+end
+@enduml

@@ -1,0 +1,90 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-08
+Kelola masa sewa
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Penjadwal Internal" as JOB
+autonumber
+U -> UI ++ : Kirim tindakan sewa
+UI -> S ++ : kelolaSewa(operasi, data)
+S -> DB ++ : Cek peran, kepemilikan, sewa dan kebijakan
+DB -->> S -- : Data dan izin tindakan
+alt pengajuan keluar oleh penyewa
+  S -> DB ++ : Simpan usulan dan pengecualian H-30 jika perlu
+  DB -->> S -- : Menunggu keputusan; alokasi tetap ada
+else keputusan keluar atau tunggakan oleh pemilik
+  S -> DB ++ : Simpan keputusan sah, alasan dan tanggal akhir
+  DB -->> S -- : Disetujui / ditolak; belum melepas alokasi
+else keluar efektif dengan bukti fisik dan tanggal sah
+  S -> DB ++ : Selesaikan sewa; lepas alokasi; stop periode mendatang
+  DB -->> S -- : Commit; utang terdahulu tetap tercatat
+  opt ada deposit diterima
+    S -> DB ++ : Validasi keputusan deposit; simpan status faktual
+    DB -->> S -- : Menunggu transfer / nihil / data ditolak
+  end
+else belum memenuhi syarat
+  S -> S : Tolak tindakan dan pertahankan kamar
+end
+S -->> UI -- : Hasil pengelolaan masa sewa
+UI -->> U -- : Tampilkan status dan alasan
+opt pengembalian deposit positif dengan keputusan sah
+  U -> UI ++ : Pemilik mencatat bukti transfer atau kegagalan
+  UI -> S ++ : catatTransferDeposit(bukti, hasil)
+  S -> DB ++ : Simpan bukti dan hasil nyata; audit
+  DB -->> S -- : Berhasil / gagal / bukti tidak sah
+  S -->> UI -- : Status transfer faktual
+  UI -->> U -- : Tampilkan hasil
+end
+== Pekerjaan internal sesuai waktu ==
+JOB -> S ++ : prosesPeriodeDanTanggal()
+S -> DB ++ : Aktifkan terjadwal saat mulai; buat tagihan unik per periode
+DB -->> S -- : Commit; tidak membuat attempt gateway otomatis
+S -->> JOB -- : Hasil; tidak menambah alokasi kedua
+@enduml

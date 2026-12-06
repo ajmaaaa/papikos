@@ -1,0 +1,70 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-11
+Kelola ulasan
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+U -> UI ++ : Kirim ulasan atau keputusan moderasi
+UI -> S ++ : kelolaUlasan(operasi, data)
+alt pemberian ulasan oleh penyewa
+  S -> DB ++ : Cek sewa selesai, kepemilikan dan ulasan unik
+  DB -->> S -- : Eligible / ditolak
+  S -> S : Validasi rating 1 sampai 5 dan teks
+  S -> DB ++ : Simpan hanya jika sah; agregasi ulasan terlihat
+  DB -->> S -- : Tersimpan / konflik duplikat
+else moderasi oleh admin
+  S -> DB ++ : Cek admin, versi dan alasan keputusan
+  DB -->> S -- : Keputusan sah / ditolak
+  S -> DB ++ : Jika sah: ubah status, audit dan refresh rating
+  DB -->> S -- : Hasil moderasi
+end
+S -->> UI -- : Hasil; hanya ulasan terlihat memengaruhi rating
+UI -->> U -- : Tampilkan hasil
+@enduml

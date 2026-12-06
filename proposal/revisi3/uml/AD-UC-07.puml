@@ -1,0 +1,92 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-07
+Bayar tagihan
+end title
+|Penyewa|
+start
+:Buka tagihan; pilih Bayar;
+|PAPIKOS|
+:Cek pemilik, nominal,\nstatus tagihan dan alokasi;
+if (Pembayaran diizinkan?) then ([Ya])
+  :Gunakan attempt berjalan atau\nsimpan order pembayaran unik;
+else ([Tidak])
+  :Tolak checkout;
+  stop
+endif
+|Midtrans|
+:Buat token pembayaran Snap;
+|PAPIKOS|
+if (Token tersedia?) then ([Ya])
+else ([Tidak atau belum pasti])
+  :Rekonsiliasi order yang sama;\njangan buat transaksi ganda;
+  stop
+endif
+|Penyewa|
+:Buka Snap; pilih metode;\nselesaikan pembayaran;
+|Midtrans|
+:Kirim status pembayaran ke server;
+|PAPIKOS|
+:Validasi signature, order, nominal\ndan status aktual; deduplikasi event;
+if (Event sah?) then ([Ya])
+else ([Tidak])
+  :Tolak event; tanpa perubahan tagihan;
+  stop
+endif
+if (Sukses terverifikasi?) then ([Ya])
+  if (Alokasi masih sah?) then ([Ya])
+    :Lunasi satu tagihan; catat ledger\ndan terbitkan satu kuitansi;
+    :Tagihan awal membentuk sewa;\nbulanan tidak menambah alokasi;
+  else ([Tidak])
+    :Catat dana dan kasus refund;\njangan lakukan overbooking;
+  endif
+else ([Belum sukses])
+  :Catat pending, gagal atau koreksi;\nretry dan rekonsiliasi sesuai status;
+endif
+|Penyewa|
+:Lihat status server dan kuitansi;
+stop
+@enduml

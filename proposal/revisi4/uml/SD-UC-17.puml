@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-17 - Lihat notifikasi
+actor "Penyewa / Pemilik Kos / Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Buka pusat notifikasi
+UI -> S : daftarNotifikasi(sesi)
+S -> DB ++ : Query by penerima_id
+DB --> S -- : Daftar / kosong
+S --> UI : Daftar sudah/belum dibaca
+U -> UI : Buka notifikasi
+UI -> S : tandaiBaca(id)
+S -> DB ++ : Update hanya jika penerima = sesi pengguna
+DB --> S -- : Hasil
+S --> UI : Dibaca / akses ditolak; cek akses objek tautan
+deactivate S
+deactivate UI
+@enduml

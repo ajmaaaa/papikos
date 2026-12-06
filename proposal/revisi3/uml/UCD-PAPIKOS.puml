@@ -1,0 +1,95 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Use Case Diagram PAPIKOS
+end title
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 40
+actor "Pengguna Terdaftar" as G
+actor "Pengunjung" as V
+actor "Penyewa" as T
+actor "Pemilik Kos" as O
+actor "Admin" as A
+rectangle "Sistem PAPIKOS" {
+usecase "UC-01\nKelola akun" as C1
+usecase "UC-02\nKelola pengguna" as C2
+usecase "UC-03\nKelola kos" as C3
+usecase "UC-04\nVerifikasi kos" as C4
+usecase "UC-05\nCari dan lihat kos" as C5
+usecase "UC-06\nKelola pemesanan" as C6
+usecase "UC-07\nBayar tagihan" as C7
+usecase "UC-08\nKelola masa sewa" as C8
+usecase "UC-09\nLihat notifikasi" as C9
+usecase "UC-10\nLihat riwayat dan laporan" as C10
+usecase "UC-11\nKelola ulasan" as C11
+usecase "UC-12\nKelola pengaduan" as C12
+}
+actor "Midtrans" as M
+G -- C1
+V -- C1
+A -- C2
+O -- C3
+A -- C4
+V -- C5
+T -- C5
+T -- C6
+O -- C6
+T -- C7
+T -- C8
+O -- C8
+G -- C9
+G -- C10
+T -- C11
+A -- C11
+T -- C12
+O -- C12
+A -- C12
+G <|-- T
+G <|-- O
+G <|-- A
+C6 -- M
+C7 -- M
+@enduml

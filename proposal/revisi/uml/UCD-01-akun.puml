@@ -1,0 +1,65 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title Use Case — Akun dan akses
+left to right direction
+actor "Admin" as A0
+actor "Pemilik Kos" as A1
+actor "Pengunjung" as A2
+actor "Penyewa" as A3
+rectangle "PAPIKOS — Akun dan akses" {
+usecase "UC-01\nDaftar akun" as C01
+usecase "UC-02\nMasuk akun" as C02
+usecase "UC-03\nKeluar akun" as C03
+usecase "UC-04\nKelola profil dan kata sandi" as C04
+usecase "UC-05\nKelola pengguna" as C05
+}
+A2 -- C01
+A3 -- C02
+A1 -- C02
+A0 -- C02
+A3 -- C03
+A1 -- C03
+A0 -- C03
+A3 -- C04
+A1 -- C04
+A0 -- C04
+A2 -- C04
+A0 -- C05
+actor "Layanan Identitas" as X0
+C01 -- X0
+actor "Gateway OTP" as X1
+C01 -- X1
+C04 -- X1
+actor "Layanan Email" as X2
+C04 -- X2
+@enduml

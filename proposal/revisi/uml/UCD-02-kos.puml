@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title Use Case — Kos dan penelusuran
+left to right direction
+actor "Admin" as A0
+actor "Pemilik Kos" as A1
+actor "Pengunjung" as A2
+actor "Penyewa" as A3
+rectangle "PAPIKOS — Kos dan penelusuran" {
+usecase "UC-06\nKelola kos" as C06
+usecase "UC-07\nVerifikasi kos" as C07
+usecase "UC-08\nCari dan lihat kos" as C08
+}
+A1 -- C06
+A0 -- C07
+A2 -- C08
+A3 -- C08
+actor "Layanan Peta" as X0
+C06 -- X0
+C08 -- X0
+actor "Penyimpanan Media" as X1
+C06 -- X1
+@enduml

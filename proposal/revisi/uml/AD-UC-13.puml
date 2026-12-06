@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AD-UC-13 — Ajukan keluar kos
+|Penyewa|
+start
+:Pilih sewa; isi tanggal keluar dan alasan;
+|Sistem|
+:Cek kepemilikan, sewa aktif,
+dan tidak ada pengajuan berjalan;
+if (Pengajuan sah?) then (Ya)
+  :Simpan pengajuan; tandai
+pengecualian jika kurang H-30;
+  :Kirim ke pemilik
+hunian dan kamar tetap dialokasikan;
+else (Tidak)
+  :Tolak / tampilkan pengajuan sebelumnya;
+endif
+stop
+@enduml

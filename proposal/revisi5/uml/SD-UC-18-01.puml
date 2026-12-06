@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-18-01 - Verifikasi identitas
+actor "Penyewa / Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Identitas" as ID
+autonumber
+activate UI
+activate S
+S -> ID ++ : verifikasi(NIK, nama)
+ID --> S -- : Sesuai / tidak sesuai / gagal
+S -> DB ++ : Simpan hasil verifikasi
+DB --> S -- : Hasil tersimpan
+S --> UI : Lanjut kelengkapan profil / perbaiki identitas
+deactivate S
+deactivate UI
+@enduml

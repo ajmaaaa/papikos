@@ -1,0 +1,795 @@
+{
+  "scope": "Documentation and executable reference model only; not production or Midtrans sandbox tests",
+  "checks": 197,
+  "passed": 197,
+  "results": [
+    {
+      "check": "20 unique user goals",
+      "passed": true
+    },
+    {
+      "check": "All 49 FR have a use-case owner",
+      "passed": true
+    },
+    {
+      "check": "FR-01..49 preserved in PRD",
+      "passed": true
+    },
+    {
+      "check": "NFR-01..29 preserved in PRD",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-01 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-01 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-02 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-02 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-03 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-03 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-04 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-04 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-05 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-05 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-06 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-06 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-07 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-07 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-08 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-08 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-09 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-09 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-10 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-10 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-11 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-11 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-12 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-12 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-13 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-13 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-14 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-14 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-15 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-15 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-16 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-16 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-17 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-17 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-18 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-18 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-19 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-19 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-20 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-20 exists and has the same goal",
+      "passed": true
+    },
+    {
+      "check": "55 rendered diagrams",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-01 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-01 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "UCD-01-akun renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "UCD-01-akun strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-01 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-01 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-03 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-03 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-02 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-02 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-05 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-05 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-07 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-07 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-08 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-08 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-04 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-04 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-06 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-06 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-09 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-09 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-10 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-10 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-11 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-11 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-13 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-13 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-12 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-12 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-16 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-16 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-14 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-14 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-15 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-15 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-17 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-17 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-20 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-20 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-18 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-18 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-19 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-UC-19 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-03 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-03 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-02 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-02 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-05 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-05 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-04 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-04 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-06 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-06 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-07 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-07 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-08 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-08 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-09 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-09 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-10 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-10 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-11 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-11 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-12 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-12 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-13 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-13 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-15 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-15 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-14 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-14 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-16 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-16 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-17 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-17 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-18 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-18 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-19 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-19 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-20 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-UC-20 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "UCD-02-kos renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "UCD-02-kos strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "UCD-03-sewa renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "UCD-03-sewa strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "UCD-04-layanan renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "UCD-04-layanan strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-01 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-01 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-03 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-03 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-02 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "AD-AUTO-02 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "RAT-01-akun-kos renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "RAT-01-akun-kos strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "RAT-03-keuangan renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "RAT-03-keuangan strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "RAT-02-transaksi renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "RAT-02-transaksi strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "RAT-00-relasi-lengkap renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "RAT-00-relasi-lengkap strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "RAT-04-layanan renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "RAT-04-layanan strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-02 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-02 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-01 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-01 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-03 renders without PlantUML error",
+      "passed": true
+    },
+    {
+      "check": "SD-AUTO-03 strictly black/white",
+      "passed": true
+    },
+    {
+      "check": "29 relational tables",
+      "passed": true
+    },
+    {
+      "check": "Every UC refers to existing tables",
+      "passed": true
+    },
+    {
+      "check": "RAT dictionary covers every table",
+      "passed": true
+    },
+    {
+      "check": "Duplicate email rejected",
+      "passed": true
+    },
+    {
+      "check": "Pending requests do not reserve capacity",
+      "passed": true
+    },
+    {
+      "check": "Wrong owner cannot confirm",
+      "passed": true
+    },
+    {
+      "check": "First confirmation reserves last capacity",
+      "passed": true
+    },
+    {
+      "check": "Second last-room confirmation rejected",
+      "passed": true
+    },
+    {
+      "check": "Repeat confirmation has no extra effect",
+      "passed": true
+    },
+    {
+      "check": "Invoice equals sum of rent and deposit",
+      "passed": true
+    },
+    {
+      "check": "Only one active attempt per invoice",
+      "passed": true
+    },
+    {
+      "check": "Terminal failed attempt permits one new attempt",
+      "passed": true
+    },
+    {
+      "check": "Forged webhook rejected",
+      "passed": true
+    },
+    {
+      "check": "Wrong payment amount rejected",
+      "passed": true
+    },
+    {
+      "check": "Valid settlement applied once",
+      "passed": true
+    },
+    {
+      "check": "Duplicate webhook has no repeated effect",
+      "passed": true
+    },
+    {
+      "check": "Future paid lease scheduled, not physically active",
+      "passed": true
+    },
+    {
+      "check": "Hold to allocation conversion does not double-count capacity",
+      "passed": true
+    },
+    {
+      "check": "Ledger balances; deposit separate from income",
+      "passed": true
+    },
+    {
+      "check": "No duplicate receipts",
+      "passed": true
+    },
+    {
+      "check": "Second actual success opens refund case, no new lease",
+      "passed": true
+    },
+    {
+      "check": "Scheduler repeat creates one monthly invoice",
+      "passed": true
+    },
+    {
+      "check": "Monthly rent excludes initial deposit",
+      "passed": true
+    },
+    {
+      "check": "Monthly settlement does not increase occupancy",
+      "passed": true
+    },
+    {
+      "check": "Approved move-out does not release room",
+      "passed": true
+    },
+    {
+      "check": "No premature physical release",
+      "passed": true
+    },
+    {
+      "check": "Effective physical move-out releases capacity",
+      "passed": true
+    },
+    {
+      "check": "Excess deposit refund rejected",
+      "passed": true
+    },
+    {
+      "check": "Deduction without reason rejected",
+      "passed": true
+    },
+    {
+      "check": "Decision is not successful transfer",
+      "passed": true
+    },
+    {
+      "check": "One review per lease",
+      "passed": true
+    },
+    {
+      "check": "Out-of-range rating rejected",
+      "passed": true
+    },
+    {
+      "check": "Hidden reviews excluded from rating",
+      "passed": true
+    },
+    {
+      "check": "Negative money rejected",
+      "passed": true
+    },
+    {
+      "check": "Invalid foreign key rejected",
+      "passed": true
+    },
+    {
+      "check": "Repeated event cannot duplicate in-app notification",
+      "passed": true
+    },
+    {
+      "check": "No broken reference FK after scenarios",
+      "passed": true
+    },
+    {
+      "check": "No-deposit / zero refund branch is explicit in both UC-14 views",
+      "passed": true
+    },
+    {
+      "check": "Zero refund does not invent a transfer",
+      "passed": true
+    },
+    {
+      "check": "Draw.io has 55 matching diagram pages",
+      "passed": true
+    },
+    {
+      "check": "Draw.io uses editable vector/text cells rather than embedded bitmap",
+      "passed": true
+    },
+    {
+      "check": "All custom draw.io vector stencils decode as valid XML",
+      "passed": true
+    }
+  ]
+}

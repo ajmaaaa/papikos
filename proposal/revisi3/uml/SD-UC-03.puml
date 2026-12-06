@@ -1,0 +1,82 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-03
+Kelola kos
+end title
+actor "Pemilik Kos" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Peta" as MAP
+participant "Penyimpanan Media" as MEDIA
+autonumber
+U -> UI ++ : Kirim operasi dan data kos
+UI -> S ++ : kelolaKos(id, operasi, data)
+S -> DB ++ : Cek pemilik, alokasi kamar dan kewajiban
+DB -->> S -- : Hasil pemeriksaan
+alt tambah / ubah dengan akses sah
+  S -> MAP ++ : Validasi koordinat yang dipilih
+  MAP -->> S -- : Koordinat / gagal layanan
+  S -> MEDIA ++ : Simpan foto yang memenuhi batas berkas
+  MEDIA -->> S -- : Referensi foto / gagal unggah
+  alt data dan layanan valid
+    S -> DB ++ : Simpan kos, tipe, foto dan status peninjauan
+    DB -->> S -- : Tersimpan
+  else tidak valid
+    S -> S : Jangan terbitkan perubahan; bersihkan berkas yatim
+  end
+else nonaktifkan dengan akses sah
+  S -> DB ++ : Matikan visibilitas; pertahankan data sewa
+  DB -->> S -- : Tersimpan
+else arsipkan
+  S -> DB ++ : Arsipkan hanya jika tidak ada proses berjalan
+  DB -->> S -- : Diarsipkan / ditolak
+else akses tidak sah
+  S -> S : Tolak operasi
+end
+S -->> UI -- : Hasil pengelolaan
+UI -->> U -- : Tampilkan hasil
+@enduml

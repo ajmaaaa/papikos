@@ -1,0 +1,115 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title RAT — 01 akun kos
+hide circle
+skinparam linetype ortho
+entity "foto_kos" as foto_kos {
+  * id : INTEGER <<PK>>
+  * kos_id : INTEGER <<FK>>
+   tipe_kamar_id : INTEGER <<FK>>
+  * url : TEXT
+  * urutan : INTEGER
+}
+entity "kos" as kos {
+  * id : INTEGER <<PK>>
+  * pemilik_id : INTEGER <<FK>>
+  * nama : TEXT
+  * alamat : TEXT
+  * kecamatan : TEXT
+  * tipe : TEXT
+  * deskripsi : TEXT
+  * peraturan : TEXT
+  * kontak : TEXT
+  * lat : REAL
+  * lng : REAL
+  * verifikasi : TEXT
+  * terlihat : INTEGER
+   alasan_verifikasi : TEXT
+  * versi : INTEGER
+   archived_at : TEXT
+}
+entity "pengguna" as pengguna {
+  * id : INTEGER <<PK>>
+  * nama : TEXT
+  * email : TEXT
+  * hp : TEXT
+  * password_hash : TEXT
+  * peran : TEXT
+  * status : TEXT
+   nik_ciphertext : TEXT
+   nik_lookup_hash : TEXT
+  * created_at : TEXT
+}
+entity "sesi" as sesi {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+  * token_hash : TEXT
+  * expires_at : TEXT
+   revoked_at : TEXT
+}
+entity "tipe_kamar" as tipe_kamar {
+  * id : INTEGER <<PK>>
+  * kos_id : INTEGER <<FK>>
+  * nama : TEXT
+  * fasilitas_json : TEXT
+  * kapasitas : INTEGER
+  * harga_bulanan : INTEGER
+  * deposit : INTEGER
+   archived_at : TEXT
+}
+entity "token_akun" as token_akun {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+  * jenis : TEXT
+  * token_hash : TEXT
+  * expires_at : TEXT
+   used_at : TEXT
+  * attempts : INTEGER
+}
+entity "verifikasi_identitas" as verifikasi_identitas {
+  * id : INTEGER <<PK>>
+  * pengguna_id : INTEGER <<FK>>
+  * provider : TEXT
+  * mode : TEXT
+  * status : TEXT
+   reference : TEXT
+   verified_at : TEXT
+}
+tipe_kamar |o--o{ foto_kos : tipe_kamar_id
+kos ||--o{ foto_kos : kos_id
+pengguna ||--o{ kos : pemilik_id
+pengguna ||--o{ sesi : pengguna_id
+kos ||--o{ tipe_kamar : kos_id
+pengguna ||--o{ token_akun : pengguna_id
+pengguna ||--o{ verifikasi_identitas : pengguna_id
+@enduml

@@ -1,0 +1,82 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-03
+Kelola kos
+end title
+|Pemilik Kos|
+start
+:Pilih operasi kos;
+|PAPIKOS|
+:Cek sesi dan kepemilikan;
+if (Akses dan status diizinkan?) then ([Ya])
+else ([Tidak])
+  :Tolak tindakan;
+  stop
+endif
+switch (Operasi)
+case ([Tambah atau ubah])
+  |Pemilik Kos|
+  :Isi data kos, lokasi,\ntipe kamar, harga dan foto;
+  |PAPIKOS|
+  :Validasi data, berkas\ndan kapasitas terhadap alokasi;
+  if (Data dan layanan media valid?) then ([Ya])
+    :Simpan data; ajukan verifikasi\nbila baru atau perubahan material;
+  else ([Tidak])
+    :Tolak finalisasi; minta perbaikan;
+  endif
+case ([Nonaktifkan])
+  :Sembunyikan listing;\nlayanan penghuni tetap berjalan;
+case ([Arsipkan])
+  if (Ada proses atau kewajiban berjalan?) then ([Ya])
+    :Tolak pengarsipan;
+  else ([Tidak])
+    :Arsipkan kos; pertahankan riwayat;
+  endif
+endswitch
+|Pemilik Kos|
+:Lihat hasil pengelolaan;
+stop
+@enduml

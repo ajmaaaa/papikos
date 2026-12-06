@@ -1,0 +1,72 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-05
+Cari dan lihat kos
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Peta" as MAP
+autonumber
+U -> UI ++ : Cari kos dengan kriteria dan titik acuan
+UI -> S ++ : cariKos(kriteria, koordinat)
+S -> DB ++ : Cari listing sah; ambil harga, kapasitas dan rating
+DB -->> S -- : Daftar hasil / kosong
+S -> S : Hitung jarak garis lurus jika ada acuan
+S -->> UI -- : Hasil terfilter dan terurut
+UI -->> U -- : Tampilkan daftar / keadaan kosong
+opt pengguna memilih kos
+  U -> UI ++ : Buka detail kos
+  UI -> S ++ : detailKos(id)
+  S -> DB ++ : Cek publik; ambil tipe, foto dan ulasan terlihat
+  DB -->> S -- : Detail / listing tidak lagi tersedia
+  S -->> UI -- : Data detail / akses dihentikan
+  UI -> MAP ++ : Minta peta berdasarkan koordinat publik
+  MAP -->> UI -- : Peta / gagal layanan
+  UI -->> U -- : Detail; alamat tetap tampil jika peta gagal
+end
+@enduml

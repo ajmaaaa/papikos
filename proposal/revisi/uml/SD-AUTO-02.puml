@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AUTO-02 — Aktivasi, tagihan bulanan dan tunggakan
+control "Penjadwal Internal" as JOB
+control "Layanan Sewa" as S
+database "Basis Data" as DB
+autonumber
+JOB -> S : prosesSewa(now)
+S -> DB : Lock sewa terjadwal yang tanggal mulai tiba
+S -> DB : Aktifkan idempoten; jangan tambah alokasi kedua
+S -> DB : Pilih sewa berjalan dan periode yang belum ditagih
+loop setiap periode eligible
+ S -> DB : INSERT tagihan+rincian; UNIQUE(pemesanan_id,jenis,periode)
+ DB --> S : Dibuat / sudah ada
+ S -> DB : Outbox pengingat per periode dan tahap yang unik
+end
+S -> DB : Ambil unpaid lewat due_at; tandai tunggakan untuk laporan
+S -> DB : Lewati periode setelah akhir efektif; utang lama tetap
+S --> JOB : Hasil job; tanpa transaksi Midtrans otomatis
+@enduml

@@ -1,0 +1,140 @@
+{
+  "id": "AD03",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Pengguna",
+      "label": "",
+      "x": 491.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Pengguna",
+      "label": "Pilih Keluar",
+      "x": 491.0,
+      "y": 486.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Pilih Keluar"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Cabut sesi bila masih ada hapus cookie",
+      "x": 1111.0,
+      "y": 734.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Cabut sesi bila masih ada hapus cookie"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tampilkan halaman publik",
+      "x": 1111.0,
+      "y": 982.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tampilkan halaman publik"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1111.0,
+      "y": 1218.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          491.0,
+          270.0
+        ],
+        [
+          491.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          491.0,
+          518.0
+        ],
+        [
+          491.0,
+          550.0
+        ],
+        [
+          1111.0,
+          550.0
+        ],
+        [
+          1111.0,
+          702.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1111.0,
+          766.0
+        ],
+        [
+          1111.0,
+          950.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1111.0,
+          1014.0
+        ],
+        [
+          1111.0,
+          1198.0
+        ]
+      ]
+    }
+  ]
+}

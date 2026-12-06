@@ -1,0 +1,106 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-07
+Bayar tagihan
+end title
+actor "Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Midtrans" as PAY
+autonumber
+U -> UI ++ : Bayar tagihan yang dipilih
+UI -> S ++ : checkout(invoice_id, request_key)
+S -> DB ++ : Lock tagihan; cek pemilik, nominal, hold dan attempt
+DB -->> S -- : Eligible / ditolak; attempt yang dapat dipakai
+alt eligible
+  S -> DB ++ : Simpan order unik atau gunakan attempt berjalan
+  DB -->> S -- : order_id dan nominal server
+  S -> PAY ++ : Minta token Snap(order_id, nominal)
+  PAY -->> S -- : Token / timeout / error
+  S -> DB ++ : Simpan token atau status perlu rekonsiliasi
+  DB -->> S -- : Hasil
+else tidak eligible
+  S -> S : Tolak pembayaran baru
+end
+S -->> UI -- : Token / checkout ditolak / sedang diproses
+UI -->> U -- : Buka pembayaran atau tampilkan hasil
+opt token tersedia
+  U -> PAY ++ : Pilih metode pada Snap; lakukan pembayaran
+  PAY -->> U -- : Instruksi dan hasil tampilan sementara
+end
+== Konfirmasi terpisah dari callback browser ==
+PAY ->> S : Webhook untuk order yang telah dibuat
+activate S
+S -> S : Cek signature, order, nominal dan keaslian event
+alt event tidak sah
+  S -> S : Tolak event tanpa perubahan keuangan
+else event sah
+opt status perlu rekonsiliasi
+  S -> PAY ++ : GET Status(order_id)
+  PAY -->> S -- : Status aktual / belum pasti
+end
+S -> DB ++ : Lock invoice; catat event dan deduplikasi
+DB -->> S -- : Event baru / ulang; tagihan dan hold aktual
+alt sukses sah dan belum pernah diterapkan
+  S -> DB ++ : Lunasi; ledger; kuitansi; konversi hold bila awal
+  DB -->> S -- : Commit / kasus refund jika alokasi sudah dilepas
+else pending / terminal gagal / koreksi
+  S -> DB ++ : Simpan status dan koreksi; tanpa alokasi ganda
+  DB -->> S -- : Commit
+else duplikat
+  S -> S : Duplikat tidak mengulang efek
+end
+end
+S -->> PAY : Respons hasil setelah penerimaan atau penolakan
+deactivate S
+U -> UI ++ : Lihat status tagihan
+UI -> S ++ : statusTagihan(invoice_id)
+S -> DB ++ : Ambil status dan kuitansi milik pengguna
+DB -->> S -- : Status server
+S -->> UI -- : Lunas / menunggu / gagal / kasus koreksi
+UI -->> U -- : Tampilkan status yang terverifikasi
+@enduml

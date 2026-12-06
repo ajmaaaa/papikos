@@ -1,0 +1,402 @@
+[
+  {
+    "file": "SD-UC-01.svg",
+    "id": "SD-UC-01",
+    "uc": "UC-01",
+    "scenario": "SK-UC-01",
+    "title": "Daftar akun",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-01.svg",
+    "id": "AD-UC-01",
+    "uc": "UC-01",
+    "scenario": "SK-UC-01",
+    "title": "Daftar akun",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-02.svg",
+    "id": "SD-UC-02",
+    "uc": "UC-02",
+    "scenario": "SK-UC-02",
+    "title": "Masuk akun",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-02.svg",
+    "id": "AD-UC-02",
+    "uc": "UC-02",
+    "scenario": "SK-UC-02",
+    "title": "Masuk akun",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-03.svg",
+    "id": "SD-UC-03",
+    "uc": "UC-03",
+    "scenario": "SK-UC-03",
+    "title": "Keluar akun",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-03.svg",
+    "id": "AD-UC-03",
+    "uc": "UC-03",
+    "scenario": "SK-UC-03",
+    "title": "Keluar akun",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-04-01.svg",
+    "id": "SD-UC-04-01",
+    "uc": "UC-04",
+    "scenario": "SK-UC-04-01",
+    "title": "Ubah profil",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-04-01.svg",
+    "id": "AD-UC-04-01",
+    "uc": "UC-04",
+    "scenario": "SK-UC-04-01",
+    "title": "Ubah profil",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-04-02.svg",
+    "id": "SD-UC-04-02",
+    "uc": "UC-04",
+    "scenario": "SK-UC-04-02",
+    "title": "Ganti kata sandi",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-04-02.svg",
+    "id": "AD-UC-04-02",
+    "uc": "UC-04",
+    "scenario": "SK-UC-04-02",
+    "title": "Ganti kata sandi",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-05.svg",
+    "id": "SD-UC-05",
+    "uc": "UC-05",
+    "scenario": "SK-UC-05",
+    "title": "Reset kata sandi",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-05.svg",
+    "id": "AD-UC-05",
+    "uc": "UC-05",
+    "scenario": "SK-UC-05",
+    "title": "Reset kata sandi",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-06.svg",
+    "id": "SD-UC-06",
+    "uc": "UC-06",
+    "scenario": "SK-UC-06",
+    "title": "Kelola pengguna",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-06.svg",
+    "id": "AD-UC-06",
+    "uc": "UC-06",
+    "scenario": "SK-UC-06",
+    "title": "Kelola pengguna",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-07.svg",
+    "id": "SD-UC-07",
+    "uc": "UC-07",
+    "scenario": "SK-UC-07",
+    "title": "Kelola kos",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-07.svg",
+    "id": "AD-UC-07",
+    "uc": "UC-07",
+    "scenario": "SK-UC-07",
+    "title": "Kelola kos",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-08.svg",
+    "id": "SD-UC-08",
+    "uc": "UC-08",
+    "scenario": "SK-UC-08",
+    "title": "Verifikasi kos",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-08.svg",
+    "id": "AD-UC-08",
+    "uc": "UC-08",
+    "scenario": "SK-UC-08",
+    "title": "Verifikasi kos",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-09.svg",
+    "id": "SD-UC-09",
+    "uc": "UC-09",
+    "scenario": "SK-UC-09",
+    "title": "Cari dan lihat kos",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-09.svg",
+    "id": "AD-UC-09",
+    "uc": "UC-09",
+    "scenario": "SK-UC-09",
+    "title": "Cari dan lihat kos",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-10-01.svg",
+    "id": "SD-UC-10-01",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-01",
+    "title": "Ajukan pemesanan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-10-01.svg",
+    "id": "AD-UC-10-01",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-01",
+    "title": "Ajukan pemesanan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-10-02.svg",
+    "id": "SD-UC-10-02",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-02",
+    "title": "Tanggapi pemesanan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-10-02.svg",
+    "id": "AD-UC-10-02",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-02",
+    "title": "Tanggapi pemesanan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-10-03.svg",
+    "id": "SD-UC-10-03",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-03",
+    "title": "Batalkan pemesanan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-10-03.svg",
+    "id": "AD-UC-10-03",
+    "uc": "UC-10",
+    "scenario": "SK-UC-10-03",
+    "title": "Batalkan pemesanan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-11.svg",
+    "id": "SD-UC-11",
+    "uc": "UC-11",
+    "scenario": "SK-UC-11",
+    "title": "Bayar tagihan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-11.svg",
+    "id": "AD-UC-11",
+    "uc": "UC-11",
+    "scenario": "SK-UC-11",
+    "title": "Bayar tagihan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-12.svg",
+    "id": "SD-UC-12",
+    "uc": "UC-12",
+    "scenario": "SK-UC-12",
+    "title": "Ajukan keluar kos",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-12.svg",
+    "id": "AD-UC-12",
+    "uc": "UC-12",
+    "scenario": "SK-UC-12",
+    "title": "Ajukan keluar kos",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-13.svg",
+    "id": "SD-UC-13",
+    "uc": "UC-13",
+    "scenario": "SK-UC-13",
+    "title": "Kelola penghuni dan deposit",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-13.svg",
+    "id": "AD-UC-13",
+    "uc": "UC-13",
+    "scenario": "SK-UC-13",
+    "title": "Kelola penghuni dan deposit",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-14.svg",
+    "id": "SD-UC-14",
+    "uc": "UC-14",
+    "scenario": "SK-UC-14",
+    "title": "Lihat notifikasi",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-14.svg",
+    "id": "AD-UC-14",
+    "uc": "UC-14",
+    "scenario": "SK-UC-14",
+    "title": "Lihat notifikasi",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-15.svg",
+    "id": "SD-UC-15",
+    "uc": "UC-15",
+    "scenario": "SK-UC-15",
+    "title": "Lihat riwayat dan laporan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-15.svg",
+    "id": "AD-UC-15",
+    "uc": "UC-15",
+    "scenario": "SK-UC-15",
+    "title": "Lihat riwayat dan laporan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-16-01.svg",
+    "id": "SD-UC-16-01",
+    "uc": "UC-16",
+    "scenario": "SK-UC-16-01",
+    "title": "Beri ulasan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-16-01.svg",
+    "id": "AD-UC-16-01",
+    "uc": "UC-16",
+    "scenario": "SK-UC-16-01",
+    "title": "Beri ulasan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-16-02.svg",
+    "id": "SD-UC-16-02",
+    "uc": "UC-16",
+    "scenario": "SK-UC-16-02",
+    "title": "Moderasi ulasan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-16-02.svg",
+    "id": "AD-UC-16-02",
+    "uc": "UC-16",
+    "scenario": "SK-UC-16-02",
+    "title": "Moderasi ulasan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-17-01.svg",
+    "id": "SD-UC-17-01",
+    "uc": "UC-17",
+    "scenario": "SK-UC-17-01",
+    "title": "Ajukan pengaduan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-17-01.svg",
+    "id": "AD-UC-17-01",
+    "uc": "UC-17",
+    "scenario": "SK-UC-17-01",
+    "title": "Ajukan pengaduan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-17-02.svg",
+    "id": "SD-UC-17-02",
+    "uc": "UC-17",
+    "scenario": "SK-UC-17-02",
+    "title": "Tangani pengaduan",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-17-02.svg",
+    "id": "AD-UC-17-02",
+    "uc": "UC-17",
+    "scenario": "SK-UC-17-02",
+    "title": "Tangani pengaduan",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-18-01.svg",
+    "id": "SD-UC-18-01",
+    "uc": "UC-18",
+    "scenario": "SK-UC-18-01",
+    "title": "Verifikasi identitas",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-18-01.svg",
+    "id": "AD-UC-18-01",
+    "uc": "UC-18",
+    "scenario": "SK-UC-18-01",
+    "title": "Verifikasi identitas",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-18-02.svg",
+    "id": "SD-UC-18-02",
+    "uc": "UC-18",
+    "scenario": "SK-UC-18-02",
+    "title": "Verifikasi OTP",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-18-02.svg",
+    "id": "AD-UC-18-02",
+    "uc": "UC-18",
+    "scenario": "SK-UC-18-02",
+    "title": "Verifikasi OTP",
+    "kind": "AD"
+  },
+  {
+    "file": "SD-UC-19.svg",
+    "id": "SD-UC-19",
+    "uc": "UC-19",
+    "scenario": "SK-UC-19",
+    "title": "Urutkan berdasarkan jarak",
+    "kind": "SD"
+  },
+  {
+    "file": "AD-UC-19.svg",
+    "id": "AD-UC-19",
+    "uc": "UC-19",
+    "scenario": "SK-UC-19",
+    "title": "Urutkan berdasarkan jarak",
+    "kind": "AD"
+  }
+]

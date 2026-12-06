@@ -1,0 +1,810 @@
+{
+  "revision": 4,
+  "diagram_count": 56,
+  "use_cases": 25,
+  "main_goals": 22,
+  "supporting_behaviours": 3,
+  "sequence": 25,
+  "activity": 25,
+  "use_case_views": 5,
+  "rat": 1,
+  "tables": 29,
+  "foreign_keys": 34,
+  "fk_sql_match": true,
+  "all_49_fr_covered": true,
+  "all_29_nfr_present": true,
+  "order": [
+    "UCD",
+    "SQ",
+    "AD",
+    "RAT"
+  ],
+  "font": "Times New Roman 12 pt; diagram originals 16 px",
+  "layout_findings": [
+    {
+      "file": "AD-UC-01.svg",
+      "width": 3250,
+      "height": 3666,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-02.svg",
+      "width": 1950,
+      "height": 1654,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-03.svg",
+      "width": 1950,
+      "height": 934,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-04.svg",
+      "width": 1950,
+      "height": 2186,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-05.svg",
+      "width": 1950,
+      "height": 1482,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-06.svg",
+      "width": 2600,
+      "height": 2812,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-07.svg",
+      "width": 1950,
+      "height": 1662,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-08.svg",
+      "width": 2600,
+      "height": 5678,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-09.svg",
+      "width": 1950,
+      "height": 2358,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-10.svg",
+      "width": 2600,
+      "height": 3110,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-11.svg",
+      "width": 1950,
+      "height": 1834,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-12.svg",
+      "width": 1950,
+      "height": 2922,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-13.svg",
+      "width": 2600,
+      "height": 2900,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-14.svg",
+      "width": 2600,
+      "height": 6884,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-15.svg",
+      "width": 1950,
+      "height": 1670,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-16.svg",
+      "width": 1950,
+      "height": 6890,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-17.svg",
+      "width": 1950,
+      "height": 1270,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-18.svg",
+      "width": 1950,
+      "height": 1850,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-19.svg",
+      "width": 1950,
+      "height": 1662,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-20.svg",
+      "width": 1950,
+      "height": 1654,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-21.svg",
+      "width": 2600,
+      "height": 2366,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-22.svg",
+      "width": 2600,
+      "height": 2006,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-23.svg",
+      "width": 1950,
+      "height": 1638,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-24.svg",
+      "width": 2600,
+      "height": 1810,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "AD-UC-25.svg",
+      "width": 1950,
+      "height": 2350,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "RAT-PAPIKOS.svg",
+      "width": 3500,
+      "height": 3785,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-01.svg",
+      "width": 1293,
+      "height": 1167,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-02.svg",
+      "width": 977,
+      "height": 602,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-03.svg",
+      "width": 829,
+      "height": 318,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-04.svg",
+      "width": 888,
+      "height": 821,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-05.svg",
+      "width": 828,
+      "height": 542,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-06.svg",
+      "width": 874,
+      "height": 937,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-07.svg",
+      "width": 1000,
+      "height": 492,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-08.svg",
+      "width": 1227,
+      "height": 1317,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-09.svg",
+      "width": 895,
+      "height": 654,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-10.svg",
+      "width": 1147,
+      "height": 823,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-11.svg",
+      "width": 1018,
+      "height": 593,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-12.svg",
+      "width": 970,
+      "height": 1070,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-13.svg",
+      "width": 1036,
+      "height": 1005,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-14.svg",
+      "width": 1062,
+      "height": 2411,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-15.svg",
+      "width": 999,
+      "height": 593,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-16.svg",
+      "width": 1199,
+      "height": 1871,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-17.svg",
+      "width": 1020,
+      "height": 480,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-18.svg",
+      "width": 1105,
+      "height": 623,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-19.svg",
+      "width": 890,
+      "height": 537,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-20.svg",
+      "width": 1000,
+      "height": 492,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-21.svg",
+      "width": 1275,
+      "height": 729,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-22.svg",
+      "width": 1116,
+      "height": 1052,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-23.svg",
+      "width": 815,
+      "height": 318,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-24.svg",
+      "width": 876,
+      "height": 499,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "SD-UC-25.svg",
+      "width": 939,
+      "height": 550,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "UCD-01-AKUN.svg",
+      "width": 1700,
+      "height": 1345,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "UCD-02-KOS.svg",
+      "width": 1700,
+      "height": 720,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "UCD-03-TRANSAKSI.svg",
+      "width": 1700,
+      "height": 970,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "UCD-04-LAYANAN.svg",
+      "width": 1700,
+      "height": 970,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    },
+    {
+      "file": "UCD-PAPIKOS.svg",
+      "width": 1700,
+      "height": 3345,
+      "textEdgeIntersections": [],
+      "textOverlaps": [],
+      "outsideNode": [],
+      "fonts": [
+        "\"Times New Roman\""
+      ],
+      "sizes": [
+        "16px"
+      ]
+    }
+  ],
+  "scope": "Document/model checks; not production integration testing."
+}

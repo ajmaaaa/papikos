@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-15 — Lihat notifikasi
+actor "Penyewa / Pemilik Kos / Admin" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Buka pusat notifikasi
+UI -> S : daftarNotifikasi(sesi)
+S -> DB : Query by penerima_id
+DB --> S : Daftar / kosong
+S --> UI : Daftar sudah/belum dibaca
+U -> UI : Buka notifikasi
+UI -> S : tandaiBaca(id)
+S -> DB : Update hanya jika penerima = sesi pengguna
+DB --> S : Hasil
+S --> UI : Dibaca / akses ditolak; cek akses objek tautan
+@enduml

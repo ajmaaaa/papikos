@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-04-01 - Ubah profil
+|Penyewa / Pemilik Kos / Admin|
+start
+:Isi perubahan profil;
+|PAPIKOS|
+:Cek sesi, field yang diizinkan
+serta keunikan kontak;
+if (Email atau HP berubah?) then ([Ya])
+ :Verifikasi kontak baru;
+else ([Tidak])
+ :Pertahankan kontak terverifikasi;
+endif
+if (Bukti dan data sah?) then ([Ya])
+ :Simpan field yang diizinkan;
+else ([Tidak])
+ :Tolak perubahan; tampilkan alasan;
+endif
+stop
+@enduml

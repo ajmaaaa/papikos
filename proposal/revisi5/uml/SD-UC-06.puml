@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-06 - Kelola pengguna
+actor "Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Lihat daftar; ubah status beserta alasan
+UI -> S : ubahStatusPengguna(id, status, alasan)
+S -> DB ++ : Cek admin aktif dan admin terakhir
+DB --> S -- : Hasil operasi
+alt sah
+  S -> DB ++ : TX: ubah akun; cabut sesi jika nonaktif; audit
+  DB --> S -- : Hasil operasi
+  S --> UI : Status tersimpan; transaksi tetap ada
+else tidak sah
+  S --> UI : Tolak perubahan
+end
+deactivate S
+deactivate UI
+@enduml

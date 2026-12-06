@@ -1,0 +1,104 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-14 - Bayar tagihan
+actor "Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Midtrans" as PAY
+autonumber
+activate UI
+activate S
+U -> UI : Klik Bayar tagihan
+UI -> S : checkout(invoice_id, idempotency_key)
+S -> DB ++ : Lock; cek akses, nominal, hold/sewa, attempt aktif
+DB --> S -- : Hasil operasi
+alt eligible
+  S -> DB ++ : Reuse attempt / simpan order_id unik + nominal
+  DB --> S -- : Hasil operasi
+  S -> PAY ++ : Create Snap token(order_id, gross_amount)
+  PAY --> S -- : token / timeout / error
+  alt token tersedia
+    S -> DB ++ : Simpan token dan masa berlaku
+    DB --> S -- : Hasil operasi
+    S --> UI : Snap token (tanpa ServerKey)
+    UI -> PAY ++ : Buka Snap
+    PAY --> UI -- : Hasil operasi
+    U -> PAY ++ : Pilih metode; lakukan pembayaran
+    PAY --> U -- : Hasil operasi
+    PAY --> UI -- : Callback tampilan (bukan otoritas lunas)
+  else timeout / hasil tidak pasti
+    S -> PAY ++ : Rekonsiliasi order_id; ulang aman bila sesuai kontrak
+    PAY --> S -- : Hasil operasi
+    S --> UI : Diproses; jangan buat attempt ganda
+  end
+else tidak eligible
+  S --> UI : Tolak checkout
+end
+PAY ->> S : Webhook status (asinkron)
+S -> S : Verifikasi signature SHA512; order_id; nominal
+alt tidak sah
+  S --> PAY : Tolak; tanpa efek keuangan
+else sah
+  opt status tidak berurutan / meragukan
+    S -> PAY ++ : GET Status(order_id)
+    PAY --> S -- : Status aktual / 404 sebelum metode dipilih
+  end
+  S -> DB ++ : TX: lock tagihan; simpan event dan deduplikasi
+  DB --> S -- : Hasil operasi
+  alt sukses dan belum dilunasi
+    alt awal dengan hold sudah dilepas
+      S -> DB ++ : Catat penerimaan; kasus refund; tanpa alokasi
+      DB --> S -- : Hasil operasi
+    else hold sah / tagihan bulanan
+      S -> DB ++ : Lunasi; ledger; kuitansi; outbox
+      DB --> S -- : Hasil operasi
+      opt tagihan awal
+        S -> DB ++ : Konversi hold ke alokasi; buat sewa terjadwal/aktif
+        DB --> S -- : Hasil operasi
+      end
+    end
+  else pending
+    S -> DB ++ : Simpan attempt pending; tidak melunasi
+    DB --> S -- : Hasil operasi
+  else deny / failure / expire / cancel
+    S -> DB ++ : Attempt terminal; tagihan tetap belum lunas bila retry sah
+    DB --> S -- : Hasil operasi
+  else refund / reversal
+    S -> DB ++ : Koreksi ledger; kasus tindak lanjut; jangan lepas hunian
+    DB --> S -- : Hasil operasi
+  else duplikat / sukses kedua untuk tagihan lunas
+    S -> DB ++ : Tanpa efek ulang; dana ekstra masuk kasus refund
+    DB --> S -- : Hasil operasi
+  end
+  S -> DB ++ : COMMIT
+  DB --> S -- : Hasil operasi
+  S --> PAY : HTTP 2xx setelah diterima secara persisten
+end
+UI -> S : Ambil status tagihan server
+S -> DB ++ : Ambil status dan kuitansi
+DB --> S -- : Status authoritative
+S --> UI : Lunas / menunggu / gagal / kasus refund
+deactivate S
+deactivate UI
+@enduml

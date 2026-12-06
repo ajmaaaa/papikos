@@ -1,0 +1,298 @@
+{
+  "id": "AD0402",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Penyewa / Pemilik Kos / Admin",
+      "label": "",
+      "x": 587.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Penyewa / Pemilik Kos / Admin",
+      "label": "Isi sandi lama dan sandi baru",
+      "x": 587.0,
+      "y": 486.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Isi sandi lama dan sandi baru"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Cek sesi dan hash sandi lama validasi sandi baru",
+      "x": 1207.0,
+      "y": 738.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Cek sesi dan hash sandi lama validasi",
+        "sandi baru"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Bukti dan data sah?",
+      "x": 1207.0,
+      "y": 1038.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Bukti dan data sah?"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Hash sandi baru; cabut sesi lama",
+      "x": 1207.0,
+      "y": 1334.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Hash sandi baru; cabut sesi lama"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tolak perubahan; tampilkan alasan",
+      "x": 1207.0,
+      "y": 1582.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tolak perubahan; tampilkan alasan"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1207.0,
+      "y": 1842.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 7,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1207.0,
+      "y": 2066.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          587.0,
+          270.0
+        ],
+        [
+          587.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          587.0,
+          518.0
+        ],
+        [
+          587.0,
+          550.0
+        ],
+        [
+          1207.0,
+          550.0
+        ],
+        [
+          1207.0,
+          702.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1207.0,
+          774.0
+        ],
+        [
+          1207.0,
+          958.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          987.0,
+          1038.0
+        ],
+        [
+          112,
+          1038.0
+        ],
+        [
+          112,
+          1270.0
+        ],
+        [
+          1207.0,
+          1270.0
+        ],
+        [
+          1207.0,
+          1302.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 5,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1427.0,
+          1038.0
+        ],
+        [
+          1633,
+          1038.0
+        ],
+        [
+          1633,
+          1518.0
+        ],
+        [
+          1207.0,
+          1518.0
+        ],
+        [
+          1207.0,
+          1550.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 6,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1207.0,
+          1366.0
+        ],
+        [
+          1207.0,
+          1398.0
+        ],
+        [
+          1609,
+          1398.0
+        ],
+        [
+          1609,
+          1790.0
+        ],
+        [
+          1203.0,
+          1790.0
+        ],
+        [
+          1203.0,
+          1826.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 6,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1207.0,
+          1614.0
+        ],
+        [
+          1207.0,
+          1646.0
+        ],
+        [
+          1585,
+          1646.0
+        ],
+        [
+          1585,
+          1766.0
+        ],
+        [
+          1211.0,
+          1766.0
+        ],
+        [
+          1211.0,
+          1826.0
+        ]
+      ]
+    },
+    {
+      "source": 6,
+      "target": 7,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1207.0,
+          1862.0
+        ],
+        [
+          1207.0,
+          2046.0
+        ]
+      ]
+    }
+  ]
+}

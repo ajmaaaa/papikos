@@ -1,0 +1,1169 @@
+{
+  "id": "AD07",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Pemilik Kos",
+      "label": "",
+      "x": 1115.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Pemilik Kos",
+      "label": "Pilih tambah / ubah / nonaktifkan / hapus kos",
+      "x": 1115.0,
+      "y": 490.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Pilih tambah / ubah / nonaktifkan /",
+        "hapus kos"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Periksa sesi dan kepemilikan",
+      "x": 1735.0,
+      "y": 742.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Periksa sesi dan kepemilikan"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Akses sah?",
+      "x": 1735.0,
+      "y": 1038.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Akses sah?"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tolak tindakan",
+      "x": 1735.0,
+      "y": 1334.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tolak tindakan"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Operasi: Tambah / ubah?",
+      "x": 1735.0,
+      "y": 1630.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Operasi: Tambah / ubah?"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "action",
+      "lane": "Pemilik Kos",
+      "label": "Isi data kos, lokasi, tipe kamar, harga dan foto",
+      "x": 1115.0,
+      "y": 1930.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Isi data kos, lokasi, tipe kamar,",
+        "harga dan foto"
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Validasi koordinat, foto, kapasitas terhadap alokasi/hold",
+      "x": 1735.0,
+      "y": 2530.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Validasi koordinat, foto, kapasitas",
+        "terhadap alokasi/hold"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Data sah?",
+      "x": 1735.0,
+      "y": 3430.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Data sah?"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "action",
+      "lane": "Layanan Peta / Media",
+      "label": "Validasi lokasi; simpan foto",
+      "x": 2355.0,
+      "y": 4318.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Validasi lokasi; simpan foto"
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Layanan berhasil?",
+      "x": 1735.0,
+      "y": 5366.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Layanan berhasil?"
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Simpan data dan URL foto perubahan material: menunggu verifikasi",
+      "x": 1735.0,
+      "y": 5666.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Simpan data dan URL foto perubahan",
+        "material: menunggu verifikasi"
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Beritahu admin untuk peninjauan",
+      "x": 1735.0,
+      "y": 6174.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Beritahu admin untuk peninjauan"
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tidak publish; retry dan bersihkan unggahan yatim",
+      "x": 1735.0,
+      "y": 5922.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Tidak publish; retry dan bersihkan",
+        "unggahan yatim"
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tampilkan perbaikan tidak menerbitkan perubahan",
+      "x": 1735.0,
+      "y": 4570.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Tampilkan perbaikan tidak menerbitkan",
+        "perubahan"
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Operasi: Nonaktifkan?",
+      "x": 1735.0,
+      "y": 2230.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Operasi: Nonaktifkan?"
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Sembunyikan listing pertahankan layanan penghuni",
+      "x": 1735.0,
+      "y": 2786.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Sembunyikan listing pertahankan",
+        "layanan penghuni"
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Operasi: Hapus?",
+      "x": 1735.0,
+      "y": 3086.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Operasi: Hapus?"
+      ]
+    },
+    {
+      "id": 22,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Ada transaksi atau hunian berjalan?",
+      "x": 1735.0,
+      "y": 3774.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Ada transaksi atau hunian",
+        "berjalan?"
+      ]
+    },
+    {
+      "id": 23,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tolak penghapusan",
+      "x": 1735.0,
+      "y": 4822.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tolak penghapusan"
+      ]
+    },
+    {
+      "id": 24,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Arsipkan kos; pertahankan riwayat",
+      "x": 1735.0,
+      "y": 5070.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Arsipkan kos; pertahankan riwayat"
+      ]
+    },
+    {
+      "id": 26,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tolak pilihan",
+      "x": 1735.0,
+      "y": 4070.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Tolak pilihan"
+      ]
+    },
+    {
+      "id": 32,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "lines": [],
+      "w": 40,
+      "h": 40,
+      "x": 1735.0,
+      "y": 6578.0
+    },
+    {
+      "id": 33,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "lines": [],
+      "w": 40,
+      "h": 40,
+      "x": 1735.0,
+      "y": 6802.0
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1115.0,
+          270.0
+        ],
+        [
+          1115.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1115.0,
+          526.0
+        ],
+        [
+          1115.0,
+          558.0
+        ],
+        [
+          1735.0,
+          558.0
+        ],
+        [
+          1735.0,
+          710.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          774.0
+        ],
+        [
+          1735.0,
+          958.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 4,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          1038.0
+        ],
+        [
+          3333,
+          1038.0
+        ],
+        [
+          3333,
+          1270.0
+        ],
+        [
+          1735.0,
+          1270.0
+        ],
+        [
+          1735.0,
+          1302.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          1366.0
+        ],
+        [
+          1735.0,
+          1398.0
+        ],
+        [
+          3309,
+          1398.0
+        ],
+        [
+          3309,
+          6526.0
+        ],
+        [
+          1707.0,
+          6526.0
+        ],
+        [
+          1707.0,
+          6586.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 7,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          1038.0
+        ],
+        [
+          160,
+          1038.0
+        ],
+        [
+          160,
+          1518.0
+        ],
+        [
+          1735.0,
+          1518.0
+        ],
+        [
+          1735.0,
+          1550.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          1630.0
+        ],
+        [
+          184,
+          1630.0
+        ],
+        [
+          184,
+          1862.0
+        ],
+        [
+          1115.0,
+          1862.0
+        ],
+        [
+          1115.0,
+          1894.0
+        ]
+      ]
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1115.0,
+          1966.0
+        ],
+        [
+          1115.0,
+          1998.0
+        ],
+        [
+          3237,
+          1998.0
+        ],
+        [
+          3237,
+          2462.0
+        ],
+        [
+          1735.0,
+          2462.0
+        ],
+        [
+          1735.0,
+          2494.0
+        ]
+      ]
+    },
+    {
+      "source": 9,
+      "target": 10,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          2566.0
+        ],
+        [
+          1735.0,
+          2598.0
+        ],
+        [
+          3213,
+          2598.0
+        ],
+        [
+          3213,
+          3318.0
+        ],
+        [
+          1735.0,
+          3318.0
+        ],
+        [
+          1735.0,
+          3350.0
+        ]
+      ]
+    },
+    {
+      "source": 10,
+      "target": 11,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          3430.0
+        ],
+        [
+          256,
+          3430.0
+        ],
+        [
+          256,
+          4254.0
+        ],
+        [
+          2355.0,
+          4254.0
+        ],
+        [
+          2355.0,
+          4286.0
+        ]
+      ]
+    },
+    {
+      "source": 11,
+      "target": 12,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          2355.0,
+          4350.0
+        ],
+        [
+          2355.0,
+          4382.0
+        ],
+        [
+          3165,
+          4382.0
+        ],
+        [
+          3165,
+          5254.0
+        ],
+        [
+          1735.0,
+          5254.0
+        ],
+        [
+          1735.0,
+          5286.0
+        ]
+      ]
+    },
+    {
+      "source": 12,
+      "target": 13,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          5366.0
+        ],
+        [
+          304,
+          5366.0
+        ],
+        [
+          304,
+          5598.0
+        ],
+        [
+          1735.0,
+          5598.0
+        ],
+        [
+          1735.0,
+          5630.0
+        ]
+      ]
+    },
+    {
+      "source": 13,
+      "target": 14,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          5702.0
+        ],
+        [
+          1735.0,
+          5734.0
+        ],
+        [
+          3117,
+          5734.0
+        ],
+        [
+          3117,
+          6110.0
+        ],
+        [
+          1735.0,
+          6110.0
+        ],
+        [
+          1735.0,
+          6142.0
+        ]
+      ]
+    },
+    {
+      "source": 12,
+      "target": 15,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          5366.0
+        ],
+        [
+          3093,
+          5366.0
+        ],
+        [
+          3093,
+          5854.0
+        ],
+        [
+          1735.0,
+          5854.0
+        ],
+        [
+          1735.0,
+          5886.0
+        ]
+      ]
+    },
+    {
+      "source": 14,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          6206.0
+        ],
+        [
+          1735.0,
+          6238.0
+        ],
+        [
+          3069,
+          6238.0
+        ],
+        [
+          3069,
+          6502.0
+        ],
+        [
+          1715.0,
+          6502.0
+        ],
+        [
+          1715.0,
+          6578.0
+        ]
+      ]
+    },
+    {
+      "source": 15,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          5958.0
+        ],
+        [
+          1735.0,
+          5990.0
+        ],
+        [
+          3045,
+          5990.0
+        ],
+        [
+          3045,
+          6478.0
+        ],
+        [
+          1723.0,
+          6478.0
+        ],
+        [
+          1723.0,
+          6570.0
+        ]
+      ]
+    },
+    {
+      "source": 10,
+      "target": 17,
+      "guard": "Tidak / layanan gagal",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          3430.0
+        ],
+        [
+          3021,
+          3430.0
+        ],
+        [
+          3021,
+          4502.0
+        ],
+        [
+          1735.0,
+          4502.0
+        ],
+        [
+          1735.0,
+          4534.0
+        ]
+      ]
+    },
+    {
+      "source": 17,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          4606.0
+        ],
+        [
+          1735.0,
+          4638.0
+        ],
+        [
+          2997,
+          4638.0
+        ],
+        [
+          2997,
+          6454.0
+        ],
+        [
+          1731.0,
+          6454.0
+        ],
+        [
+          1731.0,
+          6562.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 19,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          1630.0
+        ],
+        [
+          2973,
+          1630.0
+        ],
+        [
+          2973,
+          2118.0
+        ],
+        [
+          1735.0,
+          2118.0
+        ],
+        [
+          1735.0,
+          2150.0
+        ]
+      ]
+    },
+    {
+      "source": 19,
+      "target": 20,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          2230.0
+        ],
+        [
+          496,
+          2230.0
+        ],
+        [
+          496,
+          2718.0
+        ],
+        [
+          1735.0,
+          2718.0
+        ],
+        [
+          1735.0,
+          2750.0
+        ]
+      ]
+    },
+    {
+      "source": 19,
+      "target": 21,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          2230.0
+        ],
+        [
+          2925,
+          2230.0
+        ],
+        [
+          2925,
+          2974.0
+        ],
+        [
+          1735.0,
+          2974.0
+        ],
+        [
+          1735.0,
+          3006.0
+        ]
+      ]
+    },
+    {
+      "source": 21,
+      "target": 22,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          3086.0
+        ],
+        [
+          544,
+          3086.0
+        ],
+        [
+          544,
+          3662.0
+        ],
+        [
+          1735.0,
+          3662.0
+        ],
+        [
+          1735.0,
+          3694.0
+        ]
+      ]
+    },
+    {
+      "source": 22,
+      "target": 23,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1515.0,
+          3774.0
+        ],
+        [
+          568,
+          3774.0
+        ],
+        [
+          568,
+          4758.0
+        ],
+        [
+          1735.0,
+          4758.0
+        ],
+        [
+          1735.0,
+          4790.0
+        ]
+      ]
+    },
+    {
+      "source": 22,
+      "target": 24,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          3774.0
+        ],
+        [
+          2853,
+          3774.0
+        ],
+        [
+          2853,
+          5006.0
+        ],
+        [
+          1735.0,
+          5006.0
+        ],
+        [
+          1735.0,
+          5038.0
+        ]
+      ]
+    },
+    {
+      "source": 23,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          4854.0
+        ],
+        [
+          1735.0,
+          4886.0
+        ],
+        [
+          2829,
+          4886.0
+        ],
+        [
+          2829,
+          6430.0
+        ],
+        [
+          1739.0,
+          6430.0
+        ],
+        [
+          1739.0,
+          6562.0
+        ]
+      ]
+    },
+    {
+      "source": 24,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          5102.0
+        ],
+        [
+          1735.0,
+          5134.0
+        ],
+        [
+          2805,
+          5134.0
+        ],
+        [
+          2805,
+          6406.0
+        ],
+        [
+          1747.0,
+          6406.0
+        ],
+        [
+          1747.0,
+          6570.0
+        ]
+      ]
+    },
+    {
+      "source": 21,
+      "target": 26,
+      "guard": "Pilihan tidak sah",
+      "side": "right",
+      "points": [
+        [
+          1955.0,
+          3086.0
+        ],
+        [
+          2781,
+          3086.0
+        ],
+        [
+          2781,
+          4006.0
+        ],
+        [
+          1735.0,
+          4006.0
+        ],
+        [
+          1735.0,
+          4038.0
+        ]
+      ]
+    },
+    {
+      "source": 26,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          4102.0
+        ],
+        [
+          1735.0,
+          4134.0
+        ],
+        [
+          2757,
+          4134.0
+        ],
+        [
+          2757,
+          6382.0
+        ],
+        [
+          1755.0,
+          6382.0
+        ],
+        [
+          1755.0,
+          6578.0
+        ]
+      ]
+    },
+    {
+      "source": 20,
+      "target": 32,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          2822.0
+        ],
+        [
+          1735.0,
+          2854.0
+        ],
+        [
+          2733,
+          2854.0
+        ],
+        [
+          2733,
+          6358.0
+        ],
+        [
+          1763.0,
+          6358.0
+        ],
+        [
+          1763.0,
+          6586.0
+        ]
+      ]
+    },
+    {
+      "source": 32,
+      "target": 33,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1735.0,
+          6598.0
+        ],
+        [
+          1735.0,
+          6782.0
+        ]
+      ]
+    }
+  ]
+}

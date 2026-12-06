@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-05 - Reset kata sandi
+actor "Pengunjung" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Pesan" as MAIL
+autonumber
+activate UI
+activate S
+U -> UI : Masukkan email
+UI -> S : mintaReset(email)
+S -> DB ++ : Cari akun
+DB --> S -- : Ditemukan / tidak
+opt akun ditemukan
+ S -> DB ++ : Simpan hash token dan tenggat
+ DB --> S -- : Token tersimpan
+ S -> MAIL ++ : Kirim tautan reset
+ MAIL --> S -- : Status pengiriman
+end
+S --> UI : Respons umum
+UI --> U : Petunjuk permintaan reset
+U -> UI : Buka tautan; isi sandi baru
+UI -> S : Reset kata sandi(data)
+S -> DB ++ : Cek hash token, tenggat\ndan status sekali pakai
+DB --> S -- : Hasil validasi
+alt bukti dan data sah
+ S -> DB ++ : Hash sandi; konsumsi token\ncabut sesi lama
+ DB --> S -- : Perubahan tersimpan
+ S --> UI : Berhasil
+else bukti atau data tidak sah
+ S --> UI : Tolak perubahan
+end
+UI --> U : Tampilkan hasil
+deactivate S
+deactivate UI
+@enduml

@@ -1,0 +1,74 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Activity Diagram UC-05
+Cari dan lihat kos
+end title
+|Pengunjung atau Penyewa|
+start
+:Isi kata kunci, filter\ndan urutan pencarian;
+|PAPIKOS|
+if (Urutkan menurut jarak?) then ([Ya])
+  |Pengunjung atau Penyewa|
+  :Izinkan geolokasi atau\npilih titik acuan;
+  |PAPIKOS|
+  :Hitung jarak garis lurus;
+endif
+:Cari hanya kos terverifikasi,\nterlihat dan tidak diarsipkan;
+if (Ada hasil?) then ([Ya])
+  |Pengunjung atau Penyewa|
+  :Lihat daftar hasil;
+  if (Memilih kos?) then ([Ya])
+    |PAPIKOS|
+    :Cek ulang visibilitas;\ntampilkan detail dan ulasan terlihat;
+    :Tampilkan peta bila tersedia;\nalamat tetap ada jika peta gagal;
+  else ([Tidak])
+    :Kembali ke daftar atau ubah kriteria;
+  endif
+else ([Tidak])
+  :Tampilkan hasil kosong;
+endif
+stop
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-01 - Daftar akun
+|Pengunjung|
+start
+:Isi data diri, NIK, peran
+setujui penggunaan data;
+|PAPIKOS|
+:Validasi format dan keunikan
+hash kata sandi;
+if (Data valid dan unik?) then ([Ya])
+else ([Tidak])
+  :Tampilkan kesalahan;
+  stop
+endif
+:Simpan akun tertunda;
+|Layanan Identitas|
+:Verifikasi NIK dan nama;
+|PAPIKOS|
+if (Identitas sesuai?) then ([Ya])
+else ([Tidak / timeout])
+  :Akun tetap tertunda
+minta perbaikan / coba ulang;
+  stop
+endif
+:Buat OTP berumur terbatas;
+|Gateway OTP|
+:Kirim OTP ke nomor HP;
+|Pengunjung|
+:Masukkan OTP;
+|PAPIKOS|
+if (OTP valid dan belum\ndipakai?) then ([Ya])
+  :Aktifkan akun secara atomik
+konsumsi OTP;
+else ([Tidak])
+  :Tolak aktivasi; tawarkan input
+atau kirim ulang terbatas;
+endif
+stop
+@enduml

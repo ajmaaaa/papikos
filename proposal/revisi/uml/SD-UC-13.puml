@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-13 — Ajukan keluar kos
+actor "Penyewa" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Ajukan tanggal keluar dan alasan
+UI -> S : ajukanKeluar(lease_id, tanggal, alasan)
+S -> DB : Cek penghuni, sewa aktif, pengajuan berjalan
+alt sah
+  S -> DB : TX: pengajuan menunggu; pengecualian H-30 bila perlu
+  S -> DB : Outbox pemilik; alokasi dan tagihan tidak dilepas
+  S --> UI : Pengajuan terkirim; menunggu keputusan
+else tidak sah / duplikat
+  S --> UI : Tolak / tampilkan pengajuan yang ada
+end
+@enduml

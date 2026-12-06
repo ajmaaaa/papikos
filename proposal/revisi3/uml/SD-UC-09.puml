@@ -1,0 +1,79 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-09
+Lihat notifikasi
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Worker Internal" as JOB
+participant "Layanan Pesan" as MSG
+autonumber
+U -> UI ++ : Buka pusat notifikasi
+UI -> S ++ : daftarNotifikasi(sesi)
+S -> DB ++ : Ambil notifikasi milik penerima
+DB -->> S -- : Daftar / kosong
+S -->> UI -- : Daftar sudah atau belum dibaca
+UI -->> U -- : Tampilkan daftar
+opt pengguna membuka notifikasi
+  U -> UI ++ : Pilih notifikasi
+  UI -> S ++ : tandaiBaca(id)
+  S -> DB ++ : Cek penerima; update baca; cek objek tujuan
+  DB -->> S -- : Dibaca / akses ditolak
+  S -->> UI -- : Hasil
+  UI -->> U -- : Tampilkan hasil
+end
+== Pengiriman latar belakang ==
+JOB -> S ++ : prosesOutboxCommitted()
+S -> DB ++ : Upsert notifikasi unik penerima dan event
+DB -->> S -- : Tersimpan
+S -> MSG ++ : Kirim salinan melalui kanal yang dikonfigurasi
+MSG -->> S -- : Terkirim / gagal / belum pasti
+S -> DB ++ : Simpan hasil kanal; retry tanpa mengulang transaksi
+DB -->> S -- : Tersimpan
+S -->> JOB -- : Notifikasi aplikasi tetap tersedia
+@enduml

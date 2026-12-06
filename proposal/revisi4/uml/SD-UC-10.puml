@@ -1,0 +1,54 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-10 - Cari dan lihat kos
+actor "Pengunjung / Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Layanan Peta" as MAP
+autonumber
+activate UI
+activate S
+U -> UI : Cari/filter/sort kos
+opt urutkan jarak
+  UI -> U : Minta izin geolokasi / pilih titik acuan
+  U --> UI : Koordinat / titik acuan jika izin ditolak
+end
+UI -> S : telusur(kriteria, titik_acuan)
+S -> DB ++ : Query kos sah + kapasitas + rating terlihat
+DB --> S -- : Hasil; koordinat tersimpan
+S -> S : Haversine bila ada acuan; urutkan hasil
+S --> UI : Daftar / hasil kosong
+opt pengguna memilih kos
+  U -> UI : Buka detail
+  UI -> S : detailKos(id)
+  S -> DB ++ : Cek publik; ambil tipe, foto, ulasan terlihat
+  DB --> S -- : Detail / tidak lagi tersedia
+  S --> UI : Detail atau hentikan akses publik
+  UI -> MAP ++ : Minta peta dengan koordinat publik
+  MAP --> UI -- : Peta / gagal
+  UI -> UI : Jika gagal, tetap tampilkan alamat dan koordinat
+end
+deactivate S
+deactivate UI
+@enduml

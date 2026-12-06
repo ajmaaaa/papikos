@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-18 - Lihat riwayat dan laporan
+|Pengguna|
+start
+:Buka riwayat/laporan; pilih periode;
+|PAPIKOS|
+:Tentukan lingkup Penyewa / Pemilik / Admin;
+:Ambil riwayat dan agregasi ledger
+pisahkan sewa, deposit, komisi dan pencairan;
+:Tampilkan data / keadaan kosong;
+|Pengguna|
+if (Minta ekspor?) then ([Ya])
+  |PAPIKOS|
+  :Validasi akses ulang; buat PDF/Excel
+dengan filter dan lingkup yang sama;
+  :Sediakan unduhan aman;
+endif
+stop
+@enduml

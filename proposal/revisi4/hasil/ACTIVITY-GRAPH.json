@@ -1,0 +1,7043 @@
+[
+  {
+    "id": "UC-01",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengunjung",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Isi data diri, NIK, peran setujui penggunaan data",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Isi data diri, NIK, peran setujui",
+          "penggunaan data"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi format dan keunikan hash kata sandi",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi format dan keunikan hash kata",
+          "sandi"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Data valid dan unik?",
+        "x": 1200.0,
+        "y": 630,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Data valid dan unik?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan kesalahan",
+        "x": 1238.0,
+        "y": 880,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan kesalahan"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1170,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan akun tertunda",
+        "x": 1200.0,
+        "y": 1296,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan akun tertunda"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "Layanan Identitas",
+        "label": "Verifikasi NIK dan nama",
+        "x": 2250.0,
+        "y": 1460,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Verifikasi NIK dan nama"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Identitas sesuai?",
+        "x": 1200.0,
+        "y": 1624,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Identitas sesuai?"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Akun tetap tertunda minta perbaikan / coba ulang",
+        "x": 1238.0,
+        "y": 1874,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Akun tetap tertunda minta perbaikan /",
+          "coba ulang"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 2046,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2172,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Buat OTP berumur terbatas",
+        "x": 1200.0,
+        "y": 2298,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buat OTP berumur terbatas"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "action",
+        "lane": "Gateway OTP",
+        "label": "Kirim OTP ke nomor HP",
+        "x": 2900.0,
+        "y": 2462,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kirim OTP ke nomor HP"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Masukkan OTP",
+        "x": 350.0,
+        "y": 2626,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Masukkan OTP"
+        ]
+      },
+      {
+        "id": 16,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "OTP valid dan belum dipakai?",
+        "x": 1200.0,
+        "y": 2790,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "OTP valid dan belum dipakai?"
+        ]
+      },
+      {
+        "id": 17,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Aktifkan akun secara atomik konsumsi OTP",
+        "x": 1238.0,
+        "y": 3040,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Aktifkan akun secara atomik konsumsi",
+          "OTP"
+        ]
+      },
+      {
+        "id": 18,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak aktivasi; tawarkan input atau kirim ulang terbatas",
+        "x": 1238.0,
+        "y": 3212,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tolak aktivasi; tawarkan input atau",
+          "kirim ulang terbatas"
+        ]
+      },
+      {
+        "id": 19,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 3384,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 20,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 3510,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "Tidak / timeout",
+        "side": "right"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 12,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 15,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 16,
+        "target": 17,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 16,
+        "target": 18,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 17,
+        "target": 19,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 18,
+        "target": 19,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 19,
+        "target": 20,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-02",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengguna",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengguna",
+        "label": "Masukkan email/HP dan kata sandi",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Masukkan email/HP dan kata sandi"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek batas percobaan verifikasi hash dan status akun",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek batas percobaan verifikasi hash",
+          "dan status akun"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Kredensial valid dan akun aktif?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Kredensial valid dan akun",
+          "aktif?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Rotasi ID sesi; simpan sesi",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Rotasi ID sesi; simpan sesi"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Arahkan ke dasbor sesuai peran",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Arahkan ke dasbor sesuai peran"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat percobaan; tampilkan pesan umum; kunci bila batas tercapai",
+        "x": 1238.0,
+        "y": 1200,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Catat percobaan; tampilkan pesan umum;",
+          "kunci bila batas tercapai"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1372,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1498,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-03",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengguna",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengguna",
+        "label": "Pilih Keluar",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih Keluar"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cabut sesi bila masih ada hapus cookie",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Cabut sesi bila masih ada hapus cookie"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan halaman publik",
+        "x": 1200.0,
+        "y": 614,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan halaman publik"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 778,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-04",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa / Pemilik Kos / Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa / Pemilik Kos / Admin",
+        "label": "Isi perubahan profil",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Isi perubahan profil"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek sesi, field yang diizinkan serta keunikan kontak",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek sesi, field yang diizinkan serta",
+          "keunikan kontak"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Email atau HP berubah?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Email atau HP berubah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Verifikasi kontak baru",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Verifikasi kontak baru"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Pertahankan kontak terverifikasi",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pertahankan kontak terverifikasi"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1200,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Bukti dan data sah?",
+        "x": 1200.0,
+        "y": 1326,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Bukti dan data sah?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan field yang diizinkan",
+        "x": 1238.0,
+        "y": 1576,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan field yang diizinkan"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak perubahan; tampilkan alasan",
+        "x": 1238.0,
+        "y": 1740,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak perubahan; tampilkan alasan"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1904,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 11,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2030,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 7,
+        "target": 9,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 8,
+        "target": 10,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-05",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa / Pemilik Kos / Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa / Pemilik Kos / Admin",
+        "label": "Isi sandi lama dan sandi baru",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Isi sandi lama dan sandi baru"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek sesi dan hash sandi lama validasi sandi baru",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek sesi dan hash sandi lama validasi",
+          "sandi baru"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Bukti dan data sah?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Bukti dan data sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Hash sandi baru; cabut sesi lama",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Hash sandi baru; cabut sesi lama"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak perubahan; tampilkan alasan",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak perubahan; tampilkan alasan"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1200,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1326,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-06",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengunjung",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Masukkan email akun",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Masukkan email akun"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan respons umum",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan respons umum"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Akun ditemukan?",
+        "x": 1200.0,
+        "y": 614,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Akun ditemukan?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Buat token sekali pakai",
+        "x": 1238.0,
+        "y": 864,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buat token sekali pakai"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "Layanan Pesan",
+        "label": "Kirim tautan reset",
+        "x": 2250.0,
+        "y": 1028,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kirim tautan reset"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Buka tautan; isi sandi baru",
+        "x": 350.0,
+        "y": 1192,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buka tautan; isi sandi baru"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Akhiri permintaan tanpa token",
+        "x": 350.0,
+        "y": 1356,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Akhiri permintaan tanpa token"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "Pengunjung",
+        "label": "",
+        "x": 350.0,
+        "y": 1520,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 9,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1646,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek hash token, tenggat dan status sekali pakai",
+        "x": 1200.0,
+        "y": 1772,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek hash token, tenggat dan status",
+          "sekali pakai"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Bukti dan data sah?",
+        "x": 1200.0,
+        "y": 1944,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Bukti dan data sah?"
+        ]
+      },
+      {
+        "id": 12,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Hash sandi; konsumsi token cabut sesi lama",
+        "x": 1238.0,
+        "y": 2194,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Hash sandi; konsumsi token cabut sesi",
+          "lama"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak perubahan; tampilkan alasan",
+        "x": 1238.0,
+        "y": 2366,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak perubahan; tampilkan alasan"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2530,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 15,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2656,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 7,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 11,
+        "target": 13,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 12,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-07",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Lihat pengguna; pilih akun ubah aktif/nonaktif dan isi alasan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Lihat pengguna; pilih akun ubah",
+          "aktif/nonaktif dan isi alasan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi kewenangan dan perlindungan admin terakhir",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi kewenangan dan perlindungan",
+          "admin terakhir"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Perubahan diizinkan?",
+        "x": 1200.0,
+        "y": 630,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Perubahan diizinkan?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan status dan audit",
+        "x": 1238.0,
+        "y": 880,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan status dan audit"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Jika nonaktif, cabut sesi pertahankan transaksi dan hunian",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Jika nonaktif, cabut sesi pertahankan",
+          "transaksi dan hunian"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak perubahan",
+        "x": 1238.0,
+        "y": 1216,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak perubahan"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1380,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1506,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-08",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pemilik Kos",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Pilih tambah / ubah / nonaktifkan / hapus kos",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Pilih tambah / ubah / nonaktifkan /",
+          "hapus kos"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Periksa sesi dan kepemilikan",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Periksa sesi dan kepemilikan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Akses sah?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Akses sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak tindakan",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak tindakan"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1162,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Operasi: Tambah / ubah?",
+        "x": 1200.0,
+        "y": 1288,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Operasi: Tambah / ubah?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Isi data kos, lokasi, tipe kamar, harga dan foto",
+        "x": 350.0,
+        "y": 1538,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Isi data kos, lokasi, tipe kamar,",
+          "harga dan foto"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi koordinat, foto, kapasitas terhadap alokasi/hold",
+        "x": 1238.0,
+        "y": 1710,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi koordinat, foto, kapasitas",
+          "terhadap alokasi/hold"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Data sah?",
+        "x": 1238.0,
+        "y": 1882,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Data sah?"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "action",
+        "lane": "Layanan Peta / Media",
+        "label": "Validasi lokasi; simpan foto",
+        "x": 2250.0,
+        "y": 2132,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Validasi lokasi; simpan foto"
+        ]
+      },
+      {
+        "id": 12,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Layanan berhasil?",
+        "x": 1276.0,
+        "y": 2296,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Layanan berhasil?"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan data dan URL foto perubahan material: menunggu verifikasi",
+        "x": 1314.0,
+        "y": 2546,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan data dan URL foto perubahan",
+          "material: menunggu verifikasi"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Beritahu admin untuk peninjauan",
+        "x": 1314.0,
+        "y": 2718,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Beritahu admin untuk peninjauan"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tidak publish; retry dan bersihkan unggahan yatim",
+        "x": 1314.0,
+        "y": 2882,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tidak publish; retry dan bersihkan",
+          "unggahan yatim"
+        ]
+      },
+      {
+        "id": 16,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 3054,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 17,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan perbaikan tidak menerbitkan perubahan",
+        "x": 1276.0,
+        "y": 3180,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tampilkan perbaikan tidak menerbitkan",
+          "perubahan"
+        ]
+      },
+      {
+        "id": 18,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 3352,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 19,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Operasi: Nonaktifkan?",
+        "x": 1238.0,
+        "y": 3478,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Operasi: Nonaktifkan?"
+        ]
+      },
+      {
+        "id": 20,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Sembunyikan listing pertahankan layanan penghuni",
+        "x": 1276.0,
+        "y": 3728,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Sembunyikan listing pertahankan",
+          "layanan penghuni"
+        ]
+      },
+      {
+        "id": 21,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Operasi: Hapus?",
+        "x": 1276.0,
+        "y": 3900,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Operasi: Hapus?"
+        ]
+      },
+      {
+        "id": 22,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Ada transaksi atau hunian berjalan?",
+        "x": 1314.0,
+        "y": 4150,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Ada transaksi atau hunian",
+          "berjalan?"
+        ]
+      },
+      {
+        "id": 23,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak penghapusan",
+        "x": 1352.0,
+        "y": 4400,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak penghapusan"
+        ]
+      },
+      {
+        "id": 24,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Arsipkan kos; pertahankan riwayat",
+        "x": 1352.0,
+        "y": 4564,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Arsipkan kos; pertahankan riwayat"
+        ]
+      },
+      {
+        "id": 25,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 4728,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 26,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pilihan",
+        "x": 1314.0,
+        "y": 4854,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pilihan"
+        ]
+      },
+      {
+        "id": 27,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 5018,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 28,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 5144,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 29,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 5270,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 30,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 5396,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 31,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 5522,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 12,
+        "target": 15,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 14,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 15,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 17,
+        "guard": "Tidak / layanan gagal",
+        "side": "right"
+      },
+      {
+        "source": 16,
+        "target": 18,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 17,
+        "target": 18,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 19,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 19,
+        "target": 20,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 19,
+        "target": 21,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 21,
+        "target": 22,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 22,
+        "target": 23,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 22,
+        "target": 24,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 23,
+        "target": 25,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 24,
+        "target": 25,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 21,
+        "target": 26,
+        "guard": "Pilihan tidak sah",
+        "side": "right"
+      },
+      {
+        "source": 26,
+        "target": 27,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 25,
+        "target": 28,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 20,
+        "target": 29,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 28,
+        "target": 29,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 18,
+        "target": 30,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 29,
+        "target": 30,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 30,
+        "target": 31,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-09",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Buka antrean; tinjau data, lokasi, tipe kamar dan foto",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka antrean; tinjau data, lokasi,",
+          "tipe kamar dan foto"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Pilih keputusan dan alasan",
+        "x": 350.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih keputusan dan alasan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek status serta versi data",
+        "x": 1200.0,
+        "y": 622,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Cek status serta versi data"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Keputusan sah?",
+        "x": 1200.0,
+        "y": 786,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Keputusan sah?"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Disetujui?",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Disetujui?"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Status terverifikasi tayang jika visibilitas aktif",
+        "x": 1276.0,
+        "y": 1286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Status terverifikasi tayang jika",
+          "visibilitas aktif"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Status ditolak; simpan alasan",
+        "x": 1276.0,
+        "y": 1458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Status ditolak; simpan alasan"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1622,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 9,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Audit; kirim hasil kepada pemilik",
+        "x": 1238.0,
+        "y": 1748,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Audit; kirim hasil kepada pemilik"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak keputusan; muat ulang data",
+        "x": 1238.0,
+        "y": 1912,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak keputusan; muat ulang data"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2076,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2202,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 6,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 10,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 9,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-10",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengunjung / Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Buka penelusuran; isi kata kunci, filter dan pengurutan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka penelusuran; isi kata kunci,",
+          "filter dan pengurutan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Urutkan jarak?",
+        "x": 1200.0,
+        "y": 458,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Urutkan jarak?"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Izinkan geolokasi atau pilih titik acuan",
+        "x": 350.0,
+        "y": 708,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Izinkan geolokasi atau pilih titik",
+          "acuan"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Hitung jarak Haversine dari koordinat tersimpan",
+        "x": 1238.0,
+        "y": 880,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Hitung jarak Haversine dari koordinat",
+          "tersimpan"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1052,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Ambil hanya kos publik yang sah terapkan filter dan pengurutan",
+        "x": 1200.0,
+        "y": 1178,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Ambil hanya kos publik yang sah",
+          "terapkan filter dan pengurutan"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Ada hasil?",
+        "x": 1200.0,
+        "y": 1350,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Ada hasil?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Lihat daftar; pilih kos atau ubah kriteria pencarian",
+        "x": 350.0,
+        "y": 1600,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Lihat daftar; pilih kos atau ubah",
+          "kriteria pencarian"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Memilih kos?",
+        "x": 1238.0,
+        "y": 1772,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Memilih kos?"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek listing masih publik tampilkan detail dan rating terlihat",
+        "x": 1276.0,
+        "y": 2022,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek listing masih publik tampilkan",
+          "detail dan rating terlihat"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "action",
+        "lane": "Layanan Peta",
+        "label": "Sajikan peta lokasi bila tersedia",
+        "x": 2250.0,
+        "y": 2194,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Sajikan peta lokasi bila tersedia"
+        ]
+      },
+      {
+        "id": 12,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kembali ke pencarian dengan kriteria baru",
+        "x": 1276.0,
+        "y": 2358,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Kembali ke pencarian dengan kriteria",
+          "baru"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 2530,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 14,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan hasil kosong tawarkan ubah kriteria",
+        "x": 1238.0,
+        "y": 2656,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tampilkan hasil kosong tawarkan ubah",
+          "kriteria"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2828,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 16,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2954,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 5,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 12,
+        "guard": "Ubah kriteria",
+        "side": "right"
+      },
+      {
+        "source": 11,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 14,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 13,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 15,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-11",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Buka detail; pilih tipe kamar, tanggal mulai, dan catatan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka detail; pilih tipe kamar, tanggal",
+          "mulai, dan catatan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Kirim pengajuan",
+        "x": 350.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kirim pengajuan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi akun, listing, tanggal cek kapasitas saat ini",
+        "x": 1200.0,
+        "y": 622,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi akun, listing, tanggal cek",
+          "kapasitas saat ini"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Pengajuan sah?",
+        "x": 1200.0,
+        "y": 794,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Pengajuan sah?"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan menunggu_konfirmasi snapshot harga, deposit, tenggat",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan menunggu_konfirmasi snapshot",
+          "harga, deposit, tenggat"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kirim notifikasi pemilik tampilkan kode pengajuan",
+        "x": 1238.0,
+        "y": 1216,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Kirim notifikasi pemilik tampilkan",
+          "kode pengajuan"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak; tampilkan alasan",
+        "x": 1238.0,
+        "y": 1388,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak; tampilkan alasan"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1552,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 9,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1678,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 7,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 6,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-12",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pemilik Kos",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Buka pengajuan; tinjau penyewa pilih terima / tolak",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka pengajuan; tinjau penyewa pilih",
+          "terima / tolak"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek kepemilikan, status dan tenggat",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Cek kepemilikan, status dan tenggat"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Masih dapat ditanggapi?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Masih dapat ditanggapi?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Terima?",
+        "x": 1238.0,
+        "y": 872,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Terima?"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kunci kapasitas tipe kamar cek ulang alokasi dan hold",
+        "x": 1276.0,
+        "y": 1122,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Kunci kapasitas tipe kamar cek ulang",
+          "alokasi dan hold"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Kapasitas tersedia?",
+        "x": 1276.0,
+        "y": 1294,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Kapasitas tersedia?"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: buat hold dan tagihan awal status dikonfirmasi; simpan outbox",
+        "x": 1314.0,
+        "y": 1544,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: buat hold dan tagihan awal status",
+          "dikonfirmasi; simpan outbox"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak konfirmasi; kapasitas habis",
+        "x": 1314.0,
+        "y": 1716,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak konfirmasi; kapasitas habis"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 1880,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan ditolak beserta alasan simpan outbox",
+        "x": 1276.0,
+        "y": 2006,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan ditolak beserta alasan simpan",
+          "outbox"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 2178,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak aksi; kedaluwarsakan jika waktunya",
+        "x": 1238.0,
+        "y": 2304,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tolak aksi; kedaluwarsakan jika",
+          "waktunya"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2476,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 14,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kirim hasil setelah commit",
+        "x": 1200.0,
+        "y": 2602,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kirim hasil setelah commit"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2766,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 8,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 7,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 10,
+        "guard": "Tolak",
+        "side": "right"
+      },
+      {
+        "source": 9,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 12,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 11,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-13",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Pilih pemesanan; konfirmasi pembatalan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih pemesanan; konfirmasi pembatalan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kunci status dan cek kepemilikan",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kunci status dan cek kepemilikan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Belum dibayar dan dapat dibatalkan?",
+        "x": 1200.0,
+        "y": 614,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Belum dibayar dan dapat",
+          "dibatalkan?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Blok pembuatan pembayaran baru status pembatalan_diproses",
+        "x": 1238.0,
+        "y": 864,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Blok pembuatan pembayaran baru status",
+          "pembatalan_diproses"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Ada transaksi gateway?",
+        "x": 1238.0,
+        "y": 1036,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Ada transaksi gateway?"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "Midtrans",
+        "label": "Cek status; cancel/expire transaksi yang masih dapat ditutup",
+        "x": 2250.0,
+        "y": 1286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek status; cancel/expire transaksi",
+          "yang masih dapat ditutup"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Sudah sukses atau status tidak pasti?",
+        "x": 1276.0,
+        "y": 1458,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Sudah sukses atau status tidak",
+          "pasti?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Sukses: tolak batal dan proses pembayaran tidak pasti: pertahankan hold, rekonsiliasi",
+        "x": 1314.0,
+        "y": 1708,
+        "w": 340,
+        "h": 96,
+        "lines": [
+          "Sukses: tolak batal dan proses",
+          "pembayaran tidak pasti: pertahankan",
+          "hold, rekonsiliasi"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 1904,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 10,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 2030,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 11,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 2156,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: dibatalkan; tutup tagihan lepas hold; simpan notifikasi",
+        "x": 1238.0,
+        "y": 2282,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: dibatalkan; tutup tagihan lepas",
+          "hold; simpan notifikasi"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pembatalan",
+        "x": 1238.0,
+        "y": 2454,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pembatalan"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2618,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 15,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2744,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 10,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 11,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 13,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 12,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-14",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Buka tagihan; klik Bayar",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buka tagihan; klik Bayar"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi pemilik, status, nominal kunci tagihan dan attempt aktif",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi pemilik, status, nominal",
+          "kunci tagihan dan attempt aktif"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tagihan dan alokasi sah?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tagihan dan alokasi sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Gunakan attempt aktif atau simpan order_id baru sebelum API",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Gunakan attempt aktif atau simpan",
+          "order_id baru sebelum API"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pembayaran baru",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pembayaran baru"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1208,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1334,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "Midtrans",
+        "label": "Buat token Snap / lanjut transaksi",
+        "x": 2250.0,
+        "y": 1460,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buat token Snap / lanjut transaksi"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Token tersedia?",
+        "x": 1200.0,
+        "y": 1624,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Token tersedia?"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Rekonsiliasi order_id; jangan buat transaksi ganda",
+        "x": 1238.0,
+        "y": 1874,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Rekonsiliasi order_id; jangan buat",
+          "transaksi ganda"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 2046,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2172,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Buka Snap; pilih metode selesaikan pembayaran",
+        "x": 350.0,
+        "y": 2298,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka Snap; pilih metode selesaikan",
+          "pembayaran"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "action",
+        "lane": "Midtrans",
+        "label": "Proses pembayaran; kirim webhook status ke server",
+        "x": 2250.0,
+        "y": 2470,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Proses pembayaran; kirim webhook",
+          "status ke server"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Verifikasi signature, order_id, nominal dan status aktual",
+        "x": 1200.0,
+        "y": 2642,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Verifikasi signature, order_id,",
+          "nominal dan status aktual"
+        ]
+      },
+      {
+        "id": 16,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Event sah dan belum diterapkan?",
+        "x": 1200.0,
+        "y": 2814,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Event sah dan belum diterapkan?"
+        ]
+      },
+      {
+        "id": 17,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Status aktual: Sukses?",
+        "x": 1238.0,
+        "y": 3064,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Status aktual: Sukses?"
+        ]
+      },
+      {
+        "id": 18,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tagihan awal dan hold sudah dilepas?",
+        "x": 1276.0,
+        "y": 3314,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tagihan awal dan hold sudah",
+          "dilepas?"
+        ]
+      },
+      {
+        "id": 19,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat dana diterima; kasus refund jangan membuat alokasi baru",
+        "x": 1314.0,
+        "y": 3564,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Catat dana diterima; kasus refund",
+          "jangan membuat alokasi baru"
+        ]
+      },
+      {
+        "id": 20,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: lunasi tagihan; kuitansi ledger sewa/deposit/komisi; outbox",
+        "x": 1314.0,
+        "y": 3736,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: lunasi tagihan; kuitansi ledger",
+          "sewa/deposit/komisi; outbox"
+        ]
+      },
+      {
+        "id": 21,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Awal: ubah hold menjadi alokasi sewa terjadwal / aktif sesuai tanggal",
+        "x": 1314.0,
+        "y": 3908,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Awal: ubah hold menjadi alokasi sewa",
+          "terjadwal / aktif sesuai tanggal"
+        ]
+      },
+      {
+        "id": 22,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 4080,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 23,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Status aktual: Pending?",
+        "x": 1276.0,
+        "y": 4206,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Status aktual: Pending?"
+        ]
+      },
+      {
+        "id": 24,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan menunggu tagihan belum lunas",
+        "x": 1314.0,
+        "y": 4456,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan menunggu tagihan belum lunas"
+        ]
+      },
+      {
+        "id": 25,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Status aktual: Gagal / expire / cancel?",
+        "x": 1314.0,
+        "y": 4620,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Status aktual: Gagal / expire /",
+          "cancel?"
+        ]
+      },
+      {
+        "id": 26,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat attempt terminal; retry jika sah lepas hold hanya lewat rekonsiliasi",
+        "x": 1352.0,
+        "y": 4870,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Catat attempt terminal; retry jika sah",
+          "lepas hold hanya lewat rekonsiliasi"
+        ]
+      },
+      {
+        "id": 27,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Status aktual: Refund / reversal?",
+        "x": 1352.0,
+        "y": 5042,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Status aktual: Refund /",
+          "reversal?"
+        ]
+      },
+      {
+        "id": 28,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat koreksi ledger antrekan penanganan tanpa melepas hunian",
+        "x": 1390.0,
+        "y": 5292,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Catat koreksi ledger antrekan",
+          "penanganan tanpa melepas hunian"
+        ]
+      },
+      {
+        "id": 29,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pilihan",
+        "x": 1390.0,
+        "y": 5464,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pilihan"
+        ]
+      },
+      {
+        "id": 30,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1390.0,
+        "y": 5628,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 31,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1352.0,
+        "y": 5754,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 32,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 5880,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 33,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 6006,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 34,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 6132,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 35,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak event palsu abaikan efek duplikat",
+        "x": 1238.0,
+        "y": 6258,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tolak event palsu abaikan efek",
+          "duplikat"
+        ]
+      },
+      {
+        "id": 36,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 6430,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 37,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "UI mengambil status dari server notifikasi dikirim setelah commit",
+        "x": 1200.0,
+        "y": 6556,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "UI mengambil status dari server",
+          "notifikasi dikirim setelah commit"
+        ]
+      },
+      {
+        "id": 38,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 6728,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "Timeout / gagal",
+        "side": "right"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 12,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 14,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 15,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 16,
+        "target": 17,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 17,
+        "target": 18,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 18,
+        "target": 19,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 18,
+        "target": 20,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 20,
+        "target": 21,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 19,
+        "target": 22,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 21,
+        "target": 22,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 17,
+        "target": 23,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 23,
+        "target": 24,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 23,
+        "target": 25,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 25,
+        "target": 26,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 25,
+        "target": 27,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 27,
+        "target": 28,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 27,
+        "target": 29,
+        "guard": "Pilihan tidak sah",
+        "side": "right"
+      },
+      {
+        "source": 29,
+        "target": 30,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 28,
+        "target": 31,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 26,
+        "target": 32,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 31,
+        "target": 32,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 24,
+        "target": 33,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 32,
+        "target": 33,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 22,
+        "target": 34,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 33,
+        "target": 34,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 16,
+        "target": 35,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 34,
+        "target": 36,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 35,
+        "target": 36,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 36,
+        "target": 37,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 37,
+        "target": 38,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-15",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Pilih sewa; isi tanggal keluar dan alasan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Pilih sewa; isi tanggal keluar dan",
+          "alasan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek kepemilikan, sewa aktif, dan tidak ada pengajuan berjalan",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek kepemilikan, sewa aktif, dan tidak",
+          "ada pengajuan berjalan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Pengajuan sah?",
+        "x": 1200.0,
+        "y": 630,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Pengajuan sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan pengajuan; tandai pengecualian jika kurang H-30",
+        "x": 1238.0,
+        "y": 880,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan pengajuan; tandai pengecualian",
+          "jika kurang H-30"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kirim ke pemilik hunian dan kamar tetap dialokasikan",
+        "x": 1238.0,
+        "y": 1052,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Kirim ke pemilik hunian dan kamar",
+          "tetap dialokasikan"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak / tampilkan pengajuan sebelumnya",
+        "x": 1238.0,
+        "y": 1224,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak / tampilkan pengajuan sebelumnya"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1388,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1514,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-16",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pemilik Kos",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Buka penghuni; pilih tindakan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buka penghuni; pilih tindakan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek kepemilikan dan status sewa",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Cek kepemilikan dan status sewa"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Akses sah?",
+        "x": 1200.0,
+        "y": 614,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Akses sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak tindakan",
+        "x": 1238.0,
+        "y": 864,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak tindakan"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1028,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1154,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tindakan: Keputusan pengajuan keluar?",
+        "x": 1200.0,
+        "y": 1280,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tindakan: Keputusan pengajuan",
+          "keluar?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Terima / tolak; setujui pengecualian H-30 jika diperlukan",
+        "x": 350.0,
+        "y": 1530,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Terima / tolak; setujui pengecualian",
+          "H-30 jika diperlukan"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan keputusan dan tanggal efektif kamar tetap dialokasikan",
+        "x": 1238.0,
+        "y": 1702,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan keputusan dan tanggal efektif",
+          "kamar tetap dialokasikan"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tindakan: Tindak lanjut tunggakan?",
+        "x": 1238.0,
+        "y": 1874,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tindakan: Tindak lanjut",
+          "tunggakan?"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek tagihan terlambat dan ambang pemutusan yang disepakati",
+        "x": 1276.0,
+        "y": 2124,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek tagihan terlambat dan ambang",
+          "pemutusan yang disepakati"
+        ]
+      },
+      {
+        "id": 12,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Kirim peringatan / jadwalkan pemutusan beralasan",
+        "x": 350.0,
+        "y": 2296,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Kirim peringatan / jadwalkan pemutusan",
+          "beralasan"
+        ]
+      },
+      {
+        "id": 13,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan tindakan jika sah kamar tetap dialokasikan",
+        "x": 1276.0,
+        "y": 2468,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan tindakan jika sah kamar tetap",
+          "dialokasikan"
+        ]
+      },
+      {
+        "id": 14,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tindakan: Konfirmasi keluar efektif?",
+        "x": 1276.0,
+        "y": 2640,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tindakan: Konfirmasi keluar",
+          "efektif?"
+        ]
+      },
+      {
+        "id": 15,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Konfirmasi penghuni sudah keluar periksa kondisi kamar",
+        "x": 350.0,
+        "y": 2890,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Konfirmasi penghuni sudah keluar",
+          "periksa kondisi kamar"
+        ]
+      },
+      {
+        "id": 16,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Tanggal efektif dan keluar fisik sah?",
+        "x": 1314.0,
+        "y": 3062,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Tanggal efektif dan keluar",
+          "fisik sah?"
+        ]
+      },
+      {
+        "id": 17,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: sewa selesai; lepas alokasi stop periode tagihan setelah akhir",
+        "x": 1352.0,
+        "y": 3312,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: sewa selesai; lepas alokasi stop",
+          "periode tagihan setelah akhir"
+        ]
+      },
+      {
+        "id": 18,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Ada deposit diterima?",
+        "x": 1352.0,
+        "y": 3484,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Ada deposit diterima?"
+        ]
+      },
+      {
+        "id": 19,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Isi nominal kembali, potongan dan alasan",
+        "x": 350.0,
+        "y": 3734,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Isi nominal kembali, potongan dan",
+          "alasan"
+        ]
+      },
+      {
+        "id": 20,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Total dan alasan sah?",
+        "x": 1390.0,
+        "y": 3906,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Total dan alasan sah?"
+        ]
+      },
+      {
+        "id": 21,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Nominal kembali lebih dari nol?",
+        "x": 1428.0,
+        "y": 4156,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Nominal kembali lebih dari nol?"
+        ]
+      },
+      {
+        "id": 22,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan keputusan menunggu_transfer",
+        "x": 1466.0,
+        "y": 4406,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan keputusan menunggu_transfer"
+        ]
+      },
+      {
+        "id": 23,
+        "kind": "action",
+        "lane": "Pemilik Kos",
+        "label": "Lakukan transfer dan catat bukti",
+        "x": 350.0,
+        "y": 4570,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Lakukan transfer dan catat bukti"
+        ]
+      },
+      {
+        "id": 24,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat hasil nyata dan notifikasi",
+        "x": 1466.0,
+        "y": 4734,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Catat hasil nyata dan notifikasi"
+        ]
+      },
+      {
+        "id": 25,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat selesai_tanpa_transfer dengan alasan potongan; notifikasi",
+        "x": 1466.0,
+        "y": 4898,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Catat selesai_tanpa_transfer dengan",
+          "alasan potongan; notifikasi"
+        ]
+      },
+      {
+        "id": 26,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1428.0,
+        "y": 5070,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 27,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak keputusan; minta perbaikan",
+        "x": 1428.0,
+        "y": 5196,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak keputusan; minta perbaikan"
+        ]
+      },
+      {
+        "id": 28,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1390.0,
+        "y": 5360,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 29,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tidak ada pengembalian deposit",
+        "x": 1390.0,
+        "y": 5486,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tidak ada pengembalian deposit"
+        ]
+      },
+      {
+        "id": 30,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1352.0,
+        "y": 5650,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 31,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak penyelesaian dini",
+        "x": 1352.0,
+        "y": 5776,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak penyelesaian dini"
+        ]
+      },
+      {
+        "id": 32,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 5940,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 33,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pilihan",
+        "x": 1314.0,
+        "y": 6066,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pilihan"
+        ]
+      },
+      {
+        "id": 34,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1314.0,
+        "y": 6230,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 35,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1276.0,
+        "y": 6356,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 36,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 6482,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 37,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 6608,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 38,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 6734,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 10,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 12,
+        "target": 13,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 14,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 14,
+        "target": 15,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 15,
+        "target": 16,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 16,
+        "target": 17,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 17,
+        "target": 18,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 18,
+        "target": 19,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 19,
+        "target": 20,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 20,
+        "target": 21,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 21,
+        "target": 22,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 22,
+        "target": 23,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 23,
+        "target": 24,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 21,
+        "target": 25,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 24,
+        "target": 26,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 25,
+        "target": 26,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 20,
+        "target": 27,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 26,
+        "target": 28,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 27,
+        "target": 28,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 18,
+        "target": 29,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 28,
+        "target": 30,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 29,
+        "target": 30,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 16,
+        "target": 31,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 30,
+        "target": 32,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 31,
+        "target": 32,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 14,
+        "target": 33,
+        "guard": "Pilihan tidak sah",
+        "side": "right"
+      },
+      {
+        "source": 33,
+        "target": 34,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 32,
+        "target": 35,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 13,
+        "target": 36,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 35,
+        "target": 36,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 37,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 36,
+        "target": 37,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 37,
+        "target": 38,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-17",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengguna",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengguna",
+        "label": "Buka pusat notifikasi",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buka pusat notifikasi"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Ambil notifikasi penerima sendiri",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Ambil notifikasi penerima sendiri"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan daftar atau keadaan kosong",
+        "x": 1200.0,
+        "y": 614,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan daftar atau keadaan kosong"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "Pengguna",
+        "label": "Pilih notifikasi untuk dibaca",
+        "x": 350.0,
+        "y": 778,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih notifikasi untuk dibaca"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi penerima; tandai dibaca validasi akses objek tujuan",
+        "x": 1200.0,
+        "y": 942,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi penerima; tandai dibaca",
+          "validasi akses objek tujuan"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1114,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-18",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengguna",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengguna",
+        "label": "Buka riwayat/laporan; pilih periode",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buka riwayat/laporan; pilih periode"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tentukan lingkup Penyewa / Pemilik / Admin",
+        "x": 1200.0,
+        "y": 450,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tentukan lingkup Penyewa / Pemilik /",
+          "Admin"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Ambil riwayat dan agregasi ledger pisahkan sewa, deposit, komisi dan pencairan",
+        "x": 1200.0,
+        "y": 622,
+        "w": 340,
+        "h": 96,
+        "lines": [
+          "Ambil riwayat dan agregasi ledger",
+          "pisahkan sewa, deposit, komisi dan",
+          "pencairan"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan data / keadaan kosong",
+        "x": 1200.0,
+        "y": 818,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan data / keadaan kosong"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "decision",
+        "lane": "Pengguna",
+        "label": "Minta ekspor?",
+        "x": 350.0,
+        "y": 982,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Minta ekspor?"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi akses ulang; buat PDF/Excel dengan filter dan lingkup yang sama",
+        "x": 1238.0,
+        "y": 1232,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Validasi akses ulang; buat PDF/Excel",
+          "dengan filter dan lingkup yang sama"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Sediakan unduhan aman",
+        "x": 1238.0,
+        "y": 1404,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Sediakan unduhan aman"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1568,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 9,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1694,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 8,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-19",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa",
+        "label": "Buka riwayat sewa selesai isi rating dan teks ulasan",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka riwayat sewa selesai isi rating",
+          "dan teks ulasan"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek kepemilikan, selesai, rating 1-5 dan keunikan sewa",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek kepemilikan, selesai, rating 1-5",
+          "dan keunikan sewa"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Ulasan sah?",
+        "x": 1200.0,
+        "y": 630,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Ulasan sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan ulasan; hitung rating dari ulasan yang terlihat",
+        "x": 1238.0,
+        "y": 880,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan ulasan; hitung rating dari",
+          "ulasan yang terlihat"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan konfirmasi",
+        "x": 1238.0,
+        "y": 1052,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan konfirmasi"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak dan jelaskan alasan",
+        "x": 1238.0,
+        "y": 1216,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak dan jelaskan alasan"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1380,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1506,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-20",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Tinjau ulasan dan konteks pilih sembunyikan/hapus logis",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tinjau ulasan dan konteks pilih",
+          "sembunyikan/hapus logis"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Isi alasan moderasi",
+        "x": 350.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Isi alasan moderasi"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Keputusan dan versi sah?",
+        "x": 1200.0,
+        "y": 622,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Keputusan dan versi sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: ubah status; audit hitung ulang rating terlihat",
+        "x": 1238.0,
+        "y": 872,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: ubah status; audit hitung ulang",
+          "rating terlihat"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Konfirmasi hasil moderasi",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Konfirmasi hasil moderasi"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak; minta alasan / muat ulang",
+        "x": 1238.0,
+        "y": 1208,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak; minta alasan / muat ulang"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1372,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1498,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 6,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-21",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Penyewa / Pemilik Kos",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Penyewa / Pemilik Kos",
+        "label": "Pilih transaksi; isi pengaduan dan bukti",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Pilih transaksi; isi pengaduan dan",
+          "bukti"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek pengaju pihak transaksi validasi keterangan dan berkas",
+        "x": 1200.0,
+        "y": 458,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek pengaju pihak transaksi validasi",
+          "keterangan dan berkas"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Pengaduan sah?",
+        "x": 1200.0,
+        "y": 630,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Pengaduan sah?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "Penyimpanan Media",
+        "label": "Simpan bukti privat",
+        "x": 2250.0,
+        "y": 880,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Simpan bukti privat"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Unggah berhasil?",
+        "x": 1238.0,
+        "y": 1044,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Unggah berhasil?"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "TX: simpan diproses dan referensi bukti outbox admin dan pengaju",
+        "x": 1276.0,
+        "y": 1294,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "TX: simpan diproses dan referensi",
+          "bukti outbox admin dan pengaju"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan nomor pengaduan",
+        "x": 1276.0,
+        "y": 1466,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tampilkan nomor pengaduan"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak finalisasi; tawarkan retry",
+        "x": 1276.0,
+        "y": 1630,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak finalisasi; tawarkan retry"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1238.0,
+        "y": 1794,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tolak pengajuan",
+        "x": 1238.0,
+        "y": 1920,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Tolak pengajuan"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2084,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2210,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 8,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 7,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 10,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 9,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-22",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Admin",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Buka pengaduan; tinjau bukti dan transaksi",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Buka pengaduan; tinjau bukti dan",
+          "transaksi"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Minta klarifikasi kedua pihak",
+        "x": 350.0,
+        "y": 458,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Minta klarifikasi kedua pihak"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "Pihak Terkait",
+        "label": "Berikan tanggapan / belum merespons",
+        "x": 1000.0,
+        "y": 622,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Berikan tanggapan / belum merespons"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "decision",
+        "lane": "Admin",
+        "label": "Bukti cukup untuk keputusan?",
+        "x": 350.0,
+        "y": 786,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Bukti cukup untuk keputusan?"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "Admin",
+        "label": "Tentukan selesai atau ditolak isi hasil, alasan dan tindak lanjut",
+        "x": 350.0,
+        "y": 1036,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tentukan selesai atau ditolak isi",
+          "hasil, alasan dan tindak lanjut"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek versi; simpan keputusan dan audit notifikasi pengaju dan pihak terkait",
+        "x": 1888.0,
+        "y": 1208,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Cek versi; simpan keputusan dan audit",
+          "notifikasi pengaju dan pihak terkait"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Jika perlu refund: buka kasus keuangan terpisah; jangan tandai sudah dibayar",
+        "x": 1888.0,
+        "y": 1380,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Jika perlu refund: buka kasus keuangan",
+          "terpisah; jangan tandai sudah dibayar"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Simpan klarifikasi; status tetap diproses",
+        "x": 1888.0,
+        "y": 1552,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Simpan klarifikasi; status tetap",
+          "diproses"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1850.0,
+        "y": 1724,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 10,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1850.0,
+        "y": 1850,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 8,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 7,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 9,
+        "target": 10,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-23",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 550.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Terima NIK dan nama",
+        "x": 550.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Terima NIK dan nama"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Layanan Identitas",
+        "label": "Periksa kecocokan",
+        "x": 1600.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Periksa kecocokan"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Identitas sesuai?",
+        "x": 550.0,
+        "y": 614,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Identitas sesuai?"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat verifikasi sah",
+        "x": 588.0,
+        "y": 864,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Catat verifikasi sah"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Catat hasil gagal; akun tetap tertunda",
+        "x": 588.0,
+        "y": 1028,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Catat hasil gagal; akun tetap tertunda"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 550.0,
+        "y": 1192,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Kembalikan hasil ke registrasi",
+        "x": 550.0,
+        "y": 1318,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kembalikan hasil ke registrasi"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 550.0,
+        "y": 1482,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "guard": "Tidak / gagal",
+        "side": "right"
+      },
+      {
+        "source": 4,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-24",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Buat hash OTP dan tenggat",
+        "x": 1200.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Buat hash OTP dan tenggat"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "action",
+        "lane": "Gateway OTP",
+        "label": "Kirim kode ke HP",
+        "x": 2250.0,
+        "y": 450,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Kirim kode ke HP"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "Pengunjung",
+        "label": "Masukkan kode",
+        "x": 350.0,
+        "y": 614,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Masukkan kode"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Cek hash, waktu dan percobaan",
+        "x": 1200.0,
+        "y": 778,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Cek hash, waktu dan percobaan"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "OTP sah?",
+        "x": 1200.0,
+        "y": 942,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "OTP sah?"
+        ]
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Konsumsi OTP; kembalikan hasil sah",
+        "x": 1238.0,
+        "y": 1192,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Konsumsi OTP; kembalikan hasil sah"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tetap tertunda; tawarkan coba ulang terbatas",
+        "x": 1238.0,
+        "y": 1356,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tetap tertunda; tawarkan coba ulang",
+          "terbatas"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1528,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 9,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1654,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 3,
+        "target": 4,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 5,
+        "target": 7,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 6,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  },
+  {
+    "id": "UC-25",
+    "nodes": [
+      {
+        "id": 0,
+        "kind": "start",
+        "lane": "Pengunjung / Penyewa",
+        "label": "",
+        "x": 350.0,
+        "y": 160,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 1,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Pilih urutan jarak",
+        "x": 350.0,
+        "y": 286,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih urutan jarak"
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "decision",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Izinkan geolokasi?",
+        "x": 350.0,
+        "y": 450,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Izinkan geolokasi?"
+        ]
+      },
+      {
+        "id": 3,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Berikan koordinat perangkat",
+        "x": 350.0,
+        "y": 700,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Berikan koordinat perangkat"
+        ]
+      },
+      {
+        "id": 4,
+        "kind": "action",
+        "lane": "Pengunjung / Penyewa",
+        "label": "Pilih titik acuan manual",
+        "x": 350.0,
+        "y": 864,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Pilih titik acuan manual"
+        ]
+      },
+      {
+        "id": 5,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 1028,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 6,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Validasi titik acuan",
+        "x": 1200.0,
+        "y": 1154,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Validasi titik acuan"
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "decision",
+        "lane": "PAPIKOS",
+        "label": "Koordinat sah?",
+        "x": 1200.0,
+        "y": 1318,
+        "w": 500,
+        "h": 150,
+        "lines": [
+          "Koordinat sah?"
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Hitung jarak Haversine; urutkan kos",
+        "x": 1238.0,
+        "y": 1568,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Hitung jarak Haversine; urutkan kos"
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Tampilkan kilometer dan label jarak garis lurus",
+        "x": 1238.0,
+        "y": 1732,
+        "w": 340,
+        "h": 72,
+        "lines": [
+          "Tampilkan kilometer dan label jarak",
+          "garis lurus"
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "action",
+        "lane": "PAPIKOS",
+        "label": "Minta titik acuan sah",
+        "x": 1238.0,
+        "y": 1904,
+        "w": 340,
+        "h": 64,
+        "lines": [
+          "Minta titik acuan sah"
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "merge",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2068,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      },
+      {
+        "id": 12,
+        "kind": "stop",
+        "lane": "PAPIKOS",
+        "label": "",
+        "x": 1200.0,
+        "y": 2194,
+        "w": 26,
+        "h": 26,
+        "lines": []
+      }
+    ],
+    "edges": [
+      {
+        "source": 0,
+        "target": 1,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 1,
+        "target": 2,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 2,
+        "target": 3,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 2,
+        "target": 4,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 4,
+        "target": 5,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 5,
+        "target": 6,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 8,
+        "guard": "Ya",
+        "side": "left"
+      },
+      {
+        "source": 8,
+        "target": 9,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 7,
+        "target": 10,
+        "guard": "Tidak",
+        "side": "right"
+      },
+      {
+        "source": 9,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 10,
+        "target": 11,
+        "guard": "",
+        "side": "bottom"
+      },
+      {
+        "source": 11,
+        "target": 12,
+        "guard": "",
+        "side": "bottom"
+      }
+    ]
+  }
+]

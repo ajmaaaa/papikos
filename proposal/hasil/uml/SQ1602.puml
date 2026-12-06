@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram SQ1602 - Moderasi ulasan
+actor "Admin" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Tinjau ulasan; kirim keputusan dan alasan
+UI -> S : moderasi(id, versi, status, alasan)
+S -> DB ++ : Cek admin, versi dan keberadaan ulasan
+DB --> S -- : Hasil operasi
+alt sah dan alasan ada
+  S -> DB ++ : TX: update status; audit; refresh agregat terlihat
+  DB --> S -- : Hasil operasi
+  S --> UI : Moderasi selesai
+else tidak sah
+  S --> UI : Tolak / muat ulang
+end
+deactivate S
+deactivate UI
+@enduml

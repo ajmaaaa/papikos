@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Sequence Diagram UC-11 - Ajukan pemesanan
+actor "Penyewa" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+autonumber
+activate UI
+activate S
+U -> UI : Ajukan tipe dan tanggal mulai
+UI -> S : ajukan(data, idempotency_key)
+S -> DB ++ : Cek akun aktif, listing sah, tanggal dan kapasitas
+DB --> S -- : Hasil operasi
+alt sah
+  S -> DB ++ : TX: simpan menunggu_konfirmasi + snapshot + deadline
+  DB --> S -- : booking_id baru / hasil request sebelumnya
+  S -> DB ++ : Outbox pemilik unik per event
+  DB --> S -- : Hasil operasi
+  S --> UI : Kode pengajuan; belum ditagih / belum ditahan
+else tidak sah
+  S --> UI : Tolak; pilih tipe / kos lain
+end
+deactivate S
+deactivate UI
+@enduml

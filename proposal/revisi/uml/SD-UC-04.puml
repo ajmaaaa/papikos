@@ -1,0 +1,74 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-04 — Kelola profil dan kata sandi
+actor "Penyewa / Pemilik Kos / Admin / Pengunjung" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Layanan Pesan" as MAIL
+autonumber
+U -> UI : Pilih operasi akun
+UI -> S : permintaan operasi
+alt ubah profil dengan sesi aktif
+  S -> DB : Cek hak akses dan keunikan kontak
+  opt kontak berubah
+    S -> MAIL : Kirim verifikasi email / rute gateway HP
+    S --> UI : Tunggu bukti verifikasi kontak baru
+    U -> UI : Masukkan bukti verifikasi
+    UI -> S : verifikasiKontak(bukti)
+    S -> DB : Validasi bukti sebelum mengganti kontak
+  end
+  S -> DB : Simpan hanya field yang diizinkan jika valid
+  S --> UI : Hasil perubahan / kesalahan
+else ganti kata sandi dengan sesi aktif
+  S -> DB : Ambil hash; verifikasi sandi lama
+  alt valid
+    S -> DB : TX: simpan hash baru; cabut sesi lama
+    S --> UI : Sandi berubah; masuk kembali
+  else tidak valid
+    S --> UI : Tolak perubahan
+  end
+else reset tanpa sesi
+  S -> DB : Cari akun; buat hash token jika ada
+  S -> MAIL : Kirim tautan hanya jika akun ditemukan
+  S --> UI : Respons umum tanpa membocorkan akun
+  U -> UI : Buka tautan; kirim sandi baru
+  UI -> S : reset(token, sandi_baru)
+  S -> DB : Cek hash token, waktu, status sekali pakai
+  alt token dan sandi valid
+    S -> DB : TX: hash sandi; konsumsi token; cabut sesi
+    S --> UI : Reset berhasil; masuk kembali
+  else tidak valid
+    S --> UI : Tolak reset
+  end
+end
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-19 - Beri ulasan
+|Penyewa|
+start
+:Buka riwayat sewa selesai
+isi rating dan teks ulasan;
+|PAPIKOS|
+:Cek kepemilikan, selesai,
+rating 1-5 dan keunikan sewa;
+if (Ulasan sah?) then ([Ya])
+  :Simpan ulasan; hitung rating
+dari ulasan yang terlihat;
+  :Tampilkan konfirmasi;
+else ([Tidak])
+  :Tolak dan jelaskan alasan;
+endif
+stop
+@enduml

@@ -1,0 +1,50 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Activity Diagram UC-05 - Reset kata sandi
+|Pengunjung|
+start
+:Masukkan email akun;
+|PAPIKOS|
+:Tampilkan respons umum;
+if (Akun ditemukan?) then ([Ya])
+ :Buat token sekali pakai;
+ |Layanan Pesan|
+ :Kirim tautan reset;
+ |Pengunjung|
+ :Buka tautan; isi sandi baru;
+else ([Tidak])
+ :Akhiri permintaan tanpa token;
+ stop
+endif
+|PAPIKOS|
+|PAPIKOS|
+:Cek hash token, tenggat
+dan status sekali pakai;
+if (Bukti dan data sah?) then ([Ya])
+ :Hash sandi; konsumsi token
+cabut sesi lama;
+else ([Tidak])
+ :Tolak perubahan; tampilkan alasan;
+endif
+stop
+@enduml

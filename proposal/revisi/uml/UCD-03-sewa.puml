@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title Use Case — Pemesanan, pembayaran dan hunian
+left to right direction
+actor "Pemilik Kos" as A0
+actor "Penyewa" as A1
+rectangle "PAPIKOS — Pemesanan, pembayaran dan hunian" {
+usecase "UC-09\nAjukan pemesanan" as C09
+usecase "UC-10\nTanggapi pemesanan" as C10
+usecase "UC-11\nBatalkan pemesanan" as C11
+usecase "UC-12\nBayar tagihan" as C12
+usecase "UC-13\nAjukan keluar kos" as C13
+usecase "UC-14\nKelola penghuni dan deposit" as C14
+}
+A1 -- C09
+A0 -- C10
+A1 -- C11
+A1 -- C12
+A1 -- C13
+A0 -- C14
+actor "Midtrans" as X0
+C11 -- X0
+C12 -- X0
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-09 — Ajukan pemesanan
+actor "Penyewa" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+autonumber
+U -> UI : Ajukan tipe dan tanggal mulai
+UI -> S : ajukan(data, idempotency_key)
+S -> DB : Cek akun aktif, listing sah, tanggal dan kapasitas
+alt sah
+  S -> DB : TX: simpan menunggu_konfirmasi + snapshot + deadline
+  DB --> S : booking_id baru / hasil request sebelumnya
+  S -> DB : Outbox pemilik unik per event
+  S --> UI : Kode pengajuan; belum ditagih / belum ditahan
+else tidak sah
+  S --> UI : Tolak; pilih tipe / kos lain
+end
+@enduml

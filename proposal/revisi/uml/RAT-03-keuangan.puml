@@ -1,0 +1,116 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title RAT — 03 keuangan
+hide circle
+skinparam linetype ortho
+entity "buku_besar" as buku_besar {
+  * id : INTEGER <<PK>>
+  * percobaan_id : INTEGER <<FK>>
+  * event_key : TEXT
+  * akun : TEXT
+  * debit : INTEGER
+  * kredit : INTEGER
+}
+entity "deposit" as deposit {
+  * id : INTEGER <<PK>>
+  * sewa_id : INTEGER <<FK>>
+  * nominal_diterima : INTEGER
+}
+entity "kasus_refund" as kasus_refund {
+  * id : INTEGER <<PK>>
+  * percobaan_id : INTEGER <<FK>>
+  * alasan : TEXT
+  * nominal : INTEGER
+  * status : TEXT
+   reference : TEXT
+}
+entity "pencairan" as pencairan {
+  * id : INTEGER <<PK>>
+  * pemilik_id : INTEGER <<FK>>
+  * percobaan_id : INTEGER <<FK>>
+  * nominal : INTEGER
+   reference : TEXT
+  * status : TEXT
+   paid_at : TEXT
+}
+entity "pengembalian_deposit" as pengembalian_deposit {
+  * id : INTEGER <<PK>>
+  * deposit_id : INTEGER <<FK>>
+  * nominal_kembali : INTEGER
+  * nominal_potongan : INTEGER
+   alasan_potongan : TEXT
+  * status : TEXT
+   bukti_privat : TEXT
+   transferred_at : TEXT
+}
+entity "pengguna" as pengguna {
+  * id : INTEGER <<PK>>
+  * nama : TEXT
+  * email : TEXT
+  * hp : TEXT
+  * password_hash : TEXT
+  * peran : TEXT
+  * status : TEXT
+   nik_ciphertext : TEXT
+   nik_lookup_hash : TEXT
+  * created_at : TEXT
+}
+entity "percobaan_pembayaran" as percobaan_pembayaran {
+  * id : INTEGER <<PK>>
+  * tagihan_id : INTEGER <<FK>>
+  * order_id : TEXT
+  * idempotency_key : TEXT
+  * nominal : INTEGER
+  * status : TEXT
+   gateway_transaction_id : TEXT
+   snap_token : TEXT
+  * expires_at : TEXT
+  * needs_reconciliation : INTEGER
+}
+entity "sewa" as sewa {
+  * id : INTEGER <<PK>>
+  * pemesanan_id : INTEGER <<FK>>
+  * status : TEXT
+  * tanggal_mulai : TEXT
+   tanggal_akhir_disepakati : TEXT
+   tanggal_keluar_aktual : TEXT
+   alasan_akhir : TEXT
+  * ambang_tunggakan_hari : INTEGER
+}
+percobaan_pembayaran ||--o{ buku_besar : percobaan_id
+sewa ||--o| deposit : sewa_id
+percobaan_pembayaran ||--o{ kasus_refund : percobaan_id
+percobaan_pembayaran ||--o{ pencairan : percobaan_id
+pengguna ||--o{ pencairan : pemilik_id
+deposit ||--o| pengembalian_deposit : deposit_id
+@enduml

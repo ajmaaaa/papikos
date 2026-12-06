@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title AUTO-02 — Aktivasi, tagihan bulanan dan tunggakan
+|Penjadwal Internal|
+start
+:Pilih sewa terjadwal / aktif;
+|Sistem|
+if (Terjadwal dan tanggal mulai tiba?) then (Ya)
+  :TX: aktifkan sekali
+alokasi tetap satu, tidak ditambah lagi;
+endif
+if (Sewa berjalan dan periode dapat ditagih?) then (Ya)
+  :Buat tagihan bulanan unik per periode
+belum membuat transaksi gateway;
+  :Antre pengingat H-3, H-1, H
+keterlambatan ditandai dari due_at;
+else (Tidak)
+  :Lewati; jangan tagih periode setelah akhir;
+endif
+:Tagihan terdahulu belum lunas
+tetap menjadi kewajiban;
+stop
+@enduml

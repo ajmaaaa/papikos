@@ -1,0 +1,86 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam roundcorner 0
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam conditionStyle InsideDiamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneBorderColor black
+skinparam swimlaneTitleBackgroundColor white
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBorderColor black
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 300
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+hide footbox
+<style>
+activityDiagram {
+ activity {
+  RoundCorner 14
+ }
+}
+</style>
+title
+Sequence Diagram UC-06
+Kelola pemesanan
+end title
+actor "Pengguna" as U
+participant "Antarmuka Web" as UI
+participant "Layanan PAPIKOS" as S
+participant "Basis Data" as DB
+participant "Midtrans" as PAY
+autonumber
+U -> UI ++ : Kirim tindakan pemesanan
+UI -> S ++ : prosesPemesanan(operasi, data)
+S -> DB ++ : Cek peran, kepemilikan, status dan tenggat
+DB -->> S -- : Hasil pemeriksaan
+alt pengajuan penyewa valid
+  S -> DB ++ : Simpan menunggu konfirmasi dan snapshot; tanpa hold
+  DB -->> S -- : Pemesanan baru / hasil request idempoten
+else tanggapan pemilik
+  alt menerima sebelum tenggat
+    S -> DB ++ : Lock tipe; hitung ulang kapasitas; buat hold dan tagihan
+    DB -->> S -- : Commit dikonfirmasi / konflik kapasitas
+  else menolak atau lewat tenggat
+    S -> DB ++ : Simpan alasan penolakan / status kedaluwarsa
+    DB -->> S -- : Hasil
+  end
+else pembatalan penyewa eligible
+  S -> DB ++ : Blok attempt baru; simpan pembatalan diproses
+  DB -->> S -- : Status tersimpan
+  opt ada attempt gateway
+    S -> PAY ++ : Ambil status; tutup transaksi bila sah
+    PAY -->> S -- : Sukses / belum dibayar / tidak pasti
+  end
+  S -> DB ++ : Terapkan hasil; lepas hold hanya jika pasti unpaid
+  DB -->> S -- : Batal final / ditolak / tetap rekonsiliasi
+else tidak memenuhi prasyarat
+  S -> S : Tolak tindakan tanpa perubahan bisnis
+end
+S -> DB ++ : Simpan outbox hasil yang belum dikirim
+DB -->> S -- : Hasil penyimpanan
+S -->> UI -- : Status pemesanan dari server
+UI -->> U -- : Tampilkan status dan alasan
+@enduml

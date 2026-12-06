@@ -1,0 +1,521 @@
+{
+  "id": "AD19",
+  "nodes": [
+    {
+      "id": 0,
+      "kind": "start",
+      "lane": "Pengunjung / Penyewa",
+      "label": "",
+      "x": 731.0,
+      "y": 250.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 1,
+      "kind": "action",
+      "lane": "Pengunjung / Penyewa",
+      "label": "Pilih urutan jarak",
+      "x": 731.0,
+      "y": 486.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Pilih urutan jarak"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "decision",
+      "lane": "Pengunjung / Penyewa",
+      "label": "Izinkan geolokasi?",
+      "x": 731.0,
+      "y": 782.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Izinkan geolokasi?"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "action",
+      "lane": "Pengunjung / Penyewa",
+      "label": "Berikan koordinat perangkat",
+      "x": 731.0,
+      "y": 1078.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Berikan koordinat perangkat"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "action",
+      "lane": "Pengunjung / Penyewa",
+      "label": "Pilih titik acuan manual",
+      "x": 731.0,
+      "y": 1326.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Pilih titik acuan manual"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1351.0,
+      "y": 1586.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 6,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Validasi titik acuan",
+      "x": 1351.0,
+      "y": 1822.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Validasi titik acuan"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "decision",
+      "lane": "PAPIKOS",
+      "label": "Koordinat sah?",
+      "x": 1351.0,
+      "y": 2118.0,
+      "w": 440,
+      "h": 160,
+      "lines": [
+        "Koordinat sah?"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Hitung jarak Haversine; urutkan kos",
+      "x": 1351.0,
+      "y": 2414.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Hitung jarak Haversine; urutkan kos"
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Tampilkan kilometer dan label jarak garis lurus",
+      "x": 1351.0,
+      "y": 2914.0,
+      "w": 330,
+      "h": 72,
+      "lines": [
+        "Tampilkan kilometer dan label jarak",
+        "garis lurus"
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "action",
+      "lane": "PAPIKOS",
+      "label": "Minta titik acuan sah",
+      "x": 1351.0,
+      "y": 2662.0,
+      "w": 330,
+      "h": 64,
+      "lines": [
+        "Minta titik acuan sah"
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "merge",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1351.0,
+      "y": 3178.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    },
+    {
+      "id": 12,
+      "kind": "stop",
+      "lane": "PAPIKOS",
+      "label": "",
+      "x": 1351.0,
+      "y": 3402.0,
+      "w": 40,
+      "h": 40,
+      "lines": []
+    }
+  ],
+  "edges": [
+    {
+      "source": 0,
+      "target": 1,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          731.0,
+          270.0
+        ],
+        [
+          731.0,
+          454.0
+        ]
+      ]
+    },
+    {
+      "source": 1,
+      "target": 2,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          731.0,
+          518.0
+        ],
+        [
+          731.0,
+          702.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          511.0,
+          782.0
+        ],
+        [
+          88,
+          782.0
+        ],
+        [
+          88,
+          1014.0
+        ],
+        [
+          731.0,
+          1014.0
+        ],
+        [
+          731.0,
+          1046.0
+        ]
+      ]
+    },
+    {
+      "source": 2,
+      "target": 4,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          951.0,
+          782.0
+        ],
+        [
+          1945,
+          782.0
+        ],
+        [
+          1945,
+          1262.0
+        ],
+        [
+          731.0,
+          1262.0
+        ],
+        [
+          731.0,
+          1294.0
+        ]
+      ]
+    },
+    {
+      "source": 3,
+      "target": 5,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          731.0,
+          1110.0
+        ],
+        [
+          731.0,
+          1142.0
+        ],
+        [
+          1921,
+          1142.0
+        ],
+        [
+          1921,
+          1534.0
+        ],
+        [
+          1347.0,
+          1534.0
+        ],
+        [
+          1347.0,
+          1570.0
+        ]
+      ]
+    },
+    {
+      "source": 4,
+      "target": 5,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          731.0,
+          1358.0
+        ],
+        [
+          731.0,
+          1390.0
+        ],
+        [
+          1897,
+          1390.0
+        ],
+        [
+          1897,
+          1510.0
+        ],
+        [
+          1355.0,
+          1510.0
+        ],
+        [
+          1355.0,
+          1570.0
+        ]
+      ]
+    },
+    {
+      "source": 5,
+      "target": 6,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          1606.0
+        ],
+        [
+          1351.0,
+          1790.0
+        ]
+      ]
+    },
+    {
+      "source": 6,
+      "target": 7,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          1854.0
+        ],
+        [
+          1351.0,
+          2038.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 8,
+      "guard": "Ya",
+      "side": "left",
+      "points": [
+        [
+          1131.0,
+          2118.0
+        ],
+        [
+          232,
+          2118.0
+        ],
+        [
+          232,
+          2350.0
+        ],
+        [
+          1351.0,
+          2350.0
+        ],
+        [
+          1351.0,
+          2382.0
+        ]
+      ]
+    },
+    {
+      "source": 8,
+      "target": 9,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          2446.0
+        ],
+        [
+          1351.0,
+          2478.0
+        ],
+        [
+          1801,
+          2478.0
+        ],
+        [
+          1801,
+          2846.0
+        ],
+        [
+          1351.0,
+          2846.0
+        ],
+        [
+          1351.0,
+          2878.0
+        ]
+      ]
+    },
+    {
+      "source": 7,
+      "target": 10,
+      "guard": "Tidak",
+      "side": "right",
+      "points": [
+        [
+          1571.0,
+          2118.0
+        ],
+        [
+          1777,
+          2118.0
+        ],
+        [
+          1777,
+          2598.0
+        ],
+        [
+          1351.0,
+          2598.0
+        ],
+        [
+          1351.0,
+          2630.0
+        ]
+      ]
+    },
+    {
+      "source": 9,
+      "target": 11,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          2950.0
+        ],
+        [
+          1351.0,
+          2982.0
+        ],
+        [
+          1753,
+          2982.0
+        ],
+        [
+          1753,
+          3126.0
+        ],
+        [
+          1347.0,
+          3126.0
+        ],
+        [
+          1347.0,
+          3162.0
+        ]
+      ]
+    },
+    {
+      "source": 10,
+      "target": 11,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          2694.0
+        ],
+        [
+          1351.0,
+          2726.0
+        ],
+        [
+          1729,
+          2726.0
+        ],
+        [
+          1729,
+          3102.0
+        ],
+        [
+          1355.0,
+          3102.0
+        ],
+        [
+          1355.0,
+          3162.0
+        ]
+      ]
+    },
+    {
+      "source": 11,
+      "target": 12,
+      "guard": "",
+      "side": "bottom",
+      "points": [
+        [
+          1351.0,
+          3198.0
+        ],
+        [
+          1351.0,
+          3382.0
+        ]
+      ]
+    }
+  ]
+}

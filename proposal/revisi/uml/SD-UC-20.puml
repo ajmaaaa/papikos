@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam ArrowColor black
+skinparam activityBackgroundColor white
+skinparam activityBorderColor black
+skinparam activityDiamondBackgroundColor white
+skinparam activityDiamondBorderColor black
+skinparam ActorBackgroundColor white
+skinparam ActorBorderColor black
+skinparam UsecaseBackgroundColor white
+skinparam UsecaseBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassBorderColor black
+skinparam ClassHeaderBackgroundColor white
+skinparam sequenceActorBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceBoxBackgroundColor white
+skinparam sequenceReferenceBackgroundColor white
+skinparam swimlaneBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam noteBackgroundColor white
+skinparam noteBorderColor black
+skinparam roundcorner 12
+hide footbox
+title SD-UC-20 — Tangani pengaduan
+actor "Admin" as U
+boundary "Antarmuka Web" as UI
+control "Layanan Aplikasi" as S
+database "Basis Data" as DB
+participant "Pihak Terkait" as PIHAK
+autonumber
+U -> UI : Buka detail pengaduan
+UI -> S : detailPengaduan(id)
+S -> DB : Cek admin; ambil transaksi, bukti dan tindak lanjut
+DB --> S : Detail privat
+S --> UI : Detail
+U -> UI : Minta klarifikasi kedua pihak
+UI -> S : mintaKlarifikasi(id, pertanyaan)
+S -> DB : Simpan tindak lanjut; outbox untuk pihak terkait
+PIHAK -> S : Tanggapan melalui kanal yang disimpan admin
+S -> DB : Simpan tanggapan dengan sumber dan waktu
+U -> UI : Keputusan / tetap diproses
+UI -> S : putuskanPengaduan(id, versi, status, catatan)
+alt bukti cukup dan keputusan sah
+  S -> DB : TX: selesai/ditolak; alasan/hasil; audit; outbox
+  opt perlu koreksi keuangan
+    S -> DB : Buat kasus refund terpisah; belum berarti dana dikirim
+  end
+  S --> UI : Hasil tersimpan
+else belum cukup / stale / alasan tidak lengkap
+  S -> DB : Simpan tindak lanjut yang sah; tetap diproses
+  S --> UI : Minta klarifikasi / muat ulang
+end
+@enduml

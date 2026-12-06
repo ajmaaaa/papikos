@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 16
+skinparam titleFontSize 16
+skinparam ArrowColor black
+skinparam ArrowThickness 1
+skinparam activityBackgroundColor white
+skinparam activityDiamondBackgroundColor white
+skinparam conditionStyle diamond
+skinparam ConditionEndStyle diamond
+skinparam swimlaneTitleBackgroundColor white
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceGroupBackgroundColor white
+skinparam sequenceGroupBodyBackgroundColor white
+skinparam sequenceActivationBackgroundColor white
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 310
+skinparam noteBackgroundColor white
+hide footbox
+title Use Case Diagram PAPIKOS - UCD-01-AKUN
+left to right direction
+skinparam linetype polyline
+skinparam nodesep 65
+skinparam ranksep 100
+actor "Pengunjung" as V
+actor "Penyewa" as T
+rectangle "Sistem PAPIKOS" {
+usecase "UC-01\nDaftar akun" as C1
+usecase "UC-02\nMasuk akun" as C2
+usecase "UC-03\nKeluar akun" as C3
+usecase "UC-04\nUbah profil" as C4
+usecase "UC-05\nGanti kata sandi" as C5
+usecase "UC-06\nReset kata sandi" as C6
+usecase "UC-07\nKelola pengguna" as C7
+usecase "UC-23\nVerifikasi identitas" as C23
+usecase "UC-24\nVerifikasi OTP" as C24
+}
+actor "Pemilik Kos" as O
+actor "Admin" as A
+V -right- C1
+T -right- C2
+C2 -right- O
+C2 -right- A
+T -right- C3
+C3 -right- O
+C3 -right- A
+T -right- C4
+C4 -right- O
+C4 -right- A
+T -right- C5
+C5 -right- O
+C5 -right- A
+V -right- C6
+C7 -right- A
+C1 .> C23 : <<include>>
+C1 .> C24 : <<include>>
+
+@enduml
